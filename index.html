@@ -70,7 +70,7 @@ button.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc
 
     <h2>Map</h2>
     <div class="sel"><label for="bg" class="hint">Background</label>
-      <select id="bg"><option value="none">none</option><option value="street">street map</option><option value="sat" selected>satellite (aerial)</option></select></div>
+      <select id="bg"><option value="none">none</option><option value="street">street map</option><option value="sat">satellite only</option><option value="hyb" selected>satellite + roads</option></select></div>
     <div class="f"><div class="row"><label for="op">Area shading</label><output id="o-op">60%</output></div>
       <input type="range" id="op" min="0" max="100" value="60"><div class="hint">Lower it to see streets, houses and trees under the colors.</div></div>
     <label class="hint" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="hsz"><span>Show every public high school zone, with its CCRPI score (2015–16 boundaries)</span></label>
@@ -154,7 +154,8 @@ function init(data){T=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,minZo
   const E='https://server.arcgisonline.com/ArcGIS/rest/services/',tl=(n,a,o)=>L.tileLayer(E+n+'/MapServer/tile/{z}/{y}/{x}',Object.assign({maxZoom:19,attribution:'Tiles &copy; Esri &mdash; '+a},o));
   map.createPane('labels').style.cssText='z-index:450;pointer-events:none';
   BG={street:tl('World_Street_Map','Source: Esri, HERE, Garmin, USGS, NGA, EPA, USDA, NPS'),
-      sat:L.layerGroup([tl('World_Imagery','Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'),tl('Reference/World_Boundaries_and_Places','',{pane:'labels'})])};
+      sat:L.layerGroup([tl('World_Imagery','Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'),tl('Reference/World_Boundaries_and_Places','',{pane:'labels'})]),
+      hyb:L.layerGroup([tl('World_Imagery','Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'),tl('Reference/World_Transportation','',{pane:'labels'}),tl('Reference/World_Boundaries_and_Places','',{pane:'labels'})])};
   setBG();
   group=L.featureGroup().addTo(map);
   T.forEach(t=>{const lyr=L.polygon(t.geo.map(p=>p[0].map(c=>[c[1],c[0]])),{weight:.4,color:'#fff',fillOpacity:.85});
