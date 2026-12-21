@@ -5,9 +5,9 @@ Reads es.json, ms.json and hs.json (built by update_zones.py) and writes
 feeders.json: {"pieces": [{e, m, h, geo}], "outlines": {"<v>": rings}}.
 e, m and h are indexes into es.json, ms.json and hs.json, and geo is a list of
 rings (even-odd fill, like the zone files). outlines["v"] is the merged edge of
-every piece whose three schools all score at least v, for each score v that
-occurs as a piece's lowest score from CUT_MIN up, so the map can outline the area meeting any
-cutoff. Areas without zones at all three levels (Newton County) are left out.
+every piece whose three schools average at least v (rounded to a whole number),
+for each average v that occurs from CUT_MIN up, so the map can outline the area
+meeting any cutoff. Pieces with an unscored school are never outlined. Areas without zones at all three levels (Newton County) are left out.
 
 Usage: python3 scripts/update_feeders.py   (needs: pip install shapely)
 """
@@ -22,7 +22,7 @@ from shapely.strtree import STRtree
 ROOT = Path(__file__).resolve().parent.parent
 MIN_AREA = 2e-6   # about 0.02 sq km: drops slivers where zone edges don't line up
 SIMPLIFY = 0.0002
-CUT_MIN = 70      # lowest cutoff the map offers for "all three"
+CUT_MIN = 70      # lowest cutoff the map offers for "all three" (average of the three scores)
 
 
 def geom(z):
@@ -67,8 +67,10 @@ def main():
                 if r:
                     out.append({"e": ei, "m": int(mi), "h": int(hi), "geo": r})
     # merged outline for each cutoff that changes which pieces qualify
-    low = lambda o: min(Z[k][o[k]]["s"] if Z[k][o[k]]["s"] is not None else -1 for k in "emh")
-    shapes = [(low(o), reduce(lambda a, b: a.symmetric_difference(b), [Polygon(r).buffer(0) for r in o["geo"]]).buffer(1e-5))
+    def avg(o):
+        S = [Z[k][o[k]]["s"] for k in "emh"]
+        return -1 if None in S else int(sum(S) / 3 + 0.5)  # rounds halves up, like Math.round in the page
+    shapes = [(avg(o), reduce(lambda a, b: a.symmetric_difference(b), [Polygon(r).buffer(0) for r in o["geo"]]).buffer(1e-5))
               for o in out]
     outlines = {}
     for v in sorted({l for l, _ in shapes if l >= CUT_MIN}):
@@ -79,8 +81,8 @@ def main():
     (ROOT / "feeders.json").write_text(json.dumps({"pieces": out, "outlines": outlines}, separators=(",", ":")))
     print(len(out), "pieces;", round((ROOT / "feeders.json").stat().st_size / 1e6, 2), "MB")
     for t in (80, 90, 95):
-        n = sum(1 for o in out if all(Z[k][o[k]]["s"] is not None and Z[k][o[k]]["s"] >= t for k in "emh"))
-        print(f"  all three >= {t}: {n} pieces")
+        n = sum(1 for o in out if avg(o) >= t)
+        print(f"  average of three >= {t}: {n} pieces")
 
 
 if __name__ == "__main__":
