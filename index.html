@@ -166,7 +166,7 @@ button.link{border:0;background:none;padding:0;color:var(--acc);font-size:inheri
     </div>
     <div class="only-schools"><h2>Highest-scoring schools <span id="stopn" style="text-transform:none;letter-spacing:0"></span></h2><ol id="stop" class="toplist"></ol></div>
     <div class="only-score">
-    <h2>Top places <span id="topn" style="text-transform:none;letter-spacing:0"></span></h2>
+    <h2>Top areas <span id="topn" style="text-transform:none;letter-spacing:0"></span></h2>
     <ol id="top"></ol>
     </div>
 
@@ -247,11 +247,9 @@ function draw(){score();const mn=VS?0:+$("minscore").value;T.forEach(t=>{if(mn>0
     const op=+$('op').value/100,fc=VS?vcolor(t):(t.s==null?null:ramp(t.s/100));
     L.setStyle(fc==null?{fillColor:'#b9bec6',fillOpacity:op*.53,color:'#fff',weight:.4}:{fillColor:fc,fillOpacity:op,color:'#fff',weight:.4})});
   if(sel&&!sel.hidden){sel.layer.setStyle({weight:2.5,color:'#1c2430'});sel.layer.bringToFront()}
-  // group areas by place, so one city doesn't fill the list
-  const G=new Map();T.filter(t=>!t.hidden&&t.s!=null).sort((a,b)=>b.s-a.s).forEach(t=>{const k=(t.pl||t.c).replace(/ \(part\)$/,'');if(!G.has(k))G.set(k,[]);G.get(k).push(t)});
-  const top=[...G.entries()].slice(0,15);
-  $('top').innerHTML=top.map(([k,A])=>{const t=A[0],n=A.length;return `<li data-p="${k}" tabindex="0" role="button" class="${A.includes(sel)?'sel':''}"><div class="nm"><b>${k}</b><span>${t.c} Co. · ${n} area${n>1?'s · best':''}: ${t.inc?'$'+Math.round(t.inc/1000)+'k income':'—'} · ${t.hv?'$'+Math.round(t.hv/1000)+'k home':'—'}</span></div><div class="sc">${Math.round(t.s)}</div></li>`}).join('');
-  TOPG=G;$('topn').textContent=top.length?'(top '+top.length+')':'';
+  const top=T.filter(t=>!t.hidden&&t.s!=null).sort((a,b)=>b.s-a.s).slice(0,15);
+  $('top').innerHTML=top.map(t=>`<li data-g="${t.g}" tabindex="0" role="button" class="${sel&&sel.g===t.g?'sel':''}"><div class="nm"><b>${t.pl||t.c}</b><span>${t.c} Co. · ${t.inc?'$'+Math.round(t.inc/1000)+'k income':'—'} · ${t.hv?'$'+Math.round(t.hv/1000)+'k home':'—'}</span></div><div class="sc">${Math.round(t.s)}</div></li>`).join('');
+  $('topn').textContent=top.length?'(top '+top.length+')':'';
   if(sel&&MODE!=='schools')card(sel);saveSoon()}
 function card(t){sel=t;const c=$('card');c.hidden=false;
   const zlink=k=>t.zv!=='2015–16'||k==='h';
@@ -328,8 +326,7 @@ $('op').addEventListener('input',()=>{if(sLayer)sLayer.eachLayer(l=>l.setStyle({
 $('bg').addEventListener('change',()=>{if(map)setBG()});
 $('op').addEventListener('input',()=>{$('o-op').textContent=$('op').value+'%';if(T.length&&T[0].layer)draw()});
 $('minscore').addEventListener('input',()=>{$('o-min').textContent=$('minscore').value;draw()});
-let TOPG=new Map();
-$('top').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const A=TOPG.get(li.dataset.p);if(!A)return;sel=A[0];map.fitBounds(L.featureGroup(A.map(t=>t.layer)).getBounds(),{maxZoom:13,padding:[40,40]});draw()});
+$('top').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const t=T.find(x=>x.g===li.dataset.g);sel=t;map.fitBounds(t.layer.getBounds(),{maxZoom:13,padding:[60,60]});draw()});
 // keyboard: Enter or Space on list items
 ['top','stop'].forEach(i=>$(i).addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('li')){e.preventDefault();e.target.closest('li').click()}}));
 const ZF={e:'es.json',m:'ms.json',h:'hs.json'},ZP={},LVL={e:'elementary',m:'middle',h:'high'},BUSY=new Set();
