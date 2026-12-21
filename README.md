@@ -6,6 +6,8 @@ Static site: `index.html` loads `tracts.json` and the school zone overlays `es.j
 
 Background map and satellite imagery: Esri (World Street Map, World Imagery).
 
+Who lives there: ACS 5-year 2020–2024 age, race and ethnicity and foreign-born share, via Georgia Civic Data (`scripts/update_demographics.py`). Race, ethnicity and national origin are shown for information only and are not scoring factors.
+
 Crime: FBI crimes known to police by agency (2025), via Georgia Civic Data, matched to areas with Census TIGER 2025 city limits (`scripts/update_crime.py`).
 
 Data: U.S. Census Bureau ACS 5-year (2019–2023), Georgia GOSA CCRPI (2025), NCES school locations and attendance boundaries; crime per agency as above (GBI 2024 county rate as a fallback for Fulton).
