@@ -9,7 +9,7 @@ Background map and satellite imagery: Esri (World Street Map, World Imagery).
 Who lives there: ACS 5-year 2020–2024 age, race and ethnicity and foreign-born share, via Georgia Civic Data (`scripts/update_demographics.py`). These are views in the Demographics tab and appear in each area card; none of them feed the combined score.
 
 Crime: FBI crimes known to police by agency (2025), via Georgia Civic Data, matched to areas with Census TIGER 2025 city limits (`scripts/update_crime.py`).
-Place names: Census TIGER 2025 cities and Census-designated places, plus City of Atlanta official neighborhoods inside Atlanta and elementary school zones elsewhere (`scripts/update_places.py`).
+Place names: Census TIGER 2025 cities and Census-designated places (`scripts/update_places.py`).
 Address search: Esri World Geocoding Service, called from the visitor's browser.
 
 Data: U.S. Census Bureau ACS 5-year (2019–2023), Georgia GOSA CCRPI (2025), NCES school locations and attendance boundaries; crime per agency as above (GBI 2024 county rate as a fallback for Fulton).
