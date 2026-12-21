@@ -237,6 +237,9 @@ dialog .x{border:0;background:var(--fill);border-radius:999px;padding:4px 12px;f
 #h-sug{position:absolute;left:0;right:0;top:100%;margin:2px 0 0;padding:6px;list-style:none;z-index:1300;border:.5px solid var(--line);border-radius:14px;box-shadow:var(--shadow);background:var(--panel)}
 #h-sug li{border-radius:9px;padding:8px 10px;font-size:14px;cursor:pointer;line-height:1.3}#h-sug li span{color:var(--mute);font-size:12.5px}
 #h-sug li:hover,#h-sug li.on{background:var(--acc);color:#fff}#h-sug li:hover span,#h-sug li.on span{color:rgba(255,255,255,.85)}
+.hf textarea{font:inherit;font-size:14px;color:var(--ink);background:var(--fill);border:1.5px dashed color-mix(in srgb,var(--acc) 45%,transparent);border-radius:9px;padding:8px 10px;width:100%;box-sizing:border-box;resize:none;min-height:76px}
+.hf textarea:focus{outline:none;border-style:solid;border-color:var(--acc)}
+#h-msg.ok{color:inherit}
 </style>
 </head>
 <body class="m-score">
@@ -300,6 +303,7 @@ dialog .x{border:0;background:var(--fill);border-radius:999px;padding:4px 12px;f
     <div class="only-homes">
     <h2 id="hform-h">Score a home</h2>
     <form class="group hform" id="hform" autocomplete="off" aria-labelledby="hform-h">
+      <div class="hf hpaste"><label for="h-paste">Quick fill <span>paste the listing page</span></label><textarea id="h-paste" rows="3" placeholder="On the Zillow, Redfin or Realtor.com listing page, select all (Ctrl+A or ⌘A), copy, and paste here"></textarea></div>
       <div class="hf hsug-wrap"><label for="h-a">Address <span>or paste a Zillow, Redfin or Realtor.com link</span></label><input id="h-a" placeholder="Start typing an address" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="h-sug" autocomplete="off" spellcheck="false"><ul id="h-sug" role="listbox" aria-label="Address suggestions" hidden></ul></div>
       <div class="hrow"><div class="hf"><label for="h-p">List price</label><input id="h-p" inputmode="decimal" placeholder="$450,000"></div>
         <div class="hf"><label for="h-sf">Square feet</label><input id="h-sf" inputmode="numeric" placeholder="2,100"></div></div>
@@ -381,7 +385,7 @@ dialog .x{border:0;background:var(--fill);border-radius:999px;padding:4px 12px;f
 <h3>Demographics tab</h3>
 <ul><li>Age, density, race and ethnicity, and foreign-born share: ACS 2020–2024 via Georgia Civic Data. These are shown for information only and are never part of the score or ranking.</li></ul>
 <h3>Homes tab: deal score</h3>
-<ul><li>You enter each home from a listing you're looking at; this map has no listing feed. Address suggestions come from Esri's World Geocoding Service. A pasted Zillow, Redfin or Realtor.com link fills in the address from the link itself; the site never opens or reads the listing, so price and details are typed in. Homes are saved in your browser only.</li>
+<ul><li>You enter each home from a listing you're looking at; this map has no listing feed. Address suggestions come from Esri's World Geocoding Service. A pasted Zillow, Redfin or Realtor.com link fills in the address from the link itself; the site never opens the listing. Quick fill reads the price, beds, baths, square feet and the site's estimate from listing page text you copy and paste; that text is read in your browser and not sent or saved. Check the filled-in numbers against the listing. Homes are saved in your browser only.</li>
 <li>The deal score (0–100) is a weighted average of up to four parts, using the weights you set: price vs the listing site's estimate (Zestimate or Redfin Estimate, which those sites base on recent nearby sales); the area's combined score from your Neighborhoods weights; price vs your budget; and price per square foot vs the other homes you've saved. Parts you leave blank are skipped.</li>
 <li>Labels: 85+ excellent, 70+ great, 55+ good, 40+ fair, below 40 poor. It is a way to compare homes you're considering, not an appraisal. Check comparable sales with an agent before making an offer.</li></ul>
 <h3>Place names and search</h3>
@@ -794,6 +798,27 @@ function linkFill(){const a=haEl.value.trim();let u=$('h-u').value.trim();
   if(ad){haEl.value=ad;hPend=null;msg.textContent='Address filled in from the link. Add the price and details from the listing; this site can\u2019t read listings for you.'}
   else msg.textContent="That link doesn't include an address. Type the address instead."}
 $('h-u').addEventListener('change',linkFill);$('h-u').addEventListener('paste',()=>setTimeout(linkFill,0));
+// quick fill: read price, size and the site's estimate from pasted listing page text (in the browser; nothing is sent)
+function listingParse(raw){const x=raw.replace(/\u00a0|\u202f/g,' ').replace(/[ \t]+/g,' '),R={},n1=v=>num(v.replace(/\s/g,''));
+  const money=/\$\s?(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?\s?[KkMm]\b|\d{4,})/g;let m;
+  while((m=money.exec(x))){const v=n1(m[1]),pre=x.slice(Math.max(0,m.index-30),m.index),post=x.slice(m.index+m[0].length,m.index+m[0].length+12);
+    if(!(v>=20000)||/(zestimate|estimate|est\.|value|rent|tax|hoa|cut|sold|payment|down|insurance|reduced|was|original)[^$]{0,25}$/i.test(pre)||/^\s*(\/|per\b|a month|mo\b)/i.test(post))continue;R.p=v;break}
+  const first=(re,f)=>{const m=x.match(re);return m?f(m):undefined};
+  R.bd=first(/\b(\d{1,2}(?:\.\d)?)\s{0,3}(?:beds?|bds?|bd|bedrooms?)\b/i,m=>+m[1])??first(/\bbedrooms?\s*:?\s*(\d{1,2})\b/i,m=>+m[1]);
+  R.ba=first(/\b(\d{1,2}(?:\.\d{1,2})?)\s{0,3}(?:baths?|ba|bathrooms?)\b/i,m=>+m[1])??first(/\bbathrooms?\s*:?\s*(\d{1,2}(?:\.\d)?)\b/i,m=>+m[1]);
+  const sq=/\b(\d{1,2},\d{3}|\d{3,5})\s{0,3}(?:sq\.?\s?ft\.?|sqft|square feet)(?!\s*lot)/gi;while((m=sq.exec(x))){const v=n1(m[1]);if(v>=300&&v<=30000){R.sf=v;break}}
+  const est=[/(?<!rent\s?)zestimate[^$]{0,60}\$\s?([\d,.]+\s?[KkMm]?)/i,/redfin estimate[^$]{0,60}\$\s?([\d,.]+\s?[KkMm]?)/i,/realestimate[^$]{0,60}\$\s?([\d,.]+\s?[KkMm]?)/i,/estimated (?:home )?value[^$]{0,60}\$\s?([\d,.]+\s?[KkMm]?)/i];
+  for(const re of est){const m=x.match(re);if(m){const v=n1(m[1]);if(v>=20000){R.e=v;break}}}
+  const a=x.match(/\b(\d{1,6}[A-Za-z]?\s+[A-Za-z0-9 .'#-]{2,60}?),\s*([A-Za-z .'-]{2,40}),\s*GA,?\s+(\d{5})\b/);if(a)R.a=`${a[1].trim()}, ${a[2].trim()}, GA ${a[3]}`;
+  return R}
+$('h-paste').addEventListener('input',()=>{const ta=$('h-paste'),txt=ta.value;if(txt.trim().length<20)return;
+  const R=listingParse(txt),msg=$('h-msg'),got=[],miss=[],put=(id,v,lab,f)=>{if(v!=null){$(id).value=String(v);got.push(f?f(v):v+' '+lab)}else miss.push(lab)};
+  ta.value='';
+  if(R.a){haEl.value=R.a;hPend=null;sugClose()}
+  put('h-p',R.p,'price',usd);put('h-bd',R.bd,'beds');put('h-ba',R.ba,'baths');put('h-sf',R.sf,'sq ft',v=>v.toLocaleString()+' sq ft');put('h-e',R.e,'estimate',v=>usd(v)+' estimate');
+  if(!got.length&&!R.a){msg.textContent="Couldn't find listing details in that text. Copy the whole listing page and try again, or type them in.";return}
+  msg.textContent=`Filled in${R.a?' '+R.a:''}${got.length?': '+got.join(', '):''}.${!R.a?' Add the address.':''}${miss.length?' Not found: '+miss.join(', ')+'.':''} Check them against the listing, then Add and score.`;
+  (R.a?$('h-save'):haEl).focus()});
 $('h-cancel').addEventListener('click',()=>{hForm(null);hPend=null;$('h-msg').textContent=''});
 $('h-bud').addEventListener('input',()=>{try{localStorage.setItem(BK,$('h-bud').value)}catch(e){}if(MODE==='homes')hDraw()});
 HW.forEach(k=>$('hw-'+k).addEventListener('input',()=>{$('o-hw'+k).textContent=$('hw-'+k).value;if(MODE==='homes')hDraw()}));
