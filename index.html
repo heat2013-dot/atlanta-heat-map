@@ -50,7 +50,7 @@ button.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc
 .hsl{position:absolute;transform:translate(-50%,-50%);font-size:11px;font-weight:700;color:#5b1680;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;white-space:nowrap;cursor:pointer;padding:1px 5px;border-radius:4px}
 .hsl:hover{text-decoration:underline}
 .hsl.on{color:#fff;background:#e85d04;text-shadow:none}
-.zn{color:inherit;text-decoration:underline dotted;text-underline-offset:2px}
+.zn,.card button.zn{color:inherit;text-decoration:underline dotted;text-underline-offset:2px;text-align:left}
 .card .c{color:var(--mute);font-size:12px;margin-bottom:8px}
 .card table{width:100%;border-collapse:collapse}
 .card td{padding:2px 0}
@@ -69,17 +69,24 @@ body:not(.m-score) .only-score,body:not(.m-schools) .only-schools,body:not(.m-de
 .seg button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
 .search{display:flex;gap:6px;margin:0 0 6px}.search input{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
 #sres{list-style:none;margin:0 0 8px;padding:0;font-size:12.5px}#sres li{padding:5px 6px;border-radius:6px;cursor:pointer}#sres li:hover{background:var(--bg)}#smsg{font-size:12px;color:var(--mute);margin:0 0 8px}
-.links{display:flex;gap:12px;font-size:12.5px;margin:0 0 8px}.links a{color:var(--acc);cursor:pointer;text-decoration:none}.links a:hover{text-decoration:underline}
+.links{display:flex;gap:12px;font-size:12.5px;margin:0 0 8px}
 .pinbox{background:var(--bg);border-radius:6px;padding:6px 8px;margin:0 0 8px;font-size:12px}.pinbox b{display:block}
 .pin{width:14px;height:14px;border-radius:50% 50% 50% 0;background:#d62828;border:2px solid #fff;transform:translate(-7px,-18px) rotate(-45deg);box-shadow:0 1px 4px rgba(0,0,0,.4)}
 dialog{max-width:640px;width:calc(100% - 32px);max-height:85vh;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:18px 22px}
 dialog::backdrop{background:rgba(0,0,0,.45)}dialog h3{margin:16px 0 4px;font-size:14px}dialog h2{margin:0 0 6px;font-size:18px;text-transform:none;letter-spacing:0;color:var(--ink)}dialog p,dialog li{font-size:13px;margin:0 0 6px}dialog ul{padding-left:18px;margin:0 0 6px}
 dialog .x{position:sticky;top:0;float:right}
+button.link{border:0;background:none;padding:0;color:var(--acc);font-size:inherit}button.link:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.presets button{font-size:12.5px;padding:3px 9px;border-radius:14px}.presets button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.busy{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:900;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:4px 12px;font-size:12.5px;box-shadow:0 2px 8px rgba(0,0,0,.15);pointer-events:none;white-space:nowrap}
+.busy::before{content:"";display:inline-block;width:10px;height:10px;margin-right:7px;border:2px solid var(--acc);border-right-color:transparent;border-radius:50%;vertical-align:-1px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 #msg{position:absolute;inset:0;display:grid;place-items:center;z-index:600;background:var(--bg);color:var(--mute)}
 @media (max-width:820px){.app{display:flex;flex-direction:column;height:auto;background:var(--panel)}.side{display:contents}
   .side>*{order:2;margin-left:16px;margin-right:16px}.side>.top{order:0;padding-top:14px}.side>.top .tabs{margin-bottom:0}.side>:last-child{padding-bottom:24px}
-  .mapwrap{order:1;position:relative}#map{position:relative;height:58vh;height:58dvh}
-  .card{position:static;width:auto;max-height:none;margin:8px;box-shadow:none}
+  .mapwrap{display:contents}#map{order:1;position:sticky;top:0;z-index:5;height:44vh;height:44dvh;border-bottom:1px solid var(--line)}
+  #msg{position:fixed}.leaflet-control-attribution{font-size:9px;line-height:1.3;max-width:70%}
+  .card{order:1;position:static;width:auto;max-height:none;margin:8px 16px;box-shadow:none}
   .legend{bottom:auto;top:8px;left:auto;right:8px;padding:5px 8px}.legend .bar{width:140px}
 }
 </style>
@@ -92,16 +99,16 @@ dialog .x{position:sticky;top:0;float:right}
     <p class="sub">1,300+ Census tracts across 14 metro counties. Weight what matters to you (income, homes, schools, crime); the map and ranking update live.</p>
     <form class="search" id="sform" role="search"><input id="q" type="search" placeholder="Search an address or place" aria-label="Search an address or place" autocomplete="street-address"><button class="primary">Go</button></form>
     <div id="smsg" hidden></div><ul id="sres" hidden></ul>
-    <div class="links"><a id="share" role="button" tabindex="0">Copy link to this view</a><a id="about-open" role="button" tabindex="0">About the data</a></div>
+    <div class="links"><button type="button" class="link" id="share">Copy link to this view</button><button type="button" class="link" id="about-open">About the data</button></div>
 
-    <div class="tabs" role="tablist">
-      <button data-mode="score" class="on" role="tab">Neighborhoods</button><button data-mode="schools" role="tab">Schools</button><button data-mode="demo" role="tab">Demographics</button>
+    <div class="tabs" role="tablist" aria-label="Map type">
+      <button data-mode="score" class="on" role="tab" aria-selected="true">Neighborhoods</button><button data-mode="schools" role="tab" aria-selected="false" tabindex="-1">Schools</button><button data-mode="demo" role="tab" aria-selected="false" tabindex="-1">Demographics</button>
     </div>
     </div>
 
     <div class="only-schools">
       <h2>School zones</h2>
-      <div class="seg" id="slv"><button data-k="e">Elementary</button><button data-k="m">Middle</button><button data-k="h" class="on">High</button></div>
+      <div class="seg" id="slv" role="group" aria-label="School level"><button data-k="e" aria-pressed="false">Elementary</button><button data-k="m" aria-pressed="false">Middle</button><button data-k="h" class="on" aria-pressed="true">High</button></div>
       <div class="f"><div class="row"><label for="smin">Only show schools scoring at least</label><output id="o-smin">0</output></div>
         <input type="range" id="smin" min="0" max="100" value="0"><div class="hint">Each 2026–27 attendance zone is colored by its school's 2025 CCRPI score (Georgia's 0–100 school rating). Raise the slider to hide schools below your cutoff. Click a zone or a school's name for details. Newton County has high school zones only (2015–16).</div></div>
     </div>
@@ -128,6 +135,7 @@ dialog .x{position:sticky;top:0;float:right}
 
     <div class="only-score">
     <h2>What matters to you</h2>
+    <div class="presets" id="presets" role="group" aria-label="Starting points"><button data-p="bal">Balanced</button><button data-p="sch">Schools first</button><button data-p="aff">Affordable</button><button data-p="safe">Safety first</button></div>
     <div class="f"><div class="row"><label for="w-inc">Household income</label><output id="o-inc">8</output></div>
       <input type="range" id="w-inc" min="0" max="10" value="8"><div class="hint">Median household income. Higher scores better.</div></div>
     <div class="f"><div class="row"><label for="w-hv">Home values</label><output id="o-hv">0</output></div>
@@ -158,14 +166,14 @@ dialog .x{position:sticky;top:0;float:right}
     </div>
     <div class="only-schools"><h2>Highest-scoring schools <span id="stopn" style="text-transform:none;letter-spacing:0"></span></h2><ol id="stop" class="toplist"></ol></div>
     <div class="only-score">
-    <h2>Top areas <span id="topn" style="text-transform:none;letter-spacing:0"></span></h2>
+    <h2>Top places <span id="topn" style="text-transform:none;letter-spacing:0"></span></h2>
     <ol id="top"></ol>
     </div>
 
-    <p class="note">Sources: Census, Georgia GOSA, FBI via Georgia Civic Data, NCES, Esri. <a id="about-open2" href="#" style="color:var(--acc)">How the numbers work and their limits</a>.</p>
+    <p class="note">Sources: Census, Georgia GOSA, FBI via Georgia Civic Data, NCES, Esri. <button type="button" class="link" id="about-open2">How the numbers work and their limits</button>.</p>
   </aside>
   <div class="mapwrap"><div id="map"></div><div id="msg">Loading tracts…</div>
-    <div class="card" id="card"><h3>Click any area</h3><div class="c">Select a tract on the map to see its numbers, zoned schools, and a link to aerial imagery.</div></div>
+    <div class="card" id="card" aria-live="polite"><h3>Click any area</h3><div class="c">Select a tract on the map to see its numbers, zoned schools, and a link to aerial imagery.</div></div>
     <div class="legend" id="legend"><b>Combined score</b><div class="bar"></div><div class="lab"><span>lower</span><span>higher</span></div></div>
   </div>
 </div>
@@ -239,13 +247,15 @@ function draw(){score();const mn=VS?0:+$("minscore").value;T.forEach(t=>{if(mn>0
     const op=+$('op').value/100,fc=VS?vcolor(t):(t.s==null?null:ramp(t.s/100));
     L.setStyle(fc==null?{fillColor:'#b9bec6',fillOpacity:op*.53,color:'#fff',weight:.4}:{fillColor:fc,fillOpacity:op,color:'#fff',weight:.4})});
   if(sel&&!sel.hidden){sel.layer.setStyle({weight:2.5,color:'#1c2430'});sel.layer.bringToFront()}
-  const top=T.filter(t=>!t.hidden&&t.s!=null).sort((a,b)=>b.s-a.s).slice(0,15);
-  $('top').innerHTML=top.map(t=>`<li data-g="${t.g}" class="${sel&&sel.g===t.g?'sel':''}"><div class="nm"><b>${t.pl||t.c}</b><span>${t.c} Co. · ${t.inc?'$'+Math.round(t.inc/1000)+'k income':'—'} · ${t.hv?'$'+Math.round(t.hv/1000)+'k home':'—'}</span></div><div class="sc">${Math.round(t.s)}</div></li>`).join('');
-  $('topn').textContent=top.length?'(top '+top.length+')':'';
+  // group areas by place, so one city doesn't fill the list
+  const G=new Map();T.filter(t=>!t.hidden&&t.s!=null).sort((a,b)=>b.s-a.s).forEach(t=>{const k=(t.pl||t.c).replace(/ \(part\)$/,'');if(!G.has(k))G.set(k,[]);G.get(k).push(t)});
+  const top=[...G.entries()].slice(0,15);
+  $('top').innerHTML=top.map(([k,A])=>{const t=A[0],n=A.length;return `<li data-p="${k}" tabindex="0" role="button" class="${A.includes(sel)?'sel':''}"><div class="nm"><b>${k}</b><span>${t.c} Co. · ${n} area${n>1?'s · best':''}: ${t.inc?'$'+Math.round(t.inc/1000)+'k income':'—'} · ${t.hv?'$'+Math.round(t.hv/1000)+'k home':'—'}</span></div><div class="sc">${Math.round(t.s)}</div></li>`}).join('');
+  TOPG=G;$('topn').textContent=top.length?'(top '+top.length+')':'';
   if(sel&&MODE!=='schools')card(sel);saveSoon()}
 function card(t){sel=t;const c=$('card');c.hidden=false;
   const zlink=k=>t.zv!=='2015–16'||k==='h';
-  const zs=(k,lab)=>t.z&&t.z[k]&&t.z[k].length?`<div class="zl"><b>${lab}</b>${t.z[k].map((x,j)=>`<div>${zlink(k)?`<a href="#" class="zn" data-k="${k}" data-j="${j}" title="Show this zone on the map">${x[0]}</a>`:x[0]} <span>${x[1]==null?'no score':x[1]+' / 100'}${t.z[k].length>1?' · '+x[2]+'% of area':''}</span></div>`).join('')}</div>`:'';
+  const zs=(k,lab)=>t.z&&t.z[k]&&t.z[k].length?`<div class="zl"><b>${lab}</b>${t.z[k].map((x,j)=>`<div>${zlink(k)?`<button type="button" class="zn link" data-k="${k}" data-j="${j}" title="Show this zone on the map">${x[0]}</button>`:x[0]} <span>${x[1]==null?'no score':x[1]+' / 100'}${t.z[k].length>1?' · '+x[2]+'% of area':''}</span></div>`).join('')}</div>`:'';
   const rows=FACT.map(F=>`<tr><td>${F.label}</td><td>${t[F.k]==null?'n/a':F.fmt(t[F.k])}</td></tr>`).join('');
   c.innerHTML=`${pinBox(t)}<h3>${t.pl||t.c+' County'}</h3><div class="c">${t.c} County · tract ${t.t} · ${t.p.toLocaleString()} residents</div>${VS?`<div class="big">${VS.V.get(t)==null?'—':VS.V.f(VS.V.get(t))}</div><div class="c">${VS.V.n.toLowerCase()}</div>`:`<div class="big">${t.s==null?'—':Math.round(t.s)}</div><div class="c">combined score (0–100)</div>`}<table>${rows}</table>${t.cs?`<div class="c" style="margin-top:4px">Crime: ${t.cs.map(x=>`${x[0]} ${x[2].toFixed(1)} (${x[1]})${t.cs.length>1?' · '+x[3]+'% of area':''}`).join('; ')}</div>`:''}<div class="c" style="margin-top:4px">Residents: ${t.kid==null?'':`${Math.round(t.kid)}% under 18 · ${Math.round(t.sen)}% 65+ · `}${t.den==null?'':`${t.den.toLocaleString()} per sq mi`}${t.dm&&t.dm.r?`<br>${RN.map((n,i)=>`${n} ${Math.round(t.dm.r[i])}%`).join(' · ')}${t.dm.fb==null?'':` · foreign-born ${Math.round(t.dm.fb)}%`}`:''}</div><div class="c" style="margin-top:8px">Zoned schools (${t.zv||'2015–16'} boundaries) and 2025 CCRPI score:</div>${zs('e','Elementary')}${zs('m','Middle')}${zs('h','High')}<div style="margin-top:8px"><a href="https://www.google.com/maps/@${t.la},${t.lo},16z/data=!3m1!1e3" target="_blank" rel="noopener">View aerial imagery ↗</a></div>`}
 function init(data){T=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,minZoom:8});
@@ -255,6 +265,8 @@ function init(data){T=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,minZo
       sat:L.layerGroup([tl('World_Imagery','Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'),tl('Reference/World_Boundaries_and_Places','',{pane:'labels'})]),
       hyb:L.layerGroup([tl('World_Imagery','Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'),tl('Reference/World_Transportation','',{pane:'labels'}),tl('Reference/World_Boundaries_and_Places','',{pane:'labels'})])};
   setBG();
+  const lg=$('legend');map.getContainer().appendChild(lg);L.DomEvent.disableClickPropagation(lg);L.DomEvent.disableScrollPropagation(lg);
+  const bz=document.createElement('div');bz.id='busy';bz.className='busy';bz.hidden=true;bz.setAttribute('role','status');map.getContainer().appendChild(bz);busy();
   group=L.featureGroup().addTo(map);
   T.forEach(t=>{const lyr=L.polygon(t.geo.map(p=>p[0].map(c=>[c[1],c[0]])),{weight:.4,color:'#fff',fillOpacity:.85});
     t.layer=lyr;lyr.on('mouseover',e=>{if(t.hidden)return;e.target.setStyle({weight:2,color:'#1c2430'});e.target.bringToFront()});
@@ -264,7 +276,7 @@ function init(data){T=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,minZo
   if(ST.m){const m=ST.m.split(',').map(Number);map.setView([m[0],m[1]],m[2])}else map.fitBounds(group.getBounds());
   LAND.forEach(([n,la,lo])=>{L.marker([la,lo],{icon:L.divIcon({className:'',html:'<div class="lmdot"></div><div class="lm" style="position:absolute;left:0;top:0">'+n+'</div>',iconSize:[7,7]}),interactive:false,keyboard:false}).addTo(map)});
   [...new Set(T.map(t=>t.c))].sort().forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;$('cty').appendChild(o)});
-  restore();pctRanks();$('msg').remove();map.on('zoomend',()=>{zLabShow();sLabShow()});map.on('moveend',saveSoon);
+  restore();presetMark();pctRanks();$('msg').remove();map.on('zoomend',()=>{zLabShow();sLabShow()});map.on('moveend',saveSoon);
   const done=setMode(MODE);
   if(ST.t){const t=T.find(x=>x.g===ST.t);if(t){sel=t;draw()}}
   if(ST.p){const [la,lo]=ST.p.split(',').map(Number);placePin(la,lo,ST.a||'Searched location',false)}
@@ -275,12 +287,14 @@ FACT.forEach(F=>$(F.w).addEventListener('input',()=>{$('o-'+F.k).textContent=$(F
 ['d-hv','cap','cty'].forEach(i=>$(i).addEventListener('change',draw));
 $('view').addEventListener('change',()=>{if(!T.length)return;setView();draw()});
 const CARD0=$('card').innerHTML;
-function setMode(m){MODE=m;document.body.className='m-'+m;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
+function setMode(m){MODE=m;document.body.className='m-'+m;document.querySelectorAll('.tabs button').forEach(b=>{const on=b.dataset.mode===m;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
   if(!T.length)return;
   if(m==='schools'){map.removeLayer(group);zDraw();SP=sDraw();$('card').innerHTML=pinBox(null)+'<h3>Click any school zone</h3><div class="c">Select a zone or a school\'s name to see its score.</div>'}
   else{if(!map.hasLayer(group))group.addTo(map);sClear();zDraw();if(sel)card(sel);else $('card').innerHTML=pinBox(null)+CARD0}
   setView();draw();saveSoon();return m==='schools'?SP:Promise.resolve()}
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+document.querySelector('.tabs').addEventListener('keydown',e=>{const B=[...document.querySelectorAll('.tabs button')],i=B.indexOf(document.activeElement);if(i<0)return;
+  const j=e.key==='ArrowRight'?(i+1)%B.length:e.key==='ArrowLeft'?(i+B.length-1)%B.length:e.key==='Home'?0:e.key==='End'?B.length-1:-1;if(j<0)return;e.preventDefault();B[j].focus();B[j].click()});
 // --- Schools tab
 let sLevel='h',sLayer=null,sLab=null,sSel=null;
 const LVN={e:'Elementary',m:'Middle',h:'High'};
@@ -293,6 +307,7 @@ function sSelect(z,fit){if(sSel&&sSel._pg){sSel._pg.setStyle({color:'#fff',weigh
   $('card').innerHTML=`${pinBox(null)}<h3>${z.n}</h3><div class="c">${LVN[sLevel]} school · ${sLevel==='h'&&/^(Newton|Eastside|Alcovy) High/.test(z.n)?'2015–16':'2026–27'} attendance zone</div><div class="big">${z.s==null?'—':z.s}</div><div class="c">2025 CCRPI score (0–100)</div><div class="c" style="margin-top:8px">CCRPI is Georgia's school accountability score, combined here from the state's 2025 component scores (content mastery, progress, closing gaps, readiness${sLevel==='h'?', graduation':''}). Confirm the zone for any address with the district.</div>`;
   document.querySelectorAll('#stop li').forEach(li=>li.classList.toggle('sel',li.dataset.i==String(z._i)))}
 function sDraw(){sClear();if(MODE!=='schools')return Promise.resolve();const k=sLevel;
+  if(!ZC[k]){$('stop').innerHTML='';$('stopn').textContent='(loading…)'}
   const go=Z=>{if(MODE!=='schools'||sLevel!==k)return;sClear();const min=+$('smin').value,op=+$('op').value/100;
     sLayer=L.featureGroup();sLab=L.layerGroup();const shown=[];
     Z.forEach((z,i)=>{z._i=i;z.el=null;if(min>0&&(z.s==null||z.s<min))return;shown.push(z);
@@ -303,19 +318,25 @@ function sDraw(){sClear();if(MODE!=='schools')return Promise.resolve();const k=s
     sLayer.addTo(map);sLabShow();
     if(PIN){const z=shown.find(z=>pip(z.geo,PIN.lo,PIN.la));if(z)sSelect(z)}
     const top=shown.filter(z=>z.s!=null).sort((a,b)=>b.s-a.s).slice(0,15);
-    $('stop').innerHTML=top.map(z=>`<li data-i="${z._i}"><div class="nm"><b>${z.n}</b></div><div class="sc">${z.s}</div></li>`).join('');
+    $('stop').innerHTML=top.map(z=>`<li data-i="${z._i}" tabindex="0" role="button"><div class="nm"><b>${z.n}</b></div><div class="sc">${z.s}</div></li>`).join('');
     $('stopn').textContent=`(${LVN[k].toLowerCase()}, ${shown.length} shown)`};
-  if(ZC[k]){go(ZC[k]);return Promise.resolve()}
-  return fetch(ZF[k]).then(r=>r.json()).then(Z=>{ZC[k]=Z;go(Z)}).catch(()=>{})}
+  return loadZ(k).then(go).catch(()=>{})}
 $('stop').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const z=ZC[sLevel][+li.dataset.i];if(z&&z._pg)sSelect(z,true)});
-document.querySelectorAll('#slv button').forEach(b=>b.addEventListener('click',()=>{sLevel=b.dataset.k;document.querySelectorAll('#slv button').forEach(x=>x.classList.toggle('on',x===b));sDraw()}));
+document.querySelectorAll('#slv button').forEach(b=>b.addEventListener('click',()=>{sLevel=b.dataset.k;document.querySelectorAll('#slv button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});sDraw()}));
 $('smin').addEventListener('input',()=>{$('o-smin').textContent=$('smin').value;sDraw()});
 $('op').addEventListener('input',()=>{if(sLayer)sLayer.eachLayer(l=>l.setStyle({fillOpacity:+$('op').value/100}))});
 $('bg').addEventListener('change',()=>{if(map)setBG()});
 $('op').addEventListener('input',()=>{$('o-op').textContent=$('op').value+'%';if(T.length&&T[0].layer)draw()});
 $('minscore').addEventListener('input',()=>{$('o-min').textContent=$('minscore').value;draw()});
-$('top').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const t=T.find(x=>x.g===li.dataset.g);sel=t;map.fitBounds(t.layer.getBounds(),{maxZoom:13,padding:[60,60]});draw()});
-const ZF={e:'es.json',m:'ms.json',h:'hs.json'},ZC={},ZMIN={e:12,m:11,h:10};
+let TOPG=new Map();
+$('top').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const A=TOPG.get(li.dataset.p);if(!A)return;sel=A[0];map.fitBounds(L.featureGroup(A.map(t=>t.layer)).getBounds(),{maxZoom:13,padding:[40,40]});draw()});
+// keyboard: Enter or Space on list items
+['top','stop'].forEach(i=>$(i).addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('li')){e.preventDefault();e.target.closest('li').click()}}));
+const ZF={e:'es.json',m:'ms.json',h:'hs.json'},ZP={},LVL={e:'elementary',m:'middle',h:'high'},BUSY=new Set();
+function busy(){const el=$('busy');if(!el)return;el.hidden=!BUSY.size;el.textContent='Loading '+[...BUSY].join(', ')+' school zones…'}
+function loadZ(k){if(ZC[k])return Promise.resolve(ZC[k]);if(!ZP[k]){BUSY.add(LVL[k]);busy();
+  ZP[k]=fetch(ZF[k]).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(Z=>ZC[k]=Z).finally(()=>{BUSY.delete(LVL[k]);busy()}).catch(e=>{delete ZP[k];throw e})}return ZP[k]}
+const ZC={},ZMIN={e:12,m:11,h:10};
 let zLevel=$('zl').value,zLayer=null,zLab=null,zHi=null,zSel=null;
 const zLL=z=>z.geo.map(r=>r.map(c=>[c[1],c[0]]));
 function shortName(n){return n.replace(/ Elementary( School)?$/,' ES').replace(/ Middle( School)?$/,' MS').replace(/ High( School)?$/,' HS')}
@@ -330,8 +351,7 @@ function zDraw(){if(zLayer){map.removeLayer(zLayer);map.removeLayer(zLab)}zClear
       const m=L.marker([z.la,z.lo],{icon:L.divIcon({className:'',html:'<div class="hsl" title="Highlight this zone">'+shortName(z.n)+(z.s==null?'':' · '+z.s)+'</div>',iconSize:[0,0]}),keyboard:false});
       m.on('add',()=>{z.el=m.getElement().firstChild;if(zSel===z)z.el.classList.add('on')});m.on('click',()=>zHighlight(z));m.addTo(zLab)});
     zLayer.addTo(map);zLabShow()};
-  if(ZC[k]){go(ZC[k]);return Promise.resolve()}
-  return fetch(ZF[k]).then(r=>r.json()).then(Z=>{ZC[k]=Z;go(Z)}).catch(()=>{})}
+  return loadZ(k).then(go).catch(()=>{})}
 $('zl').addEventListener('change',()=>{zLevel=$('zl').value;if(map)zDraw()});
 $('card').addEventListener('click',e=>{const a=e.target.closest('.zn');if(!a||!sel)return;e.preventDefault();
   const k=a.dataset.k,name=sel.z[k][+a.dataset.j][0],t=sel;
@@ -340,11 +360,12 @@ $('card').addEventListener('click',e=>{const a=e.target.closest('.zn');if(!a||!s
 // --- point in polygon (even-odd over all rings, [lon,lat] coords)
 function pip(rings,x,y){let c=false;for(const r of rings)for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
 const tractAt=(la,lo)=>T.find(t=>pip(t.geo.flat(1),lo,la));
-const loadZ=k=>ZC[k]?Promise.resolve(ZC[k]):fetch(ZF[k]).then(r=>r.json()).then(Z=>ZC[k]=Z);
 // --- address search (Esri World Geocoding Service)
 let PIN=null,pinM=null;
-function pinBox(t){if(!PIN||(t&&PIN.t!==t))return '';const z=k=>PIN.z[k]?`${shortName(PIN.z[k].n)}${PIN.z[k].s==null?'':' ('+PIN.z[k].s+')'}`:'—';
-  return `<div class="pinbox"><b>${PIN.a}</b>${PIN.t?`In ${PIN.t.pl}. `:''}Zoned for: ${z('e')} · ${z('m')} · ${z('h')}<br><a href="#" id="pinclear" style="color:var(--acc)">clear pin</a></div>`}
+function pinBox(t){if(!PIN||(t&&PIN.t!==t))return '';
+  if(!('e' in PIN.z&&'m' in PIN.z&&'h' in PIN.z))return `<div class="pinbox"><b>${PIN.a}</b>${PIN.t?`In ${PIN.t.pl}. `:''}Looking up zoned schools…</div>`;
+  const z=k=>PIN.z[k]?`${shortName(PIN.z[k].n)}${PIN.z[k].s==null?'':' ('+PIN.z[k].s+')'}`:'—';
+  return `<div class="pinbox"><b>${PIN.a}</b>${PIN.t?`In ${PIN.t.pl}. `:''}Zoned for: ${z('e')} · ${z('m')} · ${z('h')}<br><button type="button" class="link" id="pinclear">clear pin</button></div>`}
 function placePin(la,lo,label,move){const t=tractAt(la,lo);
   if(pinM)map.removeLayer(pinM);pinM=L.marker([la,lo],{icon:L.divIcon({className:'',html:'<div class="pin"></div>',iconSize:[0,0]}),keyboard:false,interactive:false,zIndexOffset:1000}).addTo(map);
   PIN={la,lo,a:label,t,z:{}};if(move)map.setView([la,lo],Math.max(map.getZoom(),14));
@@ -383,13 +404,21 @@ function save(){const q=new URLSearchParams();if(MODE!=='score')q.set('tab',MODE
 function restore(){CTRL.forEach(i=>{if(ST[i]!=null&&[...($(i).options||[{value:ST[i]}])].some(o=>o.value===ST[i]))$(i).value=ST[i]});
   FACT.forEach(F=>$('o-'+F.k).textContent=$(F.w).value);$('o-op').textContent=$('op').value+'%';$('o-min').textContent=$('minscore').value;$('o-smin').textContent=$('smin').value;
   zLevel=$('zl').value;setBG();
-  if(ST.sl in LVN){sLevel=ST.sl;document.querySelectorAll('#slv button').forEach(x=>x.classList.toggle('on',x.dataset.k===sLevel))}
+  if(ST.sl in LVN){sLevel=ST.sl;document.querySelectorAll('#slv button').forEach(x=>{x.classList.toggle('on',x.dataset.k===sLevel);x.setAttribute('aria-pressed',x.dataset.k===sLevel)})}
   if(['score','schools','demo'].includes(ST.tab))MODE=ST.tab}
 document.addEventListener('input',saveSoon);document.addEventListener('change',saveSoon);
 $('share').addEventListener('click',()=>{save();const done=()=>{$('share').textContent='Link copied';setTimeout(()=>$('share').textContent='Copy link to this view',2000)};
   if(navigator.clipboard)navigator.clipboard.writeText(location.href).then(done,()=>prompt('Copy this link:',location.href));else prompt('Copy this link:',location.href)});
+// --- starting points for the weight sliders
+const PRESETS={bal:{inc:8,hv:0,pov:5,ba:5,own:3,sch:6,cr:4,d:'low'},sch:{inc:3,hv:0,pov:4,ba:4,own:4,sch:10,cr:6,d:'low'},
+  aff:{inc:2,hv:10,pov:4,ba:2,own:3,sch:5,cr:6,d:'low'},safe:{inc:3,hv:0,pov:6,ba:2,own:4,sch:4,cr:10,d:'low'}};
+function presetMark(){document.querySelectorAll('#presets button').forEach(b=>{const P=PRESETS[b.dataset.p];
+  const on=FACT.every(F=>P[F.k]===+$(F.w).value)&&(P.hv===0||P.d===$('d-hv').value);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const P=PRESETS[b.dataset.p];
+  FACT.forEach(F=>{$(F.w).value=P[F.k];$('o-'+F.k).textContent=P[F.k]});$('d-hv').value=P.d;presetMark();if(T.length)draw()});
+document.addEventListener('input',e=>{if(/^w-/.test(e.target.id))presetMark()});$('d-hv').addEventListener('change',presetMark);presetMark();
 // --- about panel
-['about-open','about-open2'].forEach(i=>$(i).addEventListener('click',e=>{e.preventDefault();$('about').showModal()}));
+['about-open','about-open2'].forEach(i=>$(i).addEventListener('click',()=>$('about').showModal()));
 $('about').addEventListener('click',e=>{if(e.target===$('about'))$('about').close()});
 fetch('tracts.json').then(r=>r.json()).then(init).catch(e=>{$('msg').textContent='Could not load data: '+e.message});
 </script>
