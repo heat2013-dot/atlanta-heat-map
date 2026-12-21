@@ -240,13 +240,6 @@ dialog .x{border:0;background:var(--fill);border-radius:999px;padding:4px 12px;f
 .hf textarea{font:inherit;font-size:14px;color:var(--ink);background:var(--fill);border:1.5px dashed color-mix(in srgb,var(--acc) 45%,transparent);border-radius:9px;padding:8px 10px;width:100%;box-sizing:border-box;resize:none;min-height:76px}
 .hf textarea:focus{outline:none;border-style:solid;border-color:var(--acc)}
 #h-msg.ok{color:inherit}
-.hlook{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:2px 0 6px}.hlook .c{margin:0;font-size:12px}
-button.tint{border:0;border-radius:10px;padding:7px 14px;font:inherit;font-size:14px;font-weight:600;color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent);cursor:pointer}
-button.tint:hover{background:color-mix(in srgb,var(--acc) 20%,transparent)}button.tint:disabled{opacity:.55;cursor:default}
-.comps{margin:2px 0 0;padding:0;list-style:none}.comps li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:12.5px;border-top:.5px solid var(--line)}.comps li:first-child{border-top:0}
-.comps b{font-weight:500;display:block}.comps span{color:var(--mute)}.comps .cp{text-align:right;white-space:nowrap}
-.hf[hidden]{display:none}
-.comps li>div:first-child{flex:1;min-width:0}.comps .cp{flex:none;max-width:48%}.comps .cp span{display:block}
 </style>
 </head>
 <body class="m-score">
@@ -311,13 +304,11 @@ button.tint:hover{background:color-mix(in srgb,var(--acc) 20%,transparent)}butto
     <h2 id="hform-h">Score a home</h2>
     <form class="group hform" id="hform" autocomplete="off" aria-labelledby="hform-h">
       <div class="hf hsug-wrap"><label for="h-a">Address <span>or paste a Zillow, Redfin or Realtor.com link</span></label><input id="h-a" placeholder="Start typing an address" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="h-sug" autocomplete="off" spellcheck="false"><ul id="h-sug" role="listbox" aria-label="Address suggestions" hidden></ul></div>
-      <div class="hlook"><button type="button" class="tint" id="h-look">Look up price &amp; details</button><span id="h-used" class="c"></span></div>
-      <div class="hf" id="h-coderow" hidden><label for="h-code">Lookup passcode <span>the LOOKUP_CODE you set in Vercel; asked once</span></label><input id="h-code" type="password" autocomplete="off"></div>
       <div class="hrow"><div class="hf"><label for="h-p">List price</label><input id="h-p" inputmode="decimal" placeholder="$450,000"></div>
         <div class="hf"><label for="h-sf">Square feet</label><input id="h-sf" inputmode="numeric" placeholder="2,100"></div></div>
       <div class="hrow"><div class="hf"><label for="h-bd">Beds</label><input id="h-bd" inputmode="decimal"></div>
         <div class="hf"><label for="h-ba">Baths</label><input id="h-ba" inputmode="decimal"></div></div>
-      <div class="hf"><label for="h-e">Value estimate <span>RentCast, Zestimate or Redfin Estimate</span></label><input id="h-e" inputmode="decimal" placeholder="$465,000"></div>
+      <div class="hf"><label for="h-e">Site estimate <span>Zestimate or Redfin Estimate</span></label><input id="h-e" inputmode="decimal" placeholder="$465,000"></div>
       <div class="hf"><label for="h-u">Listing link <span>optional; fills in the address</span></label><input id="h-u" inputmode="url" placeholder="https://"></div>
       <div class="hbtns"><button class="primary" id="h-save">Add and score</button><button type="button" class="link" id="h-cancel" hidden>Cancel editing</button></div>
       <div id="h-msg" class="c" role="status"></div>
@@ -393,7 +384,7 @@ button.tint:hover{background:color-mix(in srgb,var(--acc) 20%,transparent)}butto
 <h3>Demographics tab</h3>
 <ul><li>Age, density, race and ethnicity, and foreign-born share: ACS 2020–2024 via Georgia Civic Data. These are shown for information only and are never part of the score or ranking.</li></ul>
 <h3>Homes tab: deal score</h3>
-<ul><li>You enter each home from a listing you're looking at; this map has no listing feed. Address suggestions come from Esri's World Geocoding Service. “Look up price &amp; details” asks RentCast (rentcast.io) for the address's active sale listing, its value estimate and nearby comparable listings, through this site's server so the API key stays private. Each new lookup uses 2 RentCast requests; repeat lookups of the same address within a week reuse the saved result. RentCast's data may lag or miss some listings, and its comparables show listed prices, not necessarily sale prices. A pasted Zillow, Redfin or Realtor.com link fills in the address from the link itself; the site never opens the listing. Homes are saved in your browser only.</li>
+<ul><li>You enter each home from a listing you're looking at; this map has no listing feed. Address suggestions come from Esri's World Geocoding Service. A pasted Zillow, Redfin or Realtor.com link fills in the address from the link itself; the site never opens the listing. Homes are saved in your browser only.</li>
 <li>The deal score (0–100) is a weighted average of up to four parts, using the weights you set: price vs the listing site's estimate (Zestimate or Redfin Estimate, which those sites base on recent nearby sales); the area's combined score from your Neighborhoods weights; price vs your budget; and price per square foot vs the other homes you've saved. Parts you leave blank are skipped.</li>
 <li>Labels: 85+ excellent, 70+ great, 55+ good, 40+ fair, below 40 poor. It is a way to compare homes you're considering, not an appraisal. Check comparable sales with an agent before making an offer.</li></ul>
 <h3>Place names and search</h3>
@@ -704,7 +695,7 @@ const DL=[[85,'Excellent deal','#248a3d'],[70,'Great deal','#34c759'],[55,'Good 
 const dl=v=>v==null?['Not enough to score yet','#8e8e93']:DL.find(d=>v>=d[0]).slice(1);
 const hShort=a=>a.split(',').slice(0,2).join(',');
 const hFacts=h=>[usd(h.p),h.bd?h.bd+' bd':'',h.ba?h.ba+' ba':'',h.sf?h.sf.toLocaleString()+' sq ft':''].filter(Boolean).join(' · ');
-function hSave(){try{localStorage.setItem(HK,JSON.stringify(H.map(({id,a,la,lo,p,sf,bd,ba,e,u,c,vr})=>({id,a,la,lo,p,sf,bd,ba,e,u,c,vr}))))}catch(e){}}
+function hSave(){try{localStorage.setItem(HK,JSON.stringify(H.map(({id,a,la,lo,p,sf,bd,ba,e,u})=>({id,a,la,lo,p,sf,bd,ba,e,u}))))}catch(e){}}
 function hScore(){const bud=num($('h-bud').value),W={};HW.forEach(k=>W[k]=+$('hw-'+k).value);
   H.forEach(h=>{if(!h.t)h.t=tractAt(h.la,h.lo);h.k=h.sf?h.p/h.sf:null});
   H.forEach(h=>{const P={};h.km=null;
@@ -740,7 +731,7 @@ function hCard(h){const [lab,c]=dl(h.s),t=h.t,P=h.P,W=h.W,bud=h.bud;
   $('card').innerHTML=`${PIN?`<div class="pinbox"><b>Search pin: ${esc(PIN.a)}</b><button type="button" class="link" id="pinclear">clear pin</button></div>`:''}<h3>${esc(h.a)}</h3><div class="c" style="margin:0">${hFacts(h)}</div>
     <div class="dhead"><div class="ds lg" style="--c:${c}">${h.s==null?'—':Math.round(h.s)}</div><div><b>${lab}</b><span>Deal score out of 100</span></div></div>
     <div class="tiles">${tile('Price per sq ft',h.sf?'$'+Math.round(h.p/h.sf):'—','')}${tile('Area median value',t&&t.hv?usd(t.hv):'—','Census, 2019–2023')}</div>
-    ${rows}${h.c&&h.c.length?`<div class="dr"><div class="dh"><b>Nearby comparable listings</b><span>RentCast</span></div><ul class="comps">${h.c.map(c=>`<li><div><b>${esc(hShort(c.address||''))}</b><span>${[c.bedrooms!=null?c.bedrooms+' bd':'',c.bathrooms!=null?c.bathrooms+' ba':'',c.squareFootage?c.squareFootage.toLocaleString()+' sq ft':'',c.distance!=null?c.distance.toFixed(1)+' mi':''].filter(Boolean).join(' · ')}</span></div><div class="cp"><b>${c.price?usd(c.price):'—'}</b><span>${c.price&&c.squareFootage?'$'+Math.round(c.price/c.squareFootage)+'/sq ft · ':''}${c.status==='Active'?'for sale':c.removedDate?'off market '+c.removedDate.slice(0,7):'listed '+(c.listedDate||'').slice(0,7)}</span></div></li>`).join('')}</ul><div class="c">Listed prices of similar nearby homes that RentCast used for its estimate${h.vr?` (range ${usd(h.vr[0])}–${usd(h.vr[1])})`:''}. Off-market prices are the last asking price, not necessarily the sale price.</div></div>`:''}<div class="dr"><div class="dh"><b>Zoned schools</b></div><div class="c">${h.zd?`${zn('e')} · ${zn('m')} · ${zn('h')}`:'Looking up…'}</div></div>
+    ${rows}<div class="dr"><div class="dh"><b>Zoned schools</b></div><div class="c">${h.zd?`${zn('e')} · ${zn('m')} · ${zn('h')}`:'Looking up…'}</div></div>
     <div class="hacts">${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open listing ↗</a>`:''}${t?'<button type="button" class="link" data-act="harea">View this area</button>':''}<button type="button" class="link" data-act="hedit">Edit</button><button type="button" class="link" data-act="hdel">Remove</button></div>`}
 function hForm(h){hEdit=h?h.id:null;const f=v=>v==null?'':String(v);
   $('h-a').value=h?h.a:'';$('h-p').value=h?f(h.p):'';$('h-sf').value=h?f(h.sf):'';$('h-bd').value=h?f(h.bd):'';$('h-ba').value=h?f(h.ba):'';$('h-e').value=h?f(h.e):'';$('h-u').value=h?f(h.u):'';
@@ -755,8 +746,7 @@ $('hform').addEventListener('submit',e=>{e.preventDefault();sugClose();const msg
   if(est!=null&&est<1000){msg.textContent='Enter the full estimate, like 465000 or 465k.';$('h-e').focus();return}
   if(u&&!/^https?:\/\//i.test(u))u='https://'+u;
   const done=(la,lo,addr)=>{const t=tractAt(la,lo);if(!t){msg.textContent='That address is outside the 14 counties on this map.';return}
-    const lk=hLook&&hLook.a===addr?hLook:null,prev=old&&old.a===addr?old:null;
-    const h={id:hEdit||Date.now().toString(36)+Math.random().toString(36).slice(2,5),a:addr,la,lo,p,sf,bd,ba,e:est,u:u||null,c:lk?lk.c:prev?prev.c:null,vr:lk&&lk.e===est?lk.vr:prev&&prev.e===est?prev.vr:null};
+    const h={id:hEdit||Date.now().toString(36)+Math.random().toString(36).slice(2,5),a:addr,la,lo,p,sf,bd,ba,e:est,u:u||null};
     if(hEdit)H=H.map(x=>x.id===hEdit?h:x);else H.push(h);hSave();hForm(null);hPend=null;msg.textContent='';
     if(PIN&&Math.abs(PIN.la-la)<.0005&&Math.abs(PIN.lo-lo)<.0005){if(pinM)map.removeLayer(pinM);pinM=null;PIN=null;$('q').value='';$('smsg').hidden=true}hPick(h.id,true)};
   const old=hEdit&&H.find(x=>x.id===hEdit);
@@ -807,50 +797,6 @@ function linkFill(){const a=haEl.value.trim();let u=$('h-u').value.trim();
   if(ad){haEl.value=ad;hPend=null;msg.textContent='Address filled in from the link. Add the price and details from the listing; this site can\u2019t read listings for you.'}
   else msg.textContent="That link doesn't include an address. Type the address instead."}
 $('h-u').addEventListener('change',linkFill);$('h-u').addEventListener('paste',()=>setTimeout(linkFill,0));
-// RentCast lookup through this site's /api/lookup function (the API key stays on the server)
-const LK='ahm-lookups',LC='ahm-lookup-code',LN='ahm-lookup-count';
-let hLook=null;
-const lkGet=()=>{try{return JSON.parse(localStorage.getItem(LK)||'{}')}catch(e){return {}}};
-const lkKey=a=>a.toLowerCase().replace(/,?\s*(usa|united states)$/,'').replace(/\bgeorgia\b/,'ga').replace(/[^a-z0-9]/g,'');
-const lkMonth=()=>new Date().toISOString().slice(0,7);
-function lkUsed(add){let o;try{o=JSON.parse(localStorage.getItem(LN)||'{}')}catch(e){o={}}if(o.m!==lkMonth())o={m:lkMonth(),n:0};
-  if(add){o.n+=add;try{localStorage.setItem(LN,JSON.stringify(o))}catch(e){}}
-  $('h-used').textContent=o.n?`${o.n} RentCast request${o.n===1?'':'s'} used from this browser this month (50 free)`:'';return o.n}
-function lkApply(d,a){const msg=$('h-msg'),L=d.listing,P=d.property||{},V=d.value,set=(id,v)=>{if(v!=null&&v!=='')$(id).value=String(v)};
-  const src=L||P,addr=(L&&L.address)||P.address||a;
-  haEl.value=addr;sugClose();
-  if(src.lat!=null&&src.lon!=null)hPend={a:addr,la:src.lat,lo:src.lon};else hPend=null;
-  if(L)set('h-p',L.price);set('h-bd',src.bedrooms??P.bedrooms);set('h-ba',src.bathrooms??P.bathrooms);set('h-sf',src.squareFootage??P.squareFootage);
-  if(V)set('h-e',V.price);
-  hLook={a:addr,e:V?V.price:null,vr:V&&V.low&&V.high?[V.low,V.high]:null,c:(d.comps||[]).filter(c=>c.price)};
-  const parts=[];if(L)parts.push(`listed at ${usd(L.price)}${L.daysOnMarket!=null?`, ${L.daysOnMarket} days on market`:''}`);
-  if(V)parts.push(`RentCast value estimate ${usd(V.price)}${V.low&&V.high?` (range ${usd(V.low)}–${usd(V.high)})`:''}`);
-  msg.textContent=(L?'Found the listing: ':'RentCast has no active sale listing for this address, so enter the price yourself. ')+(parts.length?parts.join('; ')+'. ':'')+'Check the details against the listing, then Add and score.';
-  (L?$('h-save'):$('h-p')).focus()}
-$('h-look').addEventListener('click',()=>{const msg=$('h-msg'),btn=$('h-look');sugClose();
-  const a=(hPend&&hPend.a===haEl.value.trim()?hPend.a:haEl.value.trim());
-  if(!a){msg.textContent='Type the address and pick it from the list first.';haEl.focus();return}
-  if(!/,\s*(GA|Georgia)\b/i.test(a)){msg.textContent='Pick the address from the suggestions so it includes the city, GA and ZIP.';haEl.focus();return}
-  const C=lkGet(),k=lkKey(a),hit=C[k];
-  if(hit&&Date.now()-hit.t<7*864e5){lkApply(hit.d,a);msg.textContent+=' (Saved lookup from '+new Date(hit.t).toLocaleDateString()+'; no request used.)';return}
-  let code='';try{code=localStorage.getItem(LC)||''}catch(e){}
-  if(!code)code=$('h-code').value.trim();
-  if(!code){$('h-coderow').hidden=false;$('h-code').focus();msg.textContent='Enter your lookup passcode, then press Look up again.';return}
-  btn.disabled=true;msg.textContent='Looking up on RentCast…';
-  fetch('/api/lookup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({address:a,code})})
-  .then(r=>r.json().catch(()=>({})).then(d=>[r.status,d])).then(([st,d])=>{btn.disabled=false;if(d.used)lkUsed(d.used);
-    if(st===401){try{localStorage.removeItem(LC)}catch(e){}$('h-code').value='';$('h-coderow').hidden=false;$('h-code').focus();msg.textContent="That passcode didn't match. Enter the LOOKUP_CODE you set in Vercel.";return}
-    if(st===503){msg.textContent='Lookup isn\u2019t set up yet: add RENTCAST_API_KEY and LOOKUP_CODE in the Vercel project settings, then redeploy.';return}
-    if(st===400){msg.textContent=d.message||'Use a full Georgia address.';return}
-    if(st===429){msg.textContent='RentCast is busy. Try again in a moment.';return}
-    if(st!==200){msg.textContent=d.status===403?'RentCast says your API plan isn’t active yet. In the RentCast API dashboard (app.rentcast.io/app/api), scroll to API Billing and start the free Developer plan, then try again.':d.status===401?'RentCast didn’t accept the API key. Re-copy it into RENTCAST_API_KEY in Vercel and redeploy.':'RentCast lookup failed'+(d.message?': '+d.message:'.');return}
-    try{localStorage.setItem(LC,code)}catch(e){}$('h-coderow').hidden=true;
-    if(!d.listing&&!d.property&&!d.value){msg.textContent='RentCast has no record of that address. Enter the details yourself.';return}
-    C[k]={t:Date.now(),d};try{localStorage.setItem(LK,JSON.stringify(C))}catch(e){}
-    lkApply(d,a)})
-  .catch(()=>{btn.disabled=false;msg.textContent='Lookup is unavailable right now.'})});
-$('h-code').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('h-look').click()}});
-lkUsed(0);
 $('h-cancel').addEventListener('click',()=>{hForm(null);hPend=null;$('h-msg').textContent=''});
 $('h-bud').addEventListener('input',()=>{try{localStorage.setItem(BK,$('h-bud').value)}catch(e){}if(MODE==='homes')hDraw()});
 HW.forEach(k=>$('hw-'+k).addEventListener('input',()=>{$('o-hw'+k).textContent=$('hw-'+k).value;if(MODE==='homes')hDraw()}));
