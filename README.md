@@ -7,3 +7,14 @@ Static site: `index.html` loads `tracts.json` and `hs.json`. No build step. Depl
 Background map and satellite imagery: Esri (World Street Map, World Imagery).
 
 Data: U.S. Census Bureau ACS 5-year (2019–2023), Georgia GOSA CCRPI (2025), NCES school locations and attendance boundaries, GBI UCR county rates (2024).
+
+School attendance zones: 2026–27 zones from [Georgia Civic Data](https://georgiacivicdata.org) (CC BY 4.0); Newton County uses 2015–16 NCES SABS boundaries because it publishes no current zones. Zoned school scores are 2025 CCRPI, computed from the state's component scores with its last official weights.
+
+## Refreshing the school zones
+
+When districts adopt new zones (Fulton, DeKalb and Atlanta Public Schools are redrawing theirs), rebuild `tracts.json` and `hs.json`:
+
+```bash
+pip install shapely
+python3 scripts/update_zones.py
+```
