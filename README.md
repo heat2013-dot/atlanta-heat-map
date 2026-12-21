@@ -6,7 +6,9 @@ Static site: `index.html` loads `tracts.json` and the school zone overlays `es.j
 
 Background map and satellite imagery: Esri (World Street Map, World Imagery).
 
-Data: U.S. Census Bureau ACS 5-year (2019–2023), Georgia GOSA CCRPI (2025), NCES school locations and attendance boundaries, GBI UCR county rates (2024).
+Crime: FBI crimes known to police by agency (2025), via Georgia Civic Data, matched to areas with Census TIGER 2025 city limits (`scripts/update_crime.py`).
+
+Data: U.S. Census Bureau ACS 5-year (2019–2023), Georgia GOSA CCRPI (2025), NCES school locations and attendance boundaries; crime per agency as above (GBI 2024 county rate as a fallback for Fulton).
 
 School attendance zones: 2026–27 zones from [Georgia Civic Data](https://georgiacivicdata.org) (CC BY 4.0); Newton County uses 2015–16 NCES SABS boundaries because it publishes no current zones. Zoned school scores are 2025 CCRPI, computed from the state's component scores with its last official weights.
 
