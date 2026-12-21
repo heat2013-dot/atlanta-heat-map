@@ -110,14 +110,6 @@ button.link{border:0;background:none;padding:0;color:var(--acc);font-size:inheri
 .hz{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:5px 0}.hz span{font-size:12px;color:var(--mute);min-width:64px}
 .hz a{font-size:12.5px;font-weight:500;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--acc) 11%,transparent);color:var(--acc);text-decoration:none;white-space:nowrap}.hz a:hover{background:var(--acc);color:#fff}
 #msg{position:absolute;inset:0;display:grid;place-items:center;z-index:600;background:var(--bg);color:var(--mute)}
-@media (max-width:820px){.page{display:block;height:auto}.hdr{flex-wrap:wrap;gap:8px 12px;padding:12px 16px}.sbox{order:3;flex-basis:100%;max-width:none}.brand .sub{display:none}
-  .app{display:flex;flex-direction:column;height:auto;background:var(--panel)}.side{display:contents}
-  .side>*{order:2;margin-left:16px;margin-right:16px}.side>.top{order:0;padding-top:6px}.side>.top .tabs{margin-bottom:0}.side>:last-child{padding-bottom:24px}
-  .mapwrap{display:contents}#map{order:1;position:sticky;top:0;z-index:5;height:44vh;height:44dvh;border-bottom:1px solid var(--line)}
-  #msg{position:fixed}.leaflet-control-attribution{font-size:9px;line-height:1.3;max-width:70%}
-  .card{order:1;position:static;z-index:auto;width:auto;max-height:none;margin:8px 16px;box-shadow:none}
-  .legend{bottom:auto;top:8px;left:auto;right:8px;padding:5px 8px;font-size:11px}.legend .bar{width:140px}.legend .steps,.legend .slab{grid-template-columns:repeat(5,28px)}.legend .slab{font-size:9.5px}
-}
 </style>
 
 <style id="apple">
@@ -204,11 +196,39 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 dialog{border:0;border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.3);padding:22px 26px}
 dialog .x{border:0;background:var(--fill);border-radius:999px;padding:4px 12px;font-weight:500}
 .leaflet-container:focus,.leaflet-container:focus-visible{outline:none}
-@media (max-width:820px){.app{background:var(--bg)}.hdr{padding:12px 16px}.side>.top{padding-top:10px}
-  .brand h1{font-size:20px;white-space:normal}.hdr .links{margin:0;gap:16px}.hdr .links button{font-size:13.5px}
-  .card{width:auto;border-radius:16px;margin:10px 16px;box-shadow:none;background:var(--panel)}
-  .legend{left:auto;right:8px;bottom:auto;top:8px;padding:6px 9px}}
 
+.tx-s{display:none}
+/* phones: full-screen map with a slide-up sheet for the controls and the selected area */
+@media (max-width:820px){
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+  .page{display:flex;flex-direction:column;height:100vh;height:100dvh}
+  .hdr{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:10px 14px;align-items:center}
+  .brand{min-width:0}.brand h1{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brand .sub{display:none}
+  .hdr .links{margin:0;gap:14px;grid-row:1;grid-column:2}.hdr .links button{font-size:15px;padding:4px 0}.tx-l{display:none}.tx-s{display:inline}
+  .sbox{grid-column:1/-1;max-width:none}.sbox .search input{font-size:16px;padding-top:9px;padding-bottom:9px}
+  .app{position:relative;display:block;flex:1;min-height:0;background:var(--bg)}
+  .mapwrap{position:absolute;left:0;right:0;top:0;bottom:calc(var(--peek) - 14px);z-index:0}
+  #map{position:absolute;inset:0}
+  .leaflet-control-zoom{display:none}
+  .leaflet-control-attribution{font-size:9px;line-height:1.3;max-width:62%}
+  .legend{left:auto;right:8px;top:8px;bottom:auto;padding:6px 9px;font-size:11px;border-radius:12px}
+  .legend b{font-size:11px}.legend .steps,.legend .slab{grid-template-columns:repeat(5,31px)}.legend .slab{font-size:9px;white-space:nowrap;letter-spacing:-.2px}.legend .bar{width:135px}
+  .side{position:absolute;left:0;right:0;bottom:0;top:8px;z-index:1000;margin:0;padding:0 16px 24px;border:0;border-radius:18px 18px 0 0;
+    background:var(--bg);box-shadow:0 -6px 28px rgba(0,0,0,.18);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    transform:translateY(calc(100% - var(--peek)));transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+  .side.drag{transition:none}.side.peek{overflow:hidden}
+  .side>.top{position:sticky;top:0;z-index:3;margin:0 -16px 6px;padding:6px 16px 10px;background:var(--bg);touch-action:none;cursor:grab;border-radius:18px 18px 0 0}
+  .side>.top .tabs{margin:0}.tabs button{padding:8px 4px;font-size:14px}
+  .grab{display:block;width:40px;height:5px;border-radius:3px;background:#c7c7cc;margin:2px auto 9px}
+  .peekhint{display:block;text-align:center;font-size:12px;color:var(--mute);margin:8px 0 0}
+  .side:not(.peek) .peekhint{display:none}
+  .side .card{position:static;width:auto;max-height:none;overflow:visible;margin:0 0 12px;padding:14px 16px;border-radius:16px;box-shadow:none;
+    background:var(--panel);-webkit-backdrop-filter:none;backdrop-filter:none;border:.5px solid var(--line)}
+  .side h2{margin-top:18px}
+  .lpanel{max-height:60vh;overflow-y:auto}
+  #sres,#smsg{z-index:1300}
+}
+@media (min-width:821px){.grab,.peekhint{display:none}}
 </style>
 </head>
 <body class="m-score">
@@ -217,14 +237,16 @@ dialog .x{border:0;background:var(--fill);border-radius:999px;padding:4px 12px;f
   <div class="brand"><h1>Atlanta neighborhood heat map</h1><div class="sub">14 metro counties · 1,300+ Census tracts</div></div>
   <div class="sbox"><form class="search" id="sform" role="search"><input id="q" type="search" placeholder="Search an address or place" aria-label="Search an address or place" autocomplete="street-address"><button class="primary">Go</button></form>
     <div id="smsg" hidden></div><ul id="sres" hidden></ul></div>
-  <div class="links"><button type="button" class="link" id="share">Copy link to this view</button><button type="button" class="link" id="about-open">About the data</button></div>
+  <div class="links"><button type="button" class="link" id="share"><span class="tx-l">Copy link to this view</span><span class="tx-s">Share</span></button><button type="button" class="link" id="about-open"><span class="tx-l">About the data</span><span class="tx-s">About</span></button></div>
 </header>
 <div class="app">
   <aside class="side">
     <div class="top">
+    <div class="grab" aria-hidden="true"></div>
     <div class="tabs" role="tablist" aria-label="Map type">
       <button data-mode="score" class="on" role="tab" aria-selected="true">Neighborhoods</button><button data-mode="schools" role="tab" aria-selected="false" tabindex="-1">Schools</button><button data-mode="demo" role="tab" aria-selected="false" tabindex="-1">Demographics</button>
     </div>
+    <div class="peekhint">Tap an area for details · swipe up for options</div>
     </div>
 
     <div class="only-schools">
@@ -350,6 +372,7 @@ const pctf=v=>Math.round(v)+'%',RN=['White','Black','Hispanic','Asian','Other or
 const VIEWS={kid:{n:'Kids (under 18)',get:t=>t.kid,f:pctf},sen:{n:'Residents 65+',get:t=>t.sen,f:pctf},
   den:{n:'People per sq mi',get:t=>t.den,f:v=>Math.round(v).toLocaleString(),log:true},fb:{n:'Foreign-born residents',get:t=>t.dm&&t.dm.fb,f:pctf}};
 RN.forEach((n,i)=>VIEWS['r'+i]={n:n+' residents',get:t=>t.dm&&t.dm.r?t.dm.r[i]:null,f:pctf});
+const HOVER=matchMedia('(hover:hover)').matches;
 let VS=null,MODE='score'; // current view scale and tab
 function setView(){const V=MODE==='demo'?VIEWS[$('view').value]:null;
   if(MODE==='schools'){VS=null;$('legend').innerHTML=legendSteps(sLevel==='c'?'Average of the three school scores':'2025 CCRPI school score',['<60','60s','70s','80s','90+']);return}
@@ -414,14 +437,14 @@ function init(data){T=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,minZo
   const LC=L.Control.extend({onAdd(){const el=$('layers');el.hidden=false;L.DomEvent.disableClickPropagation(el);L.DomEvent.disableScrollPropagation(el);return el}});
   new LC({position:'topleft'}).addTo(map);
   const lb=document.querySelector('#layers .lbtn'),lp=$('lpanel'),lset=o=>{lp.hidden=!o;lb.setAttribute('aria-expanded',o)};
-  lb.addEventListener('click',()=>lset(lp.hidden));map.on('click',()=>lset(false));document.addEventListener('keydown',e=>{if(e.key==='Escape')lset(false)});
+  lb.addEventListener('click',()=>lset(lp.hidden));map.on('click',e=>{lset(false);lastTap=e.latlng});document.addEventListener('keydown',e=>{if(e.key==='Escape')lset(false)});
   const lg=$('legend');map.getContainer().appendChild(lg);L.DomEvent.disableClickPropagation(lg);L.DomEvent.disableScrollPropagation(lg);
   const bz=document.createElement('div');bz.id='busy';bz.className='busy';bz.hidden=true;bz.setAttribute('role','status');map.getContainer().appendChild(bz);busy();
   group=L.featureGroup().addTo(map);
   T.forEach(t=>{const lyr=L.polygon(t.geo.map(p=>p[0].map(c=>[c[1],c[0]])),{weight:.4,color:'#fff',fillOpacity:.85});
     t.layer=lyr;lyr.on('mouseover',e=>{if(t.hidden)return;e.target.setStyle({weight:2,color:'#1c2430'});e.target.bringToFront()});
     lyr.on('mouseout',e=>{if(!(sel&&sel===t))draw1(t)});lyr.on('click',()=>{if(t.hidden)return;sel=t;draw()});lyr.on('tooltipopen',()=>{if(t.hidden)lyr.closeTooltip()});
-    lyr.bindTooltip(()=>`<b>${nameOf(t)}</b><br>${VS?`${VS.V.n}: ${VS.V.get(t)==null?'—':VS.V.f(VS.V.get(t))}`:`Score ${t.s==null?'—':Math.round(t.s)} · ${t.inc?'$'+Math.round(t.inc/1000)+'k':'—'} income`}`,{sticky:true});
+    if(HOVER)lyr.bindTooltip(()=>`<b>${nameOf(t)}</b><br>${VS?`${VS.V.n}: ${VS.V.get(t)==null?'—':VS.V.f(VS.V.get(t))}`:`Score ${t.s==null?'—':Math.round(t.s)} · ${t.inc?'$'+Math.round(t.inc/1000)+'k':'—'} income`}`,{sticky:true});
     group.addLayer(lyr)});
   if(ST.m){const m=ST.m.split(',').map(Number);map.setView([m[0],m[1]],m[2])}else map.fitBounds(group.getBounds());
   [...new Set(T.map(t=>t.c))].sort().forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;$('cty').appendChild(o)});
@@ -453,7 +476,7 @@ function sClear(){if(sLayer){map.removeLayer(sLayer);map.removeLayer(sLab)}sLaye
 function sLabShow(){if(!sLab)return;if(map.getZoom()>=ZMIN[sLevel])sLab.addTo(map);else map.removeLayer(sLab)}
 function sSelect(z,fit){if(sSel&&sSel._pg){sSel._pg.setStyle({color:'#fff',weight:1});if(sSel.el)sSel.el.classList.remove('on')}
   sSel=z;saveSoon();z._pg.setStyle({color:'#ff9500',weight:4});z._pg.bringToFront();if(z.el)z.el.classList.add('on');
-  if(fit)map.fitBounds(z._pg.getBounds(),{maxZoom:14,padding:[40,40]});
+  if(fit)map.fitBounds(z._pg.getBounds(),FP(40,14));
   $('card').innerHTML=`${pinBox(null)}<h3>${z.n}</h3><div class="c">${LVN[sLevel]} school · ${sLevel==='h'&&/^(Newton|Eastside|Alcovy) High/.test(z.n)?'2015–16':'2026–27'} attendance zone</div><div class="big">${z.s==null?'—':z.s}</div><div class="c">2025 CCRPI score (0–100)</div><div class="c" style="margin-top:8px">CCRPI is Georgia's school accountability score, combined here from the state's 2025 component scores (content mastery, progress, closing gaps, readiness${sLevel==='h'?', graduation':''}). Confirm the zone for any address with the district.</div>`;
   document.querySelectorAll('#stop li').forEach(li=>li.classList.toggle('sel',li.dataset.i==String(z._i)))}
 const sList=()=>sLevel==='c'?(ZC.c&&ZC.c._C||[]):(ZC[sLevel]||[]);
@@ -468,7 +491,7 @@ function cData(){return Promise.all(['e','m','h','c'].map(loadZ)).then(()=>{cons
 const cBase=c=>({stroke:true,color:sColor(c.avg),weight:1,opacity:+$('op').value/200});
 function cSelect(c,fit){if(sSel&&sSel._pg)sSel._pg.setStyle(cBase(sSel));
   sSel=c;saveSoon();c._pg.setStyle({stroke:true,color:'#ff9500',weight:3.5,opacity:1});c._pg.bringToFront();
-  if(fit)map.fitBounds(c._pg.getBounds(),{maxZoom:14,padding:[40,40]});
+  if(fit)map.fitBounds(c._pg.getBounds(),FP(40,14));
   const row=(lab,z)=>`<tr><td>${lab}<br><span style="color:var(--mute);font-size:12px">${z.n}</span></td><td>${z.s==null?'—':z.s}</td></tr>`;
   $('card').innerHTML=`${pinBox(null)}<h3>${shortName(c.S[2].n)} feeder area</h3><div class="c" style="margin:0">Homes in the highlighted area are zoned for all three of these schools (2026–27 zones).</div><div class="hero"><i style="background:${sColor(c.avg)}"></i><b>${c.avg==null?'—':c.avg}</b><span>average of the three<br>2025 CCRPI scores</span></div><table>${row('Elementary',c.S[0])}${row('Middle',c.S[1])}${row('High',c.S[2])}</table><div class="c" style="margin-top:8px">Zone edges can be approximate. Confirm the zone for any address with the district.</div>`;
   document.querySelectorAll('#stop li').forEach(li=>li.classList.toggle('sel',li.dataset.i==String(c._i)))}
@@ -477,7 +500,7 @@ function cDraw(){$('stoph').textContent='School combinations';$('stop').innerHTM
     sLayer=L.featureGroup();sLab=L.layerGroup();
     const shown=F._C.filter(c=>c.avg!=null&&c.avg>=t);
     shown.forEach(c=>{c._pg=L.featureGroup(c.parts.map(p=>L.polygon(zLL(p),{...cBase(c),fillColor:sColor(c.avg),fillOpacity:op})));
-      c._pg.bindTooltip(`<b>Average score ${c.avg}</b><br>${c.S.map(z=>`${shortName(z.n)} · ${z.s}`).join('<br>')}`,{sticky:true});
+      if(HOVER)c._pg.bindTooltip(`<b>Average score ${c.avg}</b><br>${c.S.map(z=>`${shortName(z.n)} · ${z.s}`).join('<br>')}`,{sticky:true});
       c._pg.on('click',()=>cSelect(c));c._pg.addTo(sLayer)});
     const v=F._K.find(x=>x>=t);
     if(v!=null&&shown.length){const R=F.outlines[v].map(r=>r.map(c=>[c[1],c[0]]));
@@ -495,7 +518,7 @@ function sDraw(){sClear();if(MODE!=='schools')return Promise.resolve();const k=s
     sLayer=L.featureGroup();sLab=L.layerGroup();const shown=[];
     Z.forEach((z,i)=>{z._i=i;z.el=null;if(min>0&&(z.s==null||z.s<min))return;shown.push(z);
       z._pg=L.polygon(zLL(z),{color:'#fff',weight:1,fillColor:sColor(z.s),fillOpacity:op}).addTo(sLayer);
-      z._pg.bindTooltip(`<b>${z.n}</b><br>${z.s==null?'no 2025 score':'2025 CCRPI '+z.s}`,{sticky:true});z._pg.on('click',()=>sSelect(z));
+      if(HOVER)z._pg.bindTooltip(`<b>${z.n}</b><br>${z.s==null?'no 2025 score':'2025 CCRPI '+z.s}`,{sticky:true});z._pg.on('click',()=>sSelect(z));
       const m=L.marker([z.la,z.lo],{icon:L.divIcon({className:'',html:'<div class="hsl" title="Select this school">'+shortName(z.n)+(z.s==null?'':' · '+z.s)+'</div>',iconSize:[0,0]}),keyboard:false});
       m.on('add',()=>{z.el=m.getElement().firstChild;if(sSel===z)z.el.classList.add('on')});m.on('click',()=>sSelect(z));m.addTo(sLab)});
     sLayer.addTo(map);sLabShow();
@@ -512,7 +535,7 @@ $('op').addEventListener('input',()=>{if(sLayer)sLayer.eachLayer(l=>l.setStyle({
 $('bg').addEventListener('change',()=>{if(map)setBG()});
 $('op').addEventListener('input',()=>{$('o-op').textContent=$('op').value+'%';if(T.length&&T[0].layer)draw()});
 $('minscore').addEventListener('input',()=>{$('o-min').textContent=$('minscore').value;draw()});
-$('top').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const t=T.find(x=>x.g===li.dataset.g);sel=t;map.fitBounds(t.layer.getBounds(),{maxZoom:13,padding:[60,60]});draw()});
+$('top').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const t=T.find(x=>x.g===li.dataset.g);sel=t;map.fitBounds(t.layer.getBounds(),FP(60,13));draw()});
 // keyboard: Enter or Space on list items
 ['top','stop'].forEach(i=>$(i).addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('li')){e.preventDefault();e.target.closest('li').click()}}));
 const ZF={e:'es.json',m:'ms.json',h:'hs.json',c:'feeders.json'},ZP={},LVL={e:'elementary',m:'middle',h:'high',c:'combined'},BUSY=new Set();
@@ -526,7 +549,7 @@ function shortName(n){return n.replace(/ Elementary( School)?$/,' ES').replace(/
 function zClear(){if(zHi){map.removeLayer(zHi);zHi=null}if(zSel&&zSel.el)zSel.el.classList.remove('on');zSel=null}
 function zHighlight(z,fit){const same=zSel===z;zClear();if(same&&!fit)return;zSel=z;
   zHi=L.polygon(zLL(z),{color:'#ff9500',weight:4,fillColor:'#ff9500',fillOpacity:.18,interactive:false}).addTo(map);
-  if(z.el)z.el.classList.add('on');if(fit)map.fitBounds(zHi.getBounds(),{maxZoom:14,padding:[40,40]})}
+  if(z.el)z.el.classList.add('on');if(fit)map.fitBounds(zHi.getBounds(),FP(40,14))}
 function zLabShow(){if(!zLab)return;if(map.getZoom()>=ZMIN[zLevel])zLab.addTo(map);else map.removeLayer(zLab)}
 function zDraw(){if(zLayer){map.removeLayer(zLayer);map.removeLayer(zLab)}zClear();zLayer=zLab=null;const k=zLevel;if(!k||MODE==='schools')return Promise.resolve();
   const go=Z=>{if(zLevel!==k)return;zLayer=L.layerGroup();zLab=L.layerGroup();
@@ -558,7 +581,7 @@ function pinBox(t){if(!PIN||(t&&PIN.t!==t))return '';
   return `<div class="pinbox"><b>${PIN.a}</b>${PIN.t?`In ${nameOf(PIN.t)}. `:''}Zoned for: ${z('e')} · ${z('m')} · ${z('h')}${homes(pinZip(),'Opens a search of this ZIP code on that site.')}<button type="button" class="link" id="pinclear">clear pin</button></div>`}
 function placePin(la,lo,label,move){const t=tractAt(la,lo);
   if(pinM)map.removeLayer(pinM);pinM=L.marker([la,lo],{icon:L.divIcon({className:'',html:'<div class="pin"></div>',iconSize:[0,0]}),keyboard:false,interactive:false,zIndexOffset:1000}).addTo(map);
-  PIN={la,lo,a:label,t,z:{}};if(move)map.setView([la,lo],Math.max(map.getZoom(),14));
+  PIN={la,lo,a:label,t,z:{}};if(move){map.setView([la,lo],Math.max(map.getZoom(),14));if(PHONE.matches)map.panBy([0,sheetCover()/2],{animate:false})}
   if(!t){$('smsg').hidden=false;$('smsg').textContent='That spot is outside the 14 counties on this map.'}
   else if(MODE!=='schools'){sel=t;draw()}
   saveSoon();
@@ -599,7 +622,8 @@ function restore(){CTRL.forEach(i=>{if(ST[i]!=null&&[...($(i).options||[{value:S
   if(ST.sl in LVN){sLevel=ST.sl;document.querySelectorAll('#slv button').forEach(x=>{x.classList.toggle('on',x.dataset.k===sLevel);x.setAttribute('aria-pressed',x.dataset.k===sLevel)});lvClass()}
   if(['score','schools','demo'].includes(ST.tab))MODE=ST.tab}
 document.addEventListener('input',saveSoon);document.addEventListener('change',saveSoon);
-$('share').addEventListener('click',()=>{save();const done=()=>{$('share').textContent='Link copied';setTimeout(()=>$('share').textContent='Copy link to this view',2000)};
+const SHARE0=$('share').innerHTML;
+$('share').addEventListener('click',()=>{save();const done=()=>{$('share').textContent='Link copied';setTimeout(()=>$('share').innerHTML=SHARE0,2000)};
   if(navigator.clipboard)navigator.clipboard.writeText(location.href).then(done,()=>prompt('Copy this link:',location.href));else prompt('Copy this link:',location.href)});
 // --- starting points for the weight sliders
 const PRESETS={bal:{inc:8,hv:0,pov:5,ba:5,own:3,sch:6,cr:4,d:'low'},sch:{inc:3,hv:0,pov:4,ba:4,own:4,sch:10,cr:6,d:'low'},
@@ -618,6 +642,49 @@ document.querySelectorAll('.f').forEach((f,n)=>{const h=f.querySelector(':scope 
   b.addEventListener('click',()=>b.setAttribute('aria-expanded',f.classList.toggle('open')));lab.after(b)});
 // clear data the removed Homes tab kept in this browser
 try{['ahm-homes','ahm-budget','ahm-lookups','ahm-lookup-code','ahm-lookup-count'].forEach(k=>localStorage.removeItem(k))}catch(e){}
+// --- phones: bottom sheet holding the tabs, the selected area's card and the options
+const PHONE=matchMedia('(max-width:820px)'),SIDE=document.querySelector('.side'),APP=document.querySelector('.app'),PEEK=118;
+let SHEET='peek';
+document.documentElement.style.setProperty('--peek',PEEK+'px');
+const sheetH=()=>SIDE.getBoundingClientRect().height;
+const visFor=st=>st==='full'?sheetH():st==='half'?Math.round(APP.clientHeight*.5):PEEK;
+// how much of the map the sheet covers beyond the peek strip (the map already stops above that)
+const sheetCover=st=>PHONE.matches?Math.max(0,visFor(st||(SHEET==='full'?'half':SHEET==='peek'?'half':SHEET))-PEEK):0;
+const FP=(p,z)=>PHONE.matches?{maxZoom:z,paddingTopLeft:[p/2,p/2],paddingBottomRight:[p/2,p/2+sheetCover('half')]}:{maxZoom:z,padding:[p,p]};
+function setSheet(st,keepScroll){SHEET=st;if(!PHONE.matches){SIDE.style.transform='';SIDE.style.paddingBottom='';SIDE.classList.remove('peek');return}
+  const ty=Math.max(0,sheetH()-visFor(st));SIDE.style.transform=`translateY(${ty}px)`;SIDE.style.paddingBottom=(ty+24)+'px';
+  SIDE.classList.toggle('peek',st==='peek');if(st==='peek'||!keepScroll)SIDE.scrollTop=0}
+function placeCard(){const c=$('card'),top=SIDE.querySelector('.top');
+  if(PHONE.matches){if(c.parentNode!==SIDE)top.after(c)}else if(c.parentNode===SIDE)document.querySelector('.mapwrap').appendChild(c);
+  setSheet(PHONE.matches?SHEET:'peek');if(typeof map==='object'&&map&&map.invalidateSize)setTimeout(()=>map.invalidateSize(),50)}
+PHONE.addEventListener('change',placeCard);addEventListener('resize',()=>{if(PHONE.matches)setSheet(SHEET,true)});placeCard();
+// open the sheet when a tap on the map, a list or a search changes the card
+let userAct=0;const act=()=>userAct=Date.now();
+['click','keydown'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&(e.target.closest('#map,#top,#stop,#sres,#card')))act()},true));
+$('sform').addEventListener('submit',act,true);
+new MutationObserver(()=>{if(!PHONE.matches||Date.now()-userAct>4000)return;
+  if(SHEET!=='half'){const was=SHEET;setSheet('half');
+    // keep what was tapped on the map visible above the sheet
+    if(was==='peek'&&lastTap&&map){const y=map.latLngToContainerPoint(lastTap).y,vis=map.getSize().y-sheetCover('half');if(y>vis-40)map.panBy([0,y-vis/2])}}
+  else SIDE.scrollTop=0}).observe($('card'),{childList:true,subtree:true});
+let lastTap=null;
+// drag the sheet by its top bar; tap the bar to open or close it
+(()=>{const bar=SIDE.querySelector('.top');let y0=0,t0=0,ty0=0,drag=false,moved=false;
+  bar.addEventListener('pointerdown',e=>{if(!PHONE.matches)return;y0=e.clientY;t0=Date.now();drag=true;moved=false;
+    const m=getComputedStyle(SIDE).transform;ty0=m&&m!=='none'?new DOMMatrix(m).m42:0});
+  addEventListener('pointermove',e=>{if(!drag)return;const dy=e.clientY-y0;if(!moved&&Math.abs(dy)<6)return;
+    if(!moved){moved=true;SIDE.classList.add('drag');try{bar.setPointerCapture(e.pointerId)}catch(_){}}
+    const ty=Math.min(sheetH()-PEEK+20,Math.max(0,ty0+dy));SIDE.style.transform=`translateY(${ty}px)`});
+  const end=e=>{if(!drag)return;drag=false;SIDE.classList.remove('drag');if(!moved){return}
+    const dy=e.clientY-y0,v=dy/Math.max(1,Date.now()-t0),vis=sheetH()-(ty0+dy);
+    const S=['peek','half','full'],V=S.map(visFor);let k=V.reduce((b,x,i)=>Math.abs(x-vis)<Math.abs(V[b]-vis)?i:b,0);
+    const k0=S.indexOf(SHEET);if(k===k0&&v<-.5)k=Math.min(2,k0+1);else if(k===k0&&v>.5)k=Math.max(0,k0-1);setSheet(S[k],true)};
+  addEventListener('pointerup',end);addEventListener('pointercancel',end);
+  bar.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false;return}
+    if(!PHONE.matches||e.target.closest('button'))return;setSheet(SHEET==='peek'?'half':'peek')},true);
+  // choosing a tab from the peeking sheet opens it so the options show
+  bar.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{if(PHONE.matches&&SHEET==='peek')setSheet('half')}));
+})();
 // --- about panel
 ['about-open','about-open2'].forEach(i=>$(i).addEventListener('click',()=>$('about').showModal()));
 $('about').addEventListener('click',e=>{if(e.target===$('about'))$('about').close()});
