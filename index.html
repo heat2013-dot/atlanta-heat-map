@@ -61,6 +61,7 @@ button.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc
 .legend .lab{display:flex;justify-content:space-between;color:var(--mute)}
 .lm{font-size:11px;font-weight:700;color:#1c2430;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;white-space:nowrap;transform:translate(6px,-8px)}
 .lmdot{width:7px;height:7px;border-radius:50%;background:#1c2430;border:1.5px solid #fff}
+body.demo .score-only{display:none}
 #msg{position:absolute;inset:0;display:grid;place-items:center;z-index:600;background:var(--bg);color:var(--mute)}
 @media (max-width:820px){.app{grid-template-columns:1fr;grid-template-rows:auto 55vh}.side{border-right:0;border-bottom:1px solid var(--line);max-height:none;overflow:visible;order:2}.mapwrap{order:1;height:55vh}.card{width:200px;font-size:12px}}
 </style>
@@ -79,7 +80,7 @@ button.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc
         <optgroup label="Population"><option value="den">Population density</option><option value="fb">Foreign-born residents</option></optgroup>
         <optgroup label="Race and ethnicity"><option value="r0">White</option><option value="r1">Black</option><option value="r2">Hispanic</option><option value="r3">Asian</option><option value="r4">Other or multiracial</option></optgroup>
       </select></div>
-    <div class="hint" id="view-hint" hidden>Shows who lives in each area (Census ACS 2020–2024). For information only: it doesn't change the score or the ranking, which still follow your weights below.</div>
+    <div class="hint" id="view-hint" hidden>Shows who lives in each area (Census ACS 2020–2024), for information only. Switch back to "What matters to you" to weight and rank areas.</div>
     <div class="sel"><label for="bg" class="hint">Background</label>
       <select id="bg"><option value="none">none</option><option value="street" selected>street map</option><option value="sat">satellite only</option><option value="hyb">satellite + roads</option></select></div>
     <div class="f"><div class="row"><label for="op">Area shading</label><output id="o-op">60%</output></div>
@@ -88,6 +89,7 @@ button.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc
       <select id="zl"><option value="">off</option><option value="e">elementary</option><option value="m">middle</option><option value="h" selected>high</option></select></div>
     <div class="hint">2026–27 attendance zones with each school's 2025 CCRPI score. Click a school's name on the map to highlight its zone; click it again to clear. Zoom in to see middle and elementary names. Newton County has high school zones only (2015–16).</div>
 
+    <div class="score-only">
     <h2>What matters to you</h2>
     <div class="f"><div class="row"><label for="w-inc">Household income</label><output id="o-inc">8</output></div>
       <input type="range" id="w-inc" min="0" max="10" value="8"><div class="hint">Median household income. Higher scores better.</div></div>
@@ -105,17 +107,20 @@ button.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc
       <input type="range" id="w-sch" min="0" max="10" value="6"><div class="hint">Average Georgia CCRPI score (2025) of public schools within about 2.5 miles. Not attendance zones.</div></div>
     <div class="f"><div class="row"><label for="w-cr">Low crime</label><output id="o-cr">4</output></div>
       <input type="range" id="w-cr" min="0" max="10" value="4"><div class="hint">Major crimes per 1,000 residents reported to the police that cover the area: city police inside city limits, county police or sheriff elsewhere (FBI, 2025). One rate per city, so it can't separate neighborhoods within a city.</div></div>
+    </div>
 
     <h2>Filter</h2>
     <div class="sel"><label for="cap" class="hint">Hide areas with median home value over</label>
       <select id="cap"><option value="0">no limit</option><option value="400000">$400k</option><option value="500000">$500k</option><option value="600000">$600k</option><option value="750000">$750k</option><option value="1000000">$1M</option></select></div>
     <div class="sel"><label for="cty" class="hint">County</label>
       <select id="cty"><option value="">all</option></select></div>
-    <div class="f" style="margin-top:10px"><div class="row"><label for="minscore">Only show areas scoring at least</label><output id="o-min">0</output></div>
+    <div class="f score-only" style="margin-top:10px"><div class="row"><label for="minscore">Only show areas scoring at least</label><output id="o-min">0</output></div>
       <input type="range" id="minscore" min="0" max="100" value="0"><div class="hint">Raise it to hide everything below your cutoff. 0 shows all areas.</div></div>
 
+    <div class="score-only">
     <h2>Top areas <span id="topn" style="text-transform:none;letter-spacing:0"></span></h2>
     <ol id="top"></ol>
+    </div>
 
     <p class="note">Data: U.S. Census Bureau ACS 5-year estimates (2019–2023) by tract; age, density, race and ethnicity and foreign-born share from ACS 2020–2024 via Georgia Civic Data; Georgia GOSA school scores (CCRPI, 2025) placed using NCES school locations (2023–24); FBI crimes known to police by agency (2025, or 2024 where an agency did not report all of 2025), via Georgia Civic Data, matched to areas by Census 2025 city limits; a few cities that did not report use their county police or sheriff rate, and Fulton areas outside any reporting city use the GBI 2024 county rate. School scores are averaged by distance, not by zoned school, so check the real zone for any address. Crime is one rate per police agency, weighted by land area where an area straddles a city line. Rates are per resident, so places with few residents and many visitors (the airport area, big shopping districts) look higher than daily life there suggests. Zoned schools and high school zones are the 2026–27 attendance zones from <a href="https://georgiacivicdata.org" target="_blank" rel="noopener">Georgia Civic Data</a> (CC BY 4.0), built from each district's own GIS files, school lookups or published maps; a few are traced from PDF maps or rebuilt from street lists, so edges can be approximate. Newton County publishes no current zones, so it shows 2015–16 NCES boundaries. Fulton, DeKalb and Atlanta Public Schools are redrawing zones, so confirm the zone for any address with the district. Zoned school scores are 2025 CCRPI, combined from the state's published component scores with its last official weights, since Georgia no longer publishes a single overall score. Scores are percentile ranks within this metro, combined using your weights. Tract medians hide variation inside a tract, and income and education are not the same as school quality or safety. Use it to shortlist areas, then visit and check schools and crime directly.</p>
   </aside>
@@ -143,7 +148,7 @@ const VIEWS={kid:{n:'Kids (under 18)',get:t=>t.kid,f:pctf},sen:{n:'Residents 65+
   den:{n:'People per sq mi',get:t=>t.den,f:v=>Math.round(v).toLocaleString(),log:true},fb:{n:'Foreign-born residents',get:t=>t.dm&&t.dm.fb,f:pctf}};
 RN.forEach((n,i)=>VIEWS['r'+i]={n:n+' residents',get:t=>t.dm&&t.dm.r?t.dm.r[i]:null,f:pctf});
 let VS=null; // current view scale
-function setView(){const k=$('view').value,V=VIEWS[k];$('view-hint').hidden=!V;
+function setView(){const k=$('view').value,V=VIEWS[k];$('view-hint').hidden=!V;document.body.classList.toggle('demo',!!V);
   if(!V){VS=null;$('legend').innerHTML='<b>Combined score</b><div class="bar"></div><div class="lab"><span>lower</span><span>higher</span></div>';return}
   const vals=T.map(V.get).filter(v=>v!=null).sort((a,b)=>a-b),q=p=>vals[Math.min(vals.length-1,Math.floor(p*vals.length))];
   VS=V.log?{V,lo:Math.log10(Math.max(1,q(.02))),hi:Math.log10(q(.98)),log:true}:{V,lo:0,hi:Math.max(1,q(.95))};
@@ -166,7 +171,7 @@ function score(){const ws=FACT.map(F=>({F,w:+$(F.w).value,d:F.dir()})).filter(x=
     if(!ws.length){t.s=null;return}
     let sum=0,tw=0,ok=true;for(const x of ws){const r=t['r_'+x.F.k];if(r==null){ok=false;break}sum+=x.w*(x.d>0?r:100-r);tw+=x.w}
     t.s=ok?sum/tw:null})}
-function draw(){score();const mn=+$("minscore").value;T.forEach(t=>{if(mn>0&&(t.s==null||t.s<mn))t.hidden=true});
+function draw(){score();const mn=VS?0:+$("minscore").value;T.forEach(t=>{if(mn>0&&(t.s==null||t.s<mn))t.hidden=true});
   T.forEach(t=>{const L=t.layer;if(t.hidden){L.setStyle({fillOpacity:.05,color:'transparent',weight:0,fillColor:'#999'});return}
     const op=+$('op').value/100,fc=VS?vcolor(t):(t.s==null?null:ramp(t.s/100));
     L.setStyle(fc==null?{fillColor:'#b9bec6',fillOpacity:op*.53,color:'#fff',weight:.4}:{fillColor:fc,fillOpacity:op,color:'#fff',weight:.4})});
@@ -179,7 +184,7 @@ function card(t){sel=t;const c=$('card');c.hidden=false;
   const zlink=k=>t.zv!=='2015–16'||k==='h';
   const zs=(k,lab)=>t.z&&t.z[k]&&t.z[k].length?`<div class="zl"><b>${lab}</b>${t.z[k].map((x,j)=>`<div>${zlink(k)?`<a href="#" class="zn" data-k="${k}" data-j="${j}" title="Show this zone on the map">${x[0]}</a>`:x[0]} <span>${x[1]==null?'no score':x[1]+' / 100'}${t.z[k].length>1?' · '+x[2]+'% of area':''}</span></div>`).join('')}</div>`:'';
   const rows=FACT.map(F=>`<tr><td>${F.label}</td><td>${t[F.k]==null?'n/a':F.fmt(t[F.k])}</td></tr>`).join('');
-  c.innerHTML=`<h3>Tract ${t.t}</h3><div class="c">${t.c} County · ${t.p.toLocaleString()} residents</div><div class="big">${t.s==null?'—':Math.round(t.s)}</div><div class="c">combined score (0–100)</div><table>${rows}</table>${t.cs?`<div class="c" style="margin-top:4px">Crime: ${t.cs.map(x=>`${x[0]} ${x[2].toFixed(1)} (${x[1]})${t.cs.length>1?' · '+x[3]+'% of area':''}<div class="c" style="margin-top:4px">Residents: ${t.kid==null?'':`${Math.round(t.kid)}% under 18 · ${Math.round(t.sen)}% 65+ · `}${t.den==null?'':`${t.den.toLocaleString()} per sq mi`}${t.dm&&t.dm.r?`<br>${RN.map((n,i)=>`${n} ${Math.round(t.dm.r[i])}%`).join(' · ')}${t.dm.fb==null?'':` · foreign-born ${Math.round(t.dm.fb)}%`}`:''}</div>`).join('; ')}</div>`:''}<div class="c" style="margin-top:8px">Zoned schools (${t.zv||'2015–16'} boundaries) and 2025 CCRPI score:</div>${zs('e','Elementary')}${zs('m','Middle')}${zs('h','High')}<div style="margin-top:8px"><a href="https://www.google.com/maps/@${t.la},${t.lo},16z/data=!3m1!1e3" target="_blank" rel="noopener">View aerial imagery ↗</a></div>`}
+  c.innerHTML=`<h3>Tract ${t.t}</h3><div class="c">${t.c} County · ${t.p.toLocaleString()} residents</div>${VS?`<div class="big">${VS.V.get(t)==null?'—':VS.V.f(VS.V.get(t))}</div><div class="c">${VS.V.n.toLowerCase()}</div>`:`<div class="big">${t.s==null?'—':Math.round(t.s)}</div><div class="c">combined score (0–100)</div>`}<table>${rows}</table>${t.cs?`<div class="c" style="margin-top:4px">Crime: ${t.cs.map(x=>`${x[0]} ${x[2].toFixed(1)} (${x[1]})${t.cs.length>1?' · '+x[3]+'% of area':''}<div class="c" style="margin-top:4px">Residents: ${t.kid==null?'':`${Math.round(t.kid)}% under 18 · ${Math.round(t.sen)}% 65+ · `}${t.den==null?'':`${t.den.toLocaleString()} per sq mi`}${t.dm&&t.dm.r?`<br>${RN.map((n,i)=>`${n} ${Math.round(t.dm.r[i])}%`).join(' · ')}${t.dm.fb==null?'':` · foreign-born ${Math.round(t.dm.fb)}%`}`:''}</div>`).join('; ')}</div>`:''}<div class="c" style="margin-top:8px">Zoned schools (${t.zv||'2015–16'} boundaries) and 2025 CCRPI score:</div>${zs('e','Elementary')}${zs('m','Middle')}${zs('h','High')}<div style="margin-top:8px"><a href="https://www.google.com/maps/@${t.la},${t.lo},16z/data=!3m1!1e3" target="_blank" rel="noopener">View aerial imagery ↗</a></div>`}
 function init(data){T=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,minZoom:8});
   const E='https://server.arcgisonline.com/ArcGIS/rest/services/',tl=(n,a,o)=>L.tileLayer(E+n+'/MapServer/tile/{z}/{y}/{x}',Object.assign({maxZoom:19,attribution:'Tiles &copy; Esri &mdash; '+a},o));
   map.createPane('labels').style.cssText='z-index:450;pointer-events:none';
@@ -191,7 +196,7 @@ function init(data){T=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,minZo
   T.forEach(t=>{const lyr=L.polygon(t.geo.map(p=>p[0].map(c=>[c[1],c[0]])),{weight:.4,color:'#fff',fillOpacity:.85});
     t.layer=lyr;lyr.on('mouseover',e=>{if(t.hidden)return;e.target.setStyle({weight:2,color:'#1c2430'});e.target.bringToFront()});
     lyr.on('mouseout',e=>{if(!(sel&&sel===t))draw1(t)});lyr.on('click',()=>{if(t.hidden)return;sel=t;draw()});lyr.on('tooltipopen',()=>{if(t.hidden)lyr.closeTooltip()});
-    lyr.bindTooltip(()=>`<b>${t.c} Co. · Tract ${t.t}</b><br>${VS?`${VS.V.n}: ${VS.V.get(t)==null?'—':VS.V.f(VS.V.get(t))}<br>`:''}Score ${t.s==null?'—':Math.round(t.s)} · ${t.inc?'$'+Math.round(t.inc/1000)+'k':'—'} income`,{sticky:true});
+    lyr.bindTooltip(()=>`<b>${t.c} Co. · Tract ${t.t}</b><br>${VS?`${VS.V.n}: ${VS.V.get(t)==null?'—':VS.V.f(VS.V.get(t))}`:`Score ${t.s==null?'—':Math.round(t.s)} · ${t.inc?'$'+Math.round(t.inc/1000)+'k':'—'} income`}`,{sticky:true});
     group.addLayer(lyr)});
   map.fitBounds(group.getBounds());
   LAND.forEach(([n,la,lo])=>{L.marker([la,lo],{icon:L.divIcon({className:'',html:'<div class="lmdot"></div><div class="lm" style="position:absolute;left:0;top:0">'+n+'</div>',iconSize:[7,7]}),interactive:false,keyboard:false}).addTo(map)});
