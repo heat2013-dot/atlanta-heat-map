@@ -47,7 +47,10 @@ button.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc
 .card{max-height:calc(100% - 24px);overflow-y:auto}
 .card h3{margin:0;font-size:15px}
 .zl{margin-top:8px;font-size:12.5px}.zl b{display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}.zl div span{color:var(--mute);white-space:nowrap}
-.hsl{position:absolute;transform:translate(-50%,-50%);font-size:11px;font-weight:700;color:#5b1680;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;white-space:nowrap;pointer-events:none}
+.hsl{position:absolute;transform:translate(-50%,-50%);font-size:11px;font-weight:700;color:#5b1680;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;white-space:nowrap;cursor:pointer;padding:1px 5px;border-radius:4px}
+.hsl:hover{text-decoration:underline}
+.hsl.on{color:#fff;background:#e85d04;text-shadow:none}
+.zn{color:inherit;text-decoration:underline dotted;text-underline-offset:2px}
 .card .c{color:var(--mute);font-size:12px;margin-bottom:8px}
 .card table{width:100%;border-collapse:collapse}
 .card td{padding:2px 0}
@@ -73,7 +76,9 @@ button.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc
       <select id="bg"><option value="none">none</option><option value="street">street map</option><option value="sat">satellite only</option><option value="hyb" selected>satellite + roads</option></select></div>
     <div class="f"><div class="row"><label for="op">Area shading</label><output id="o-op">60%</output></div>
       <input type="range" id="op" min="0" max="100" value="60"><div class="hint">Lower it to see streets, houses and trees under the colors.</div></div>
-    <label class="hint" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="hsz"><span>Show every public high school zone, with its 2025 CCRPI score (2026–27 boundaries; Newton County 2015–16)</span></label>
+    <div class="sel"><label for="zl" class="hint">School zones</label>
+      <select id="zl"><option value="">off</option><option value="e">elementary</option><option value="m">middle</option><option value="h" selected>high</option></select></div>
+    <div class="hint">2026–27 attendance zones with each school's 2025 CCRPI score. Click a school's name on the map to highlight its zone; click it again to clear. Zoom in to see middle and elementary names. Newton County has high school zones only (2015–16).</div>
 
     <h2>What matters to you</h2>
     <div class="f"><div class="row"><label for="w-inc">Household income</label><output id="o-inc">8</output></div>
@@ -147,7 +152,8 @@ function draw(){score();const mn=+$("minscore").value;T.forEach(t=>{if(mn>0&&(t.
   $('topn').textContent=top.length?'(top '+top.length+')':'';
   if(sel)card(sel)}
 function card(t){sel=t;const c=$('card');c.hidden=false;
-  const zs=(k,lab)=>t.z&&t.z[k]&&t.z[k].length?`<div class="zl"><b>${lab}</b>${t.z[k].map(x=>`<div>${x[0]} <span>${x[1]==null?'no score':x[1]+' / 100'}${t.z[k].length>1?' · '+x[2]+'% of area':''}</span></div>`).join('')}</div>`:'';
+  const zlink=k=>t.zv!=='2015–16'||k==='h';
+  const zs=(k,lab)=>t.z&&t.z[k]&&t.z[k].length?`<div class="zl"><b>${lab}</b>${t.z[k].map((x,j)=>`<div>${zlink(k)?`<a href="#" class="zn" data-k="${k}" data-j="${j}" title="Show this zone on the map">${x[0]}</a>`:x[0]} <span>${x[1]==null?'no score':x[1]+' / 100'}${t.z[k].length>1?' · '+x[2]+'% of area':''}</span></div>`).join('')}</div>`:'';
   const rows=FACT.map(F=>`<tr><td>${F.label}</td><td>${t[F.k]==null?'n/a':F.fmt(t[F.k])}</td></tr>`).join('');
   c.innerHTML=`<h3>Tract ${t.t}</h3><div class="c">${t.c} County · ${t.p.toLocaleString()} residents</div><div class="big">${t.s==null?'—':Math.round(t.s)}</div><div class="c">combined score (0–100)</div><table>${rows}</table><div class="c" style="margin-top:8px">Zoned schools (${t.zv||'2015–16'} boundaries) and 2025 CCRPI score:</div>${zs('e','Elementary')}${zs('m','Middle')}${zs('h','High')}<div style="margin-top:8px"><a href="https://www.google.com/maps/@${t.la},${t.lo},16z/data=!3m1!1e3" target="_blank" rel="noopener">View aerial imagery ↗</a></div>`}
 function init(data){T=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,minZoom:8});
@@ -166,7 +172,7 @@ function init(data){T=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,minZo
   map.fitBounds(group.getBounds());
   LAND.forEach(([n,la,lo])=>{L.marker([la,lo],{icon:L.divIcon({className:'',html:'<div class="lmdot"></div><div class="lm" style="position:absolute;left:0;top:0">'+n+'</div>',iconSize:[7,7]}),interactive:false,keyboard:false}).addTo(map)});
   [...new Set(T.map(t=>t.c))].sort().forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;$('cty').appendChild(o)});
-  pctRanks();draw();$('msg').remove()}
+  pctRanks();draw();$('msg').remove();map.on('zoomend',zLabShow);zDraw()}
 function draw1(t){if(t.hidden)return;t.layer.setStyle(t.s==null?{color:'#fff',weight:.4}:{color:'#fff',weight:.4})}
 FACT.forEach(F=>$(F.w).addEventListener('input',()=>{$('o-'+F.k).textContent=$(F.w).value;draw()}));
 ['d-hv','cap','cty'].forEach(i=>$(i).addEventListener('change',draw));
@@ -174,13 +180,28 @@ $('bg').addEventListener('change',()=>{if(map)setBG()});
 $('op').addEventListener('input',()=>{$('o-op').textContent=$('op').value+'%';if(T.length&&T[0].layer)draw()});
 $('minscore').addEventListener('input',()=>{$('o-min').textContent=$('minscore').value;draw()});
 $('top').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const t=T.find(x=>x.g===li.dataset.g);sel=t;map.fitBounds(t.layer.getBounds(),{maxZoom:13,padding:[60,60]});draw()});
-let hsLayer=null;
-function hsShow(on){if(!hsLayer)return;if(on)hsLayer.addTo(map);else map.removeLayer(hsLayer)}
-function loadHS(H){hsLayer=L.layerGroup();H.forEach(z=>{L.polygon(z.geo.map(r=>[r.map(c=>[c[1],c[0]])]),{fill:false,color:'#7a1fa2',weight:2,dashArray:'5 4',interactive:false}).addTo(hsLayer);
-  L.marker([z.la,z.lo],{icon:L.divIcon({className:'',html:'<div class="hsl">'+z.n.replace(/ High School$/,' HS')+(z.s==null?'':' · '+z.s)+'</div>',iconSize:[0,0]}),interactive:false,keyboard:false}).addTo(hsLayer)});
-  if($('hsz').checked)hsShow(true)}
-$('hsz').addEventListener('change',()=>hsShow($('hsz').checked));
-fetch('hs.json').then(r=>r.json()).then(loadHS).catch(()=>{});
+const ZF={e:'es.json',m:'ms.json',h:'hs.json'},ZC={},ZMIN={e:12,m:10.5,h:0};
+let zLevel=$('zl').value,zLayer=null,zLab=null,zHi=null,zSel=null;
+const zLL=z=>z.geo.map(r=>r.map(c=>[c[1],c[0]]));
+function shortName(n){return n.replace(/ Elementary( School)?$/,' ES').replace(/ Middle( School)?$/,' MS').replace(/ High( School)?$/,' HS')}
+function zClear(){if(zHi){map.removeLayer(zHi);zHi=null}if(zSel&&zSel.el)zSel.el.classList.remove('on');zSel=null}
+function zHighlight(z,fit){const same=zSel===z;zClear();if(same&&!fit)return;zSel=z;
+  zHi=L.polygon(zLL(z),{color:'#e85d04',weight:4,fillColor:'#e85d04',fillOpacity:.18,interactive:false}).addTo(map);
+  if(z.el)z.el.classList.add('on');if(fit)map.fitBounds(zHi.getBounds(),{maxZoom:14,padding:[40,40]})}
+function zLabShow(){if(!zLab)return;if(map.getZoom()>=ZMIN[zLevel])zLab.addTo(map);else map.removeLayer(zLab)}
+function zDraw(){if(zLayer){map.removeLayer(zLayer);map.removeLayer(zLab)}zClear();zLayer=zLab=null;const k=zLevel;if(!k)return Promise.resolve();
+  const go=Z=>{if(zLevel!==k)return;zLayer=L.layerGroup();zLab=L.layerGroup();
+    Z.forEach(z=>{z.el=null;L.polygon(zLL(z),{fill:false,color:'#7a1fa2',weight:k==='h'?2:1.5,dashArray:'5 4',interactive:false}).addTo(zLayer);
+      const m=L.marker([z.la,z.lo],{icon:L.divIcon({className:'',html:'<div class="hsl" title="Highlight this zone">'+shortName(z.n)+(z.s==null?'':' · '+z.s)+'</div>',iconSize:[0,0]}),keyboard:false});
+      m.on('add',()=>{z.el=m.getElement().firstChild;if(zSel===z)z.el.classList.add('on')});m.on('click',()=>zHighlight(z));m.addTo(zLab)});
+    zLayer.addTo(map);zLabShow()};
+  if(ZC[k]){go(ZC[k]);return Promise.resolve()}
+  return fetch(ZF[k]).then(r=>r.json()).then(Z=>{ZC[k]=Z;go(Z)}).catch(()=>{})}
+$('zl').addEventListener('change',()=>{zLevel=$('zl').value;if(map)zDraw()});
+$('card').addEventListener('click',e=>{const a=e.target.closest('.zn');if(!a||!sel)return;e.preventDefault();
+  const k=a.dataset.k,name=sel.z[k][+a.dataset.j][0],t=sel;
+  const find=()=>{const c=(ZC[k]||[]).filter(z=>z.n===name).sort((a,b)=>Math.hypot(a.la-t.la,a.lo-t.lo)-Math.hypot(b.la-t.la,b.lo-t.lo))[0];if(c)zHighlight(c,true)};
+  if(zLevel!==k){zLevel=k;$('zl').value=k;zDraw().then(find)}else find()});
 fetch('tracts.json').then(r=>r.json()).then(init).catch(e=>{$('msg').textContent='Could not load data: '+e.message});
 </script>
 </body>

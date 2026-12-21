@@ -2,7 +2,7 @@
 
 Interactive map of metro Atlanta Census tracts. Weight income, home values, poverty, education, homeownership, nearby school scores and county crime, and the map recolors by combined score.
 
-Static site: `index.html` loads `tracts.json` and `hs.json`. No build step. Deploys on Vercel as-is.
+Static site: `index.html` loads `tracts.json` and the school zone overlays `es.json`, `ms.json` and `hs.json`. No build step. Deploys on Vercel as-is.
 
 Background map and satellite imagery: Esri (World Street Map, World Imagery).
 
@@ -12,7 +12,7 @@ School attendance zones: 2026–27 zones from [Georgia Civic Data](https://georg
 
 ## Refreshing the school zones
 
-When districts adopt new zones (Fulton, DeKalb and Atlanta Public Schools are redrawing theirs), rebuild `tracts.json` and `hs.json`:
+When districts adopt new zones (Fulton, DeKalb and Atlanta Public Schools are redrawing theirs), rebuild `tracts.json` and the zone overlays:
 
 ```bash
 pip install shapely

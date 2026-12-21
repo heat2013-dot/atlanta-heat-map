@@ -3,11 +3,12 @@
 Rewrites, in place:
   tracts.json  each tract's "z" (zoned elementary/middle/high schools, with the
                share of the tract's land in each zone) and "zv" (zone vintage)
-  hs.json      the high school zone overlay
+  es.json, ms.json, hs.json   the elementary, middle and high school zone overlays
 
 Zones come from the georgiacivicdata.org API (CC BY 4.0), school year 2026-27.
 Newton County publishes no current zones, so its tracts and high school zones
-keep the 2015-16 NCES SABS boundaries already in the files.
+keep the 2015-16 NCES SABS boundaries already in the files (high school
+overlay and tract lists; there is no Newton elementary or middle overlay).
 
 School scores: Georgia stopped publishing an overall CCRPI score after 2019,
 so, as elsewhere on the map, each school's 2025 score is the weighted mean of
@@ -131,33 +132,35 @@ def main():
         t["z"], t["zv"] = z, "2026–27"
         changed += 1
 
-    # 3. High school zone overlay: current zones, plus Newton's 2015-16 zones.
+    # 3. Zone overlays, one file per level. Newton has no current zones: its
+    #    2015-16 high school zones are kept; it has no elementary or middle overlay.
     keep_area = unary_union([
         shape({"type": "Polygon", "coordinates": g}) for t in tracts
         if t["c"] in KEEP_OLD_COUNTIES for g in t["geo"]
     ])
-    hs = [z for z in old_hs if keep_area.contains(Point(z["lo"], z["la"]))]
-    kept_old = len(hs)
-    gj = json.loads(get("school_attendance_zones/rows", district_code=codes,
-                        zone_level="high", resolution="display", format="geojson"))
-    seen = set()
-    for f in gj["features"]:
-        p = f["properties"]
-        k = (p["district_code"], p["school_code"])
-        if k in seen:  # one outline per school even if it has several grade runs
-            continue
-        seen.add(k)
-        g = shape(f["geometry"]).simplify(0.0003)  # about 30 m: plenty for zone outlines
-        polys = getattr(g, "geoms", [g])
-        rings = [[[round(x, 4), round(y, 4)] for x, y in ring.coords]
-                 for poly in polys for ring in [poly.exterior, *poly.interiors]]
-        pt = g.representative_point()
-        hs.append({"n": p["school_name"], "s": score(p["district_code"], p["school_code"], "high"),
-                   "la": round(pt.y, 4), "lo": round(pt.x, 4), "geo": rings})
+    counts = {}
+    for level, fname in (("high", "hs.json"), ("middle", "ms.json"), ("elementary", "es.json")):
+        out = [z for z in old_hs if keep_area.contains(Point(z["lo"], z["la"]))] if level == "high" else []
+        gj = json.loads(get("school_attendance_zones/rows", district_code=codes,
+                            zone_level=level, resolution="display", format="geojson"))
+        parts, names = defaultdict(list), {}
+        for f in gj["features"]:  # a school can have one polygon per grade run
+            k = (f["properties"]["district_code"], f["properties"]["school_code"])
+            parts[k].append(shape(f["geometry"]))
+            names[k] = f["properties"]["school_name"]
+        for k, geoms in parts.items():
+            g = unary_union(geoms).simplify(0.0003)  # about 30 m: plenty for zone outlines
+            polys = getattr(g, "geoms", [g])
+            rings = [[[round(x, 4), round(y, 4)] for x, y in ring.coords]
+                     for poly in polys for ring in [poly.exterior, *poly.interiors]]
+            pt = g.representative_point()
+            out.append({"n": names[k], "s": score(*k, level),
+                        "la": round(pt.y, 4), "lo": round(pt.x, 4), "geo": rings})
+        (ROOT / fname).write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False))
+        counts[level] = len(out)
 
     (ROOT / "tracts.json").write_text(json.dumps(tracts, separators=(",", ":"), ensure_ascii=False))
-    (ROOT / "hs.json").write_text(json.dumps(hs, separators=(",", ":"), ensure_ascii=False))
-    print(f"tracts updated: {changed}; high school zones: {len(hs)} ({kept_old} kept from 2015-16)")
+    print(f"tracts updated: {changed}; zones: {counts}")
     missing = sorted({(x[0]) for t in tracts if t["zv"] == "2026–27"
                       for k in "emh" for x in t["z"].get(k, []) if x[1] is None})
     print(f"zoned schools with no 2025 score: {len(missing)}")
