@@ -39,7 +39,9 @@ module.exports = async (req, res) => {
   let body = req.body || {};
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
   if (!same(body.code || '', code)) return res.status(401).json({ error: 'passcode' });
-  const address = String(body.address || '').replace(/\s+/g, ' ').trim();
+  // RentCast wants "Street, City, ST Zip"; the map's geocoder writes "Street, City, Georgia, Zip"
+  const address = String(body.address || '').replace(/\s+/g, ' ').trim()
+    .replace(/,\s*(?:USA|United States)$/i, '').replace(/,\s*Georgia,?\s+(\d{5})\b/i, ', GA $1').replace(/,\s*GA,\s+(\d{5})\b/i, ', GA $1');
   if (address.length < 8 || address.length > 200 || !/,\s*(GA|Georgia)\b/i.test(address)) {
     return res.status(400).json({ error: 'address', message: 'Use a full Georgia address, like 412 Adams St, Decatur, GA 30030.' });
   }
