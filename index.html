@@ -233,6 +233,10 @@ dialog .x{border:0;background:var(--fill);border-radius:999px;padding:4px 12px;f
 .dr.off .dh{color:var(--mute)}.dr .c{margin:0}
 .hacts{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0 2px;font-size:13.5px}.hacts a{color:var(--acc);text-decoration:none}
 .pinbox .hadd{display:block;margin:6px 0 2px;font-weight:600}
+.hsug-wrap{position:relative}
+#h-sug{position:absolute;left:0;right:0;top:100%;margin:2px 0 0;padding:6px;list-style:none;z-index:1300;border:.5px solid var(--line);border-radius:14px;box-shadow:var(--shadow);background:var(--panel)}
+#h-sug li{border-radius:9px;padding:8px 10px;font-size:14px;cursor:pointer;line-height:1.3}#h-sug li span{color:var(--mute);font-size:12.5px}
+#h-sug li:hover,#h-sug li.on{background:var(--acc);color:#fff}#h-sug li:hover span,#h-sug li.on span{color:rgba(255,255,255,.85)}
 </style>
 </head>
 <body class="m-score">
@@ -296,13 +300,13 @@ dialog .x{border:0;background:var(--fill);border-radius:999px;padding:4px 12px;f
     <div class="only-homes">
     <h2 id="hform-h">Score a home</h2>
     <form class="group hform" id="hform" autocomplete="off" aria-labelledby="hform-h">
-      <div class="hf"><label for="h-a">Address</label><input id="h-a" required placeholder="123 Main St, Decatur"></div>
-      <div class="hrow"><div class="hf"><label for="h-p">List price</label><input id="h-p" required inputmode="decimal" placeholder="$450,000"></div>
+      <div class="hf hsug-wrap"><label for="h-a">Address <span>or paste a Zillow, Redfin or Realtor.com link</span></label><input id="h-a" placeholder="Start typing an address" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="h-sug" autocomplete="off" spellcheck="false"><ul id="h-sug" role="listbox" aria-label="Address suggestions" hidden></ul></div>
+      <div class="hrow"><div class="hf"><label for="h-p">List price</label><input id="h-p" inputmode="decimal" placeholder="$450,000"></div>
         <div class="hf"><label for="h-sf">Square feet</label><input id="h-sf" inputmode="numeric" placeholder="2,100"></div></div>
       <div class="hrow"><div class="hf"><label for="h-bd">Beds</label><input id="h-bd" inputmode="decimal"></div>
         <div class="hf"><label for="h-ba">Baths</label><input id="h-ba" inputmode="decimal"></div></div>
       <div class="hf"><label for="h-e">Site estimate <span>Zestimate or Redfin Estimate</span></label><input id="h-e" inputmode="decimal" placeholder="$465,000"></div>
-      <div class="hf"><label for="h-u">Listing link <span>optional</span></label><input id="h-u" inputmode="url" placeholder="https://"></div>
+      <div class="hf"><label for="h-u">Listing link <span>optional; fills in the address</span></label><input id="h-u" inputmode="url" placeholder="https://"></div>
       <div class="hbtns"><button class="primary" id="h-save">Add and score</button><button type="button" class="link" id="h-cancel" hidden>Cancel editing</button></div>
       <div id="h-msg" class="c" role="status"></div>
     </form>
@@ -377,7 +381,7 @@ dialog .x{border:0;background:var(--fill);border-radius:999px;padding:4px 12px;f
 <h3>Demographics tab</h3>
 <ul><li>Age, density, race and ethnicity, and foreign-born share: ACS 2020–2024 via Georgia Civic Data. These are shown for information only and are never part of the score or ranking.</li></ul>
 <h3>Homes tab: deal score</h3>
-<ul><li>You enter each home from a listing you're looking at; this map has no listing feed. Homes are saved in your browser only.</li>
+<ul><li>You enter each home from a listing you're looking at; this map has no listing feed. Address suggestions come from Esri's World Geocoding Service. A pasted Zillow, Redfin or Realtor.com link fills in the address from the link itself; the site never opens or reads the listing, so price and details are typed in. Homes are saved in your browser only.</li>
 <li>The deal score (0–100) is a weighted average of up to four parts, using the weights you set: price vs the listing site's estimate (Zestimate or Redfin Estimate, which those sites base on recent nearby sales); the area's combined score from your Neighborhoods weights; price vs your budget; and price per square foot vs the other homes you've saved. Parts you leave blank are skipped.</li>
 <li>Labels: 85+ excellent, 70+ great, 55+ good, 40+ fair, below 40 poor. It is a way to compare homes you're considering, not an appraisal. Check comparable sales with an agent before making an offer.</li></ul>
 <h3>Place names and search</h3>
@@ -729,7 +733,8 @@ function hForm(h){hEdit=h?h.id:null;const f=v=>v==null?'':String(v);
   $('h-save').textContent=h?'Save changes':'Add and score';$('h-cancel').hidden=!h;$('hform-h').textContent=h?'Edit home':'Score a home'}
 function hDel(id){const h=H.find(x=>x.id===id);if(!h||!confirm('Remove '+h.a+'?'))return;H=H.filter(x=>x.id!==id);hSave();if(hEdit===id)hForm(null);
   if(hSel===id){hSel=null;if(!sel)$('card').innerHTML=CARD0}draw()}
-$('hform').addEventListener('submit',e=>{e.preventDefault();const msg=$('h-msg'),a=$('h-a').value.trim();
+$('hform').addEventListener('submit',e=>{e.preventDefault();sugClose();const msg=$('h-msg');linkFill();const a=$('h-a').value.trim();
+  if(!a){msg.textContent=$('h-u').value.trim()?"That link doesn't include an address. Type the address instead.":'Enter the address, or paste the listing link.';$('h-a').focus();return}
   const p=num($('h-p').value),sf=num($('h-sf').value),bd=num($('h-bd').value),ba=num($('h-ba').value),est=num($('h-e').value);let u=$('h-u').value.trim();
   if(!(p>=1000)){msg.textContent='Enter the list price, like 450000 or 450k.';$('h-p').focus();return}
   for(const [v,n,id] of [[sf,'square feet','h-sf'],[bd,'beds','h-bd'],[ba,'baths','h-ba'],[est,'estimate','h-e']])if(v!=null&&!(v>0)){msg.textContent=`Check the ${n}: use a number.`;$(id).focus();return}
@@ -745,7 +750,48 @@ $('hform').addEventListener('submit',e=>{e.preventDefault();const msg=$('h-msg')
   fetch(GEO(a)).then(r=>r.json()).then(d=>{const c=(d.candidates||[]).find(c=>c.score>=80);
     if(!c){msg.textContent='No match in metro Atlanta. Try adding the city or ZIP.';return}done(c.location.y,c.location.x,c.address)})
   .catch(()=>{msg.textContent='Address lookup is unavailable right now.'})});
-$('h-cancel').addEventListener('click',()=>{hForm(null);$('h-msg').textContent=''});
+// address suggestions while typing (Esri World Geocoding Service suggest)
+const SUG='https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/suggest?f=json&countryCode=USA&maxSuggestions=6&category=Address,Postal&location=-84.39,33.75&searchExtent=-85.4,32.9,-83.3,34.7&text=';
+let sugT=null,sugN=0,sugL=[],sugI=-1;
+const sugEl=$('h-sug'),haEl=$('h-a');
+function sugClose(){sugEl.hidden=true;sugL=[];sugI=-1;haEl.setAttribute('aria-expanded','false');haEl.removeAttribute('aria-activedescendant')}
+function sugShow(){sugEl.innerHTML=sugL.map((x,i)=>{const t=x.text.replace(/, USA$/,''),j=t.indexOf(',');
+  return `<li id="hs${i}" role="option" aria-selected="${i===sugI}" class="${i===sugI?'on':''}" data-i="${i}">${esc(j>0?t.slice(0,j):t)}${j>0?`<span>${esc(t.slice(j))}</span>`:''}</li>`}).join('');
+  sugEl.hidden=!sugL.length;haEl.setAttribute('aria-expanded',String(!!sugL.length));
+  if(sugI>=0)haEl.setAttribute('aria-activedescendant','hs'+sugI);else haEl.removeAttribute('aria-activedescendant')}
+function sugPick(i){const x=sugL[i];if(!x)return;const t=x.text.replace(/, USA$/,'');haEl.value=t;sugClose();hPend=null;
+  const msg=$('h-msg');msg.textContent='';
+  fetch(GEO(t)+'&magicKey='+encodeURIComponent(x.magicKey)).then(r=>r.json()).then(d=>{const c=(d.candidates||[])[0];
+    if(c&&haEl.value===t){haEl.value=c.address;hPend={a:c.address,la:c.location.y,lo:c.location.x};
+      if(!tractAt(hPend.la,hPend.lo))msg.textContent='That address is outside the 14 counties on this map.'}}).catch(()=>{});
+  $('h-p').value?null:$('h-p').focus()}
+haEl.addEventListener('input',()=>{clearTimeout(sugT);hPend=null;const q=haEl.value.trim();
+  if(/^(https?:\/\/|www\.)|\.(com|net)\//i.test(q)){sugClose();linkFill();return}
+  if(q.length<3){sugClose();return}
+  sugT=setTimeout(()=>{const n=++sugN;fetch(SUG+encodeURIComponent(q)).then(r=>r.json()).then(d=>{if(n!==sugN||haEl.value.trim()!==q)return;
+    sugL=(d.suggestions||[]).filter(x=>!x.isCollection);sugI=-1;sugShow()}).catch(()=>{})},180)});
+haEl.addEventListener('keydown',e=>{if(sugEl.hidden)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const n=sugL.length;sugI=e.key==='ArrowDown'?(sugI+1)%n:(sugI<=0?n-1:sugI-1);sugShow()}
+  else if(e.key==='Enter'&&sugI>=0){e.preventDefault();sugPick(sugI)}
+  else if(e.key==='Escape'){e.preventDefault();sugClose()}});
+sugEl.addEventListener('mousedown',e=>{const li=e.target.closest('li');if(li){e.preventDefault();sugPick(+li.dataset.i)}});
+haEl.addEventListener('blur',()=>setTimeout(sugClose,150));
+// listing links: read the address out of a Zillow, Redfin or Realtor.com link
+function linkAddr(u){let x;try{x=new URL(/^https?:/i.test(u)?u:'https://'+u)}catch(e){return null}
+  const P=x.pathname.split('/').filter(Boolean).map(p=>decodeURIComponent(p)),w=p=>p.replace(/[-_,+]+/g,' ').replace(/\s+/g,' ').trim(),h=x.hostname;
+  if(/zillow\.com$/.test(h)){const i=P.findIndex(p=>p==='homedetails'||p==='homes'||p==='b');const p=i>=0?P[i+1]:null;
+    return p&&/\d{5}/.test(p)?w(p.replace(/_rb$/,'')):null}
+  if(/redfin\.com$/.test(h)){const i=P.indexOf('home');if(i>=3){const m=P[i-1].match(/^(.*)-(\d{5})$/);return m?`${w(m[1])}, ${w(P[i-2])}, ${P[i-3]} ${m[2]}`:null}return null}
+  if(/realtor\.com$/.test(h)){const i=P.indexOf('realestateandhomes-detail');const p=i>=0?P[i+1]:null;if(!p)return null;
+    const q=p.split('_');return q.length>=4?`${w(q[0])}, ${w(q[1])}, ${q[2]} ${q[3]}`:null}
+  return null}
+function linkFill(){const a=haEl.value.trim();let u=$('h-u').value.trim();
+  if(/^(https?:\/\/|www\.)|\.(com|net)\//i.test(a)){u=a;$('h-u').value=a;haEl.value=''}
+  if(!u||haEl.value.trim())return;const ad=linkAddr(u),msg=$('h-msg');
+  if(ad){haEl.value=ad;hPend=null;msg.textContent='Address filled in from the link. Add the price and details from the listing; this site can\u2019t read listings for you.'}
+  else msg.textContent="That link doesn't include an address. Type the address instead."}
+$('h-u').addEventListener('change',linkFill);$('h-u').addEventListener('paste',()=>setTimeout(linkFill,0));
+$('h-cancel').addEventListener('click',()=>{hForm(null);hPend=null;$('h-msg').textContent=''});
 $('h-bud').addEventListener('input',()=>{try{localStorage.setItem(BK,$('h-bud').value)}catch(e){}if(MODE==='homes')hDraw()});
 HW.forEach(k=>$('hw-'+k).addEventListener('input',()=>{$('o-hw'+k).textContent=$('hw-'+k).value;if(MODE==='homes')hDraw()}));
 $('hlist').addEventListener('click',e=>{const x=e.target.closest('[data-del]');if(x){e.stopPropagation();hDel(x.dataset.del);return}const li=e.target.closest('li[data-id]');if(li)hPick(li.dataset.id,true)});
