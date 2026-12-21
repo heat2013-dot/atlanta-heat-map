@@ -82,7 +82,7 @@ button.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc
 .legend .slab{display:grid;grid-template-columns:repeat(5,40px);gap:2px;color:var(--mute);font-size:11px;text-align:center}
 .legend .lab{display:flex;justify-content:space-between;color:var(--mute)}
 .only-schools:not(.lv-c) .combo-only,.only-schools.lv-c .single-only{display:none}
-body:not(.m-score) .only-score,body:not(.m-schools) .only-schools,body:not(.m-demo) .only-demo,body.m-schools .not-schools,body:not(.m-homes) .only-homes,body.m-homes .side>.not-schools{display:none}
+body:not(.m-score) .only-score,body:not(.m-schools) .only-schools,body:not(.m-demo) .only-demo,body.m-schools .not-schools{display:none}
 .tabs{display:flex;gap:2px;margin:4px 0 8px;border-bottom:1px solid var(--line)}
 .tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:6px 8px;color:var(--mute);font-weight:600}
 .tabs button.on{color:var(--ink);border-bottom-color:var(--acc)}
@@ -142,7 +142,6 @@ h2{font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var
 h2 span{color:var(--mute);font-weight:400}
 .tabs,.seg{display:flex;background:var(--fill);border:0;border-radius:9px;padding:2px;gap:0;margin:2px 0 6px}
 .tabs button,.seg button{flex:1;border:0!important;background:none;border-radius:7px!important;margin:0!important;padding:6px 6px;font-size:13px;font-weight:500;color:var(--ink);transition:background .2s,box-shadow .2s}
-.tabs button{flex:auto;padding:6px 2px;font-size:12px}
 .tabs button.on,.seg button.on{background:var(--panel);color:var(--ink);font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
 @media (prefers-color-scheme:dark){.tabs button.on,.seg button.on{background:#636366}}
 .group{background:var(--panel);border-radius:12px;padding:0 14px;margin:0 0 4px}
@@ -210,36 +209,6 @@ dialog .x{border:0;background:var(--fill);border-radius:999px;padding:4px 12px;f
   .card{width:auto;border-radius:16px;margin:10px 16px;box-shadow:none;background:var(--panel)}
   .legend{left:auto;right:8px;bottom:auto;top:8px;padding:6px 9px}}
 
-/* Homes tab */
-.hf{display:flex;flex-direction:column;gap:4px;padding:7px 0}.hf label{font-size:13px;font-weight:500}.hf label span{color:var(--mute);font-weight:400;font-size:12px;margin-left:4px}
-.hf input{font:inherit;font-size:15px;color:var(--ink);background:var(--fill);border:0;border-radius:9px;padding:8px 10px;width:100%;box-sizing:border-box;min-width:0}
-.hf input:focus{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}
-.hform{padding-top:6px;padding-bottom:8px}.hrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.hbtns{display:flex;gap:14px;align-items:center;padding:8px 0 2px}.hbtns .primary{border-radius:10px;padding:8px 16px;font-weight:600}
-#h-msg{margin:4px 0 0;min-height:0}#h-msg:empty{display:none}
-#hlist{list-style:none;margin:0;padding:0;background:var(--panel);border-radius:12px;overflow:hidden}
-#hlist li{display:flex;align-items:center;gap:10px;padding:9px 8px 9px 12px;cursor:pointer;position:relative}
-#hlist li+li::after{content:"";position:absolute;left:58px;right:0;top:0;border-top:.5px solid var(--line)}
-#hlist li:hover{background:var(--fill)}#hlist li.sel{background:color-mix(in srgb,var(--acc) 10%,transparent)}
-#hlist li.empty{cursor:default;color:var(--mute);font-size:13px;line-height:1.4}#hlist li.empty:hover{background:none}
-#hlist .nm{flex:1;min-width:0}#hlist .nm b{display:block;font-weight:500;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hlist .nm span{color:var(--mute);font-size:12.5px}
-#hlist .x{border:0;background:none;color:var(--mute);font-size:20px;line-height:1;padding:4px 8px;border-radius:8px;cursor:pointer}#hlist .x:hover{background:var(--fill);color:var(--ink)}
-.ds{--c:#8e8e93;flex:none;width:36px;height:36px;box-sizing:border-box;border-radius:50%;border:3px solid var(--c);display:grid;place-items:center;font:700 14px/1 ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;background:var(--panel);color:var(--ink);font-variant-numeric:tabular-nums}
-.ds.lg{width:66px;height:66px;border-width:5px;font-size:25px}
-.ds.hm{background:#fff;color:#1d1d1f;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer}.ds.hm.on{transform:scale(1.25);box-shadow:0 0 0 3px #1d1d1f,0 3px 10px rgba(0,0,0,.4)}
-.dhead{display:flex;align-items:center;gap:14px;margin:8px 0 12px}.dhead b{display:block;font-size:19px;font-weight:600}.dhead span{font-size:12.5px;color:var(--mute)}
-.dr{padding:8px 0;border-top:.5px solid var(--line)}.dr .dh{display:flex;justify-content:space-between;font-size:13.5px}.dr .dh b{font-weight:600}
-.dr .bar{height:5px;border-radius:3px;background:var(--track,#ddd);margin:5px 0 3px;overflow:hidden}.dr .bar i{display:block;height:100%;border-radius:3px}
-.dr.off .dh{color:var(--mute)}.dr .c{margin:0}
-.hacts{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0 2px;font-size:13.5px}.hacts a{color:var(--acc);text-decoration:none}
-.pinbox .hadd{display:block;margin:6px 0 2px;font-weight:600}
-.hsug-wrap{position:relative}
-#h-sug{position:absolute;left:0;right:0;top:100%;margin:2px 0 0;padding:6px;list-style:none;z-index:1300;border:.5px solid var(--line);border-radius:14px;box-shadow:var(--shadow);background:var(--panel)}
-#h-sug li{border-radius:9px;padding:8px 10px;font-size:14px;cursor:pointer;line-height:1.3}#h-sug li span{color:var(--mute);font-size:12.5px}
-#h-sug li:hover,#h-sug li.on{background:var(--acc);color:#fff}#h-sug li:hover span,#h-sug li.on span{color:rgba(255,255,255,.85)}
-.hf textarea{font:inherit;font-size:14px;color:var(--ink);background:var(--fill);border:1.5px dashed color-mix(in srgb,var(--acc) 45%,transparent);border-radius:9px;padding:8px 10px;width:100%;box-sizing:border-box;resize:none;min-height:76px}
-.hf textarea:focus{outline:none;border-style:solid;border-color:var(--acc)}
-#h-msg.ok{color:inherit}
 </style>
 </head>
 <body class="m-score">
@@ -254,7 +223,7 @@ dialog .x{border:0;background:var(--fill);border-radius:999px;padding:4px 12px;f
   <aside class="side">
     <div class="top">
     <div class="tabs" role="tablist" aria-label="Map type">
-      <button data-mode="score" class="on" role="tab" aria-selected="true">Neighborhoods</button><button data-mode="schools" role="tab" aria-selected="false" tabindex="-1">Schools</button><button data-mode="demo" role="tab" aria-selected="false" tabindex="-1">Demographics</button><button data-mode="homes" role="tab" aria-selected="false" tabindex="-1">Homes</button>
+      <button data-mode="score" class="on" role="tab" aria-selected="true">Neighborhoods</button><button data-mode="schools" role="tab" aria-selected="false" tabindex="-1">Schools</button><button data-mode="demo" role="tab" aria-selected="false" tabindex="-1">Demographics</button>
     </div>
     </div>
 
@@ -298,40 +267,6 @@ dialog .x{border:0;background:var(--fill);border-radius:999px;padding:4px 12px;f
     <div class="f"><div class="row"><label for="w-cr">Low crime</label><output id="o-cr">4</output></div>
       <input type="range" id="w-cr" min="0" max="10" value="4"><div class="hint">Major crimes per 1,000 residents reported to the police that cover the area: city police inside city limits, county police or sheriff elsewhere (FBI, 2025). One rate per city, so it can't separate neighborhoods within a city.</div></div>
     </div>
-    </div>
-
-    <div class="only-homes">
-    <h2 id="hform-h">Score a home</h2>
-    <form class="group hform" id="hform" autocomplete="off" aria-labelledby="hform-h">
-      <div class="hf hsug-wrap"><label for="h-a">Address <span>or paste a Zillow, Redfin or Realtor.com link</span></label><input id="h-a" placeholder="Start typing an address" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="h-sug" autocomplete="off" spellcheck="false"><ul id="h-sug" role="listbox" aria-label="Address suggestions" hidden></ul></div>
-      <div class="hrow"><div class="hf"><label for="h-p">List price</label><input id="h-p" inputmode="decimal" placeholder="$450,000"></div>
-        <div class="hf"><label for="h-sf">Square feet</label><input id="h-sf" inputmode="numeric" placeholder="2,100"></div></div>
-      <div class="hrow"><div class="hf"><label for="h-bd">Beds</label><input id="h-bd" inputmode="decimal"></div>
-        <div class="hf"><label for="h-ba">Baths</label><input id="h-ba" inputmode="decimal"></div></div>
-      <div class="hf"><label for="h-lot">Lot size <span>acres or sq ft, like 0.25 or 10,890 sq ft</span></label><input id="h-lot" placeholder="0.25 acres"></div>
-      <div class="hf"><label for="h-e">Site estimate <span>Zestimate or Redfin Estimate</span></label><input id="h-e" inputmode="decimal" placeholder="$465,000"></div>
-      <div class="hf"><label for="h-u">Listing link <span>optional; fills in the address</span></label><input id="h-u" inputmode="url" placeholder="https://"></div>
-      <div class="hbtns"><button class="primary" id="h-save">Add and score</button><button type="button" class="link" id="h-cancel" hidden>Cancel editing</button></div>
-      <div id="h-msg" class="c" role="status"></div>
-    </form>
-    <h2>Your budget</h2>
-    <div class="group"><div class="hf"><label for="h-bud">Most you'd pay</label><input id="h-bud" inputmode="decimal" placeholder="$500,000"></div></div>
-    <h2>What makes a good deal</h2>
-    <div class="group">
-    <div class="f"><div class="row"><label for="hw-val">Price vs estimate</label><output id="o-hwval">8</output></div>
-      <input type="range" id="hw-val" min="0" max="10" value="8"><div class="hint">List price compared with the site's estimate (Zestimate or Redfin Estimate), which is based on recent nearby sales. 10% under the estimate scores 100; 10% over scores 0.</div></div>
-    <div class="f"><div class="row"><label for="hw-area">Neighborhood</label><output id="o-hwarea">7</output></div>
-      <input type="range" id="hw-area" min="0" max="10" value="7"><div class="hint">The area's combined score from your weights on the Neighborhoods tab: income, schools, crime and the rest.</div></div>
-    <div class="f"><div class="row"><label for="hw-bud">Budget</label><output id="o-hwbud">5</output></div>
-      <input type="range" id="hw-bud" min="0" max="10" value="5"><div class="hint">15% or more under your budget scores 100; at budget scores 40; 10% over scores 0.</div></div>
-    <div class="f"><div class="row"><label for="hw-space">Space for the money</label><output id="o-hwspace">4</output></div>
-      <input type="range" id="hw-space" min="0" max="10" value="4"><div class="hint">Price per square foot compared with the other homes you've saved: how much house you get for the money. 20% less per square foot than their middle value scores 100. Needs at least 3 saved homes with square feet.</div></div>
-    <div class="f"><div class="row"><label for="hw-yard">Yard</label><output id="o-hwyard">3</output></div>
-      <input type="range" id="hw-yard" min="0" max="10" value="3"><div class="hint">Lot size compared with the other homes you've saved, on a ratio scale: twice their middle lot size scores 100, half scores 0. Condos and townhomes often have little or no lot, so keep this low if you're comparing them with houses. Needs at least 3 saved homes with lot sizes.</div></div>
-    </div>
-    <h2>Your homes <span id="hn" style="text-transform:none;letter-spacing:0"></span></h2>
-    <ol id="hlist"></ol>
-    <div class="hint" style="margin:6px 4px">Saved in this browser only, not in shared links. The score is a starting point for comparing homes, not an appraisal.</div>
     </div>
 
     <div class="not-schools">
@@ -386,10 +321,6 @@ dialog .x{border:0;background:var(--fill);border-radius:999px;padding:4px 12px;f
 <li>Scores are 2025 CCRPI (Georgia's 0–100 school accountability rating), combined from the state's published component scores (content mastery, progress, closing gaps, readiness, and graduation for high schools) using its last official weights, since Georgia no longer publishes a single overall score.</li></ul>
 <h3>Demographics tab</h3>
 <ul><li>Age, density, race and ethnicity, and foreign-born share: ACS 2020–2024 via Georgia Civic Data. These are shown for information only and are never part of the score or ranking.</li></ul>
-<h3>Homes tab: deal score</h3>
-<ul><li>You enter each home from a listing you're looking at; this map has no listing feed. Address suggestions come from Esri's World Geocoding Service. A pasted Zillow, Redfin or Realtor.com link fills in the address from the link itself; the site never opens the listing. Homes are saved in your browser only.</li>
-<li>The deal score (0–100) is a weighted average of up to five parts, using the weights you set: price vs the listing site's estimate (Zestimate or Redfin Estimate, which those sites base on recent nearby sales); the area's combined score from your Neighborhoods weights; price vs your budget; price per square foot vs the other homes you've saved; and lot size vs your other saved homes, on a ratio scale. Parts you leave blank are skipped.</li>
-<li>Labels: 85+ excellent, 70+ great, 55+ good, 40+ fair, below 40 poor. It is a way to compare homes you're considering, not an appraisal. Check comparable sales with an agent before making an offer.</li></ul>
 <h3>Place names and search</h3>
 <ul><li>Place names come from Census 2025 city limits and Census-designated places. "(part)" means a city covers 20–50% of the area. Unincorporated areas read "Uninc." with the county and, in parentheses, the nearest city, e.g. "Uninc. Forsyth (Sugar Hill)".</li>
 <li>The number after each place is the area's Census tract number (2020 tracts), which identifies it in Census data.</li>
@@ -452,7 +383,7 @@ function draw(){score();const mn=VS?0:+$("minscore").value;T.forEach(t=>{if(mn>0
   const top=T.filter(t=>!t.hidden&&t.s!=null).sort((a,b)=>b.s-a.s).slice(0,15);
   $('top').innerHTML=top.map(t=>`<li data-g="${t.g}" tabindex="0" role="button" class="${sel&&sel.g===t.g?'sel':''}"><div class="nm"><b title="${nameOf(t)}">${nameOf(t)}</b><span>${t.c} Co. · ${t.inc?'$'+Math.round(t.inc/1000)+'k income':'—'} · ${t.hv?'$'+Math.round(t.hv/1000)+'k home':'—'}</span></div><div class="sc">${Math.round(t.s)}</div></li>`).join('');
   $('topn').textContent=top.length?'(top '+top.length+')':'';
-  if(MODE==='homes'){hDraw();if(!hSel&&sel)card(sel)}else if(sel&&MODE!=='schools')card(sel);saveSoon()}
+  if(sel&&MODE!=='schools')card(sel);saveSoon()}
 const OPEN=new Set();
 // links to listing searches on other sites, by ZIP code
 const SITES=[['Zillow',z=>`https://www.zillow.com/homes/for_sale/${z}_rb/`],['Redfin',z=>`https://www.redfin.com/zipcode/${z}`],['Realtor.com',z=>`https://www.realtor.com/realestateandhomes-search/${z}`]];
@@ -489,7 +420,7 @@ function init(data){T=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,minZo
   group=L.featureGroup().addTo(map);
   T.forEach(t=>{const lyr=L.polygon(t.geo.map(p=>p[0].map(c=>[c[1],c[0]])),{weight:.4,color:'#fff',fillOpacity:.85});
     t.layer=lyr;lyr.on('mouseover',e=>{if(t.hidden)return;e.target.setStyle({weight:2,color:'#1c2430'});e.target.bringToFront()});
-    lyr.on('mouseout',e=>{if(!(sel&&sel===t))draw1(t)});lyr.on('click',()=>{if(t.hidden)return;sel=t;hSel=null;draw()});lyr.on('tooltipopen',()=>{if(t.hidden)lyr.closeTooltip()});
+    lyr.on('mouseout',e=>{if(!(sel&&sel===t))draw1(t)});lyr.on('click',()=>{if(t.hidden)return;sel=t;draw()});lyr.on('tooltipopen',()=>{if(t.hidden)lyr.closeTooltip()});
     lyr.bindTooltip(()=>`<b>${nameOf(t)}</b><br>${VS?`${VS.V.n}: ${VS.V.get(t)==null?'—':VS.V.f(VS.V.get(t))}`:`Score ${t.s==null?'—':Math.round(t.s)} · ${t.inc?'$'+Math.round(t.inc/1000)+'k':'—'} income`}`,{sticky:true});
     group.addLayer(lyr)});
   if(ST.m){const m=ST.m.split(',').map(Number);map.setView([m[0],m[1]],m[2])}else map.fitBounds(group.getBounds());
@@ -505,7 +436,7 @@ FACT.forEach(F=>$(F.w).addEventListener('input',()=>{$('o-'+F.k).textContent=$(F
 ['d-hv','cty'].forEach(i=>$(i).addEventListener('change',draw));
 $('view').addEventListener('change',()=>{if(!T.length)return;setView();draw()});
 const CARD0=$('card').innerHTML;
-function setMode(m){MODE=m;if(m!=='homes'&&hLayer){map.removeLayer(hLayer);hLayer=null}document.body.className='m-'+m;document.querySelectorAll('.tabs button').forEach(b=>{const on=b.dataset.mode===m;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
+function setMode(m){MODE=m;document.body.className='m-'+m;document.querySelectorAll('.tabs button').forEach(b=>{const on=b.dataset.mode===m;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
   if(!T.length)return;
   if(m==='schools'){map.removeLayer(group);zDraw();SP=sDraw();$('card').innerHTML=pinBox(null)+'<h3>Click any school zone</h3><div class="c">Select a zone or a school\'s name to see its score.</div>'}
   else{if(!map.hasLayer(group))group.addTo(map);sClear();zDraw();if(sel)card(sel);else $('card').innerHTML=pinBox(null)+CARD0}
@@ -624,18 +555,18 @@ const pinZip=()=>{const m=PIN&&PIN.a.match(/\b(\d{5})(?:-\d{4})?$/);return m?[m[
 function pinBox(t){if(!PIN||(t&&PIN.t!==t))return '';
   if(!('e' in PIN.z&&'m' in PIN.z&&'h' in PIN.z))return `<div class="pinbox"><b>${PIN.a}</b>${PIN.t?`In ${nameOf(PIN.t)}. `:''}Looking up zoned schools…</div>`;
   const z=k=>PIN.z[k]?`${shortName(PIN.z[k].n)}${PIN.z[k].s==null?'':' ('+PIN.z[k].s+')'}`:'—';
-  return `<div class="pinbox"><b>${PIN.a}</b>${PIN.t?`In ${nameOf(PIN.t)}. `:''}Zoned for: ${z('e')} · ${z('m')} · ${z('h')}${homes(pinZip(),'Opens a search of this ZIP code on that site.')}${PIN.t?'<button type="button" class="link hadd" data-act="hadd">Score a home at this address</button>':''}<button type="button" class="link" id="pinclear">clear pin</button></div>`}
+  return `<div class="pinbox"><b>${PIN.a}</b>${PIN.t?`In ${nameOf(PIN.t)}. `:''}Zoned for: ${z('e')} · ${z('m')} · ${z('h')}${homes(pinZip(),'Opens a search of this ZIP code on that site.')}<button type="button" class="link" id="pinclear">clear pin</button></div>`}
 function placePin(la,lo,label,move){const t=tractAt(la,lo);
   if(pinM)map.removeLayer(pinM);pinM=L.marker([la,lo],{icon:L.divIcon({className:'',html:'<div class="pin"></div>',iconSize:[0,0]}),keyboard:false,interactive:false,zIndexOffset:1000}).addTo(map);
   PIN={la,lo,a:label,t,z:{}};if(move)map.setView([la,lo],Math.max(map.getZoom(),14));
   if(!t){$('smsg').hidden=false;$('smsg').textContent='That spot is outside the 14 counties on this map.'}
-  else if(MODE!=='schools'){sel=t;hSel=null;draw()}
+  else if(MODE!=='schools'){sel=t;draw()}
   saveSoon();
   return Promise.all(['e','m','h'].map(k=>loadZ(k).then(Z=>{PIN.z[k]=Z.find(z=>pip(z.geo,lo,la))||null}))).then(()=>{
     if(PIN.la!==la)return;
     if(MODE==='schools'){const z=sAt(la,lo);if(z)sPick(z);else $('card').innerHTML=pinBox(null)+'<div class="c">No zone shown here at this level and score cutoff.</div>'}
     else if(t)card(t)})}
-function clearPin(){if(pinM)map.removeLayer(pinM);pinM=null;PIN=null;$('smsg').hidden=true;$('sres').hidden=true;$('q').value='';if(MODE==='homes'&&hSel)draw();else if(MODE==='schools'&&sSel)sSelect(sSel);else if(sel)card(sel);else if(MODE!=='schools')$('card').innerHTML=CARD0;saveSoon()}
+function clearPin(){if(pinM)map.removeLayer(pinM);pinM=null;PIN=null;$('smsg').hidden=true;$('sres').hidden=true;$('q').value='';if(MODE==='schools'&&sSel)sSelect(sSel);else if(sel)card(sel);else if(MODE!=='schools')$('card').innerHTML=CARD0;saveSoon()}
 $('card').addEventListener('click',e=>{if(e.target.id==='pinclear'){e.preventDefault();clearPin()}});
 $('q').addEventListener('input',()=>{if(!$('q').value&&PIN)clearPin()});
 $('q').addEventListener('keydown',e=>{if(e.key==='Escape'&&PIN){e.preventDefault();clearPin()}});
@@ -651,7 +582,7 @@ $('sform').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value
     $('sres').onclick=e=>{const li=e.target.closest('li');if(li)go(C[+li.dataset.i])}})
   .catch(()=>{$('smsg').textContent='Search is unavailable right now.'})});
 // --- shareable links: the view lives in the URL after #
-const CTRL=['w-inc','w-hv','d-hv','w-pov','w-ba','w-own','w-sch','w-cr','bg','op','zl','cty','minscore','view','smin','cmin','hw-val','hw-area','hw-bud','hw-space','hw-yard'];
+const CTRL=['w-inc','w-hv','d-hv','w-pov','w-ba','w-own','w-sch','w-cr','bg','op','zl','cty','minscore','view','smin','cmin'];
 const DEF={};CTRL.forEach(i=>DEF[i]=$(i).value);
 const ST=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
 let READY=false,SP=Promise.resolve(),saveT=null;
@@ -663,10 +594,10 @@ function save(){const q=new URLSearchParams();if(MODE!=='score')q.set('tab',MODE
   const c=map.getCenter();q.set('m',c.lat.toFixed(4)+','+c.lng.toFixed(4)+','+map.getZoom());
   history.replaceState(null,'','#'+q.toString())}
 function restore(){CTRL.forEach(i=>{if(ST[i]!=null&&[...($(i).options||[{value:ST[i]}])].some(o=>o.value===ST[i]))$(i).value=ST[i]});
-  FACT.forEach(F=>$('o-'+F.k).textContent=$(F.w).value);$('o-op').textContent=$('op').value+'%';$('o-min').textContent=$('minscore').value;$('o-smin').textContent=$('smin').value;HW.forEach(k=>$('o-hw'+k).textContent=$('hw-'+k).value);
+  FACT.forEach(F=>$('o-'+F.k).textContent=$(F.w).value);$('o-op').textContent=$('op').value+'%';$('o-min').textContent=$('minscore').value;$('o-smin').textContent=$('smin').value;
   zLevel=$('zl').value;setBG();
   if(ST.sl in LVN){sLevel=ST.sl;document.querySelectorAll('#slv button').forEach(x=>{x.classList.toggle('on',x.dataset.k===sLevel);x.setAttribute('aria-pressed',x.dataset.k===sLevel)});lvClass()}
-  if(['score','schools','demo','homes'].includes(ST.tab))MODE=ST.tab}
+  if(['score','schools','demo'].includes(ST.tab))MODE=ST.tab}
 document.addEventListener('input',saveSoon);document.addEventListener('change',saveSoon);
 $('share').addEventListener('click',()=>{save();const done=()=>{$('share').textContent='Link copied';setTimeout(()=>$('share').textContent='Copy link to this view',2000)};
   if(navigator.clipboard)navigator.clipboard.writeText(location.href).then(done,()=>prompt('Copy this link:',location.href));else prompt('Copy this link:',location.href)});
@@ -685,140 +616,8 @@ document.querySelectorAll('.f').forEach((f,n)=>{const h=f.querySelector(':scope 
   h.id='hint'+n;h.classList.add('tip');const b=document.createElement('button');b.type='button';b.className='i';b.textContent='i';
   b.setAttribute('aria-label','About '+lab.textContent);b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls',h.id);
   b.addEventListener('click',()=>b.setAttribute('aria-expanded',f.classList.toggle('open')));lab.after(b)});
-// --- Homes tab: a deal score for homes you enter
-const HK='ahm-homes',BK='ahm-budget',HW=['val','area','bud','space','yard'];
-let H=[],hSel=null,hLayer=null,hEdit=null,hPend=null;
-try{H=JSON.parse(localStorage.getItem(HK)||'[]').filter(h=>h&&h.id&&h.p>0&&isFinite(h.la)&&isFinite(h.lo))}catch(e){H=[]}
-try{$('h-bud').value=localStorage.getItem(BK)||''}catch(e){}
-const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const num=v=>{v=String(v||'').trim().toLowerCase().replace(/[$,\s]/g,'');if(!v)return null;const m=v.match(/^(\d*\.?\d+)([km])?$/);return m?+m[1]*(m[2]==='k'?1e3:m[2]==='m'?1e6:1):NaN};
-const usd=v=>v>=1e6?'$'+(v/1e6).toFixed(2).replace(/\.?0+$/,'')+'M':'$'+Math.round(v/1000)+'k';
-const clamp=v=>Math.max(0,Math.min(100,v));
-const DL=[[85,'Excellent deal','#248a3d'],[70,'Great deal','#34c759'],[55,'Good deal','#e0b000'],[40,'Fair deal','#ff9500'],[0,'Poor deal','#ff3b30']];
-const dl=v=>v==null?['Not enough to score yet','#8e8e93']:DL.find(d=>v>=d[0]).slice(1);
-const hShort=a=>a.split(',').slice(0,2).join(',');
-// lot size: stored in acres; typed as acres or square feet (a bare number under 100 is acres)
-const lotNum=v=>{v=String(v||'').trim().toLowerCase();if(!v)return null;const m=v.replace(/,/g,'').match(/^(\d*\.?\d+)\s*(acres?|ac\.?|sq\.?\s*f(?:ee)?t\.?|sqft|sf|ft2)?$/);if(!m)return NaN;const n=+m[1];
-  return m[2]?(/^a/.test(m[2])?n:n/43560):n<100?n:n/43560};
-const lotTxt=a=>a>=1?(Math.round(a*100)/100)+' ac':a>=.1?a.toFixed(2).replace(/0$/,'')+' ac':Math.round(a*43560).toLocaleString()+' sq ft';
-const hFacts=h=>[usd(h.p),h.bd?h.bd+' bd':'',h.ba?h.ba+' ba':'',h.sf?h.sf.toLocaleString()+' sq ft':'',h.lot?lotTxt(h.lot)+' lot':''].filter(Boolean).join(' · ');
-function hSave(){try{localStorage.setItem(HK,JSON.stringify(H.map(({id,a,la,lo,p,sf,bd,ba,e,u,lot})=>({id,a,la,lo,p,sf,bd,ba,e,u,lot}))))}catch(e){}}
-function hScore(){const bud=num($('h-bud').value),W={};HW.forEach(k=>W[k]=+$('hw-'+k).value);
-  H.forEach(h=>{if(!h.t)h.t=tractAt(h.la,h.lo);h.k=h.sf?h.p/h.sf:null});
-  H.forEach(h=>{const P={};h.km=null;
-    if(h.e)P.val=clamp(50+(1-h.p/h.e)*500);
-    if(h.t&&h.t.s!=null)P.area=h.t.s;
-    if(bud>0)P.bud=clamp((1.1-h.p/bud)/.25*100);
-    const o=H.filter(x=>x!==h&&x.k!=null).map(x=>x.k).sort((a,b)=>a-b),n=o.length;
-    if(h.k!=null&&n>=2){h.km=n%2?o[n>>1]:(o[n/2-1]+o[n/2])/2;P.space=clamp(50+(1-h.k/h.km)*250)}
-    const ol=H.filter(x=>x!==h&&x.lot>0).map(x=>Math.log(x.lot)).sort((a,b)=>a-b),nl=ol.length;h.lm=null;
-    if(h.lot>0&&nl>=2){h.lm=Math.exp(nl%2?ol[nl>>1]:(ol[nl/2-1]+ol[nl/2])/2);P.yard=clamp(50+Math.log2(h.lot/h.lm)*50)}
-    let sum=0,w=0;for(const k in P)if(W[k]>0){sum+=P[k]*W[k];w+=W[k]}
-    h.P=P;h.W=W;h.bud=bud;h.s=w?sum/w:null})}
-function hDraw(){if(hLayer){map.removeLayer(hLayer);hLayer=null}if(!T.length)return;hScore();
-  const S=[...H].sort((a,b)=>(b.s??-1)-(a.s??-1));
-  $('hn').textContent=H.length?'('+H.length+')':'';
-  $('hlist').innerHTML=S.length?S.map(h=>{const c=dl(h.s)[1];return `<li data-id="${h.id}" tabindex="0" role="button" class="${hSel===h.id?'sel':''}"><div class="ds" style="--c:${c}">${h.s==null?'—':Math.round(h.s)}</div><div class="nm"><b>${esc(hShort(h.a))}</b><span>${hFacts(h)}</span></div><button type="button" class="x" data-del="${h.id}" aria-label="Remove ${esc(h.a)}">×</button></li>`}).join('')
-    :'<li class="empty">No homes yet. Enter one above, or search an address at the top and choose “Score a home at this address.”</li>';
-  if(MODE!=='homes')return;
-  hLayer=L.layerGroup(S.slice().reverse().map(h=>{const c=dl(h.s)[1],on=hSel===h.id;
-    const m=L.marker([h.la,h.lo],{icon:L.divIcon({className:'',html:`<div class="ds hm${on?' on':''}" style="--c:${c}">${h.s==null?'—':Math.round(h.s)}</div>`,iconSize:[36,36],iconAnchor:[18,18]}),title:h.a,alt:h.a,keyboard:false,zIndexOffset:on?2000:1000});
-    m.on('click',e=>{L.DomEvent.stopPropagation(e);hPick(h.id)});return m})).addTo(map);
-  const h=hSel&&H.find(x=>x.id===hSel);if(h)hCard(h)}
-function hPick(id,fly){const h=H.find(x=>x.id===id);if(!h)return;hSel=id;if(h.t)sel=h.t;
-  if(fly)map.setView([h.la,h.lo],Math.max(map.getZoom(),14));draw()}
-function hCard(h){const [lab,c]=dl(h.s),t=h.t,P=h.P,W=h.W,bud=h.bud;
-  const pct=r=>{const d=Math.round((r-1)*100);return d===0?'right at it':Math.abs(d)+'% '+(d<0?'under':'over')};
-  const zn=k=>h.z&&h.z[k]?`${shortName(h.z[k].n)}${h.z[k].s==null?'':' ('+h.z[k].s+')'}`:'—';
-  if(!h.z){h.z={};Promise.all(['e','m','h'].map(k=>loadZ(k).then(Z=>{h.z[k]=Z.find(z=>pip(z.geo,h.lo,h.la))||null}))).then(()=>{h.zd=1;if(hSel===h.id&&MODE==='homes')hCard(h)})}
-  const R=[['val','Price vs estimate',h.e?`${usd(h.p)} list vs ${usd(h.e)} estimate: ${pct(h.p/h.e)}.`:'Add the Zestimate or Redfin Estimate to score this.'],
-    ['area','Neighborhood',t?(t.s==null?'This area has no combined score.':`${esc(nameOf(t))} scores ${Math.round(t.s)} on your Neighborhoods weights.`):'Outside the map area.'],
-    ['bud','Budget',bud>0?`${Math.round(h.p/bud*100)}% of your ${usd(bud)} budget.`:'Enter your budget in the sidebar to score this.'],
-    ['space','Space for the money',!h.sf?'Add square feet to score this.':P.space==null?`$${Math.round(h.p/h.sf)} per sq ft. Save at least 3 homes with square feet to compare.`:`$${Math.round(h.p/h.sf)} per sq ft: ${Math.abs(Math.round((h.k/h.km-1)*100))===0?'about the same as':Math.abs(Math.round((h.k/h.km-1)*100))+'% '+(h.k<h.km?'less than':'more than')} the middle of your other homes.`],
-    ['yard','Yard',!h.lot?'Add the lot size to score this.':P.yard==null?`${lotTxt(h.lot)} lot. Save at least 3 homes with lot sizes to compare.`:`${lotTxt(h.lot)} lot; the middle of your other homes is ${lotTxt(h.lm)}.`]];
-  const rows=R.map(([k,n,txt])=>{const v=P[k],on=v!=null&&W[k]>0;return `<div class="dr${on?'':' off'}"><div class="dh"><b>${n}</b><span>${v==null?'—':W[k]>0?Math.round(v):'not counted'}</span></div>${on?`<div class="bar"><i style="width:${Math.max(2,v)}%;background:${dl(v)[1]}"></i></div>`:''}<div class="c">${txt}</div></div>`}).join('');
-  const url=h.u&&/^https?:\/\//i.test(h.u)?h.u:null;
-  $('card').innerHTML=`${PIN?`<div class="pinbox"><b>Search pin: ${esc(PIN.a)}</b><button type="button" class="link" id="pinclear">clear pin</button></div>`:''}<h3>${esc(h.a)}</h3><div class="c" style="margin:0">${hFacts(h)}</div>
-    <div class="dhead"><div class="ds lg" style="--c:${c}">${h.s==null?'—':Math.round(h.s)}</div><div><b>${lab}</b><span>Deal score out of 100</span></div></div>
-    <div class="tiles">${tile('Price per sq ft',h.sf?'$'+Math.round(h.p/h.sf):'—','')}${tile('Area median value',t&&t.hv?usd(t.hv):'—','Census, 2019–2023')}</div>
-    ${rows}<div class="dr"><div class="dh"><b>Zoned schools</b></div><div class="c">${h.zd?`${zn('e')} · ${zn('m')} · ${zn('h')}`:'Looking up…'}</div></div>
-    <div class="hacts">${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open listing ↗</a>`:''}${t?'<button type="button" class="link" data-act="harea">View this area</button>':''}<button type="button" class="link" data-act="hedit">Edit</button><button type="button" class="link" data-act="hdel">Remove</button></div>`}
-function hForm(h){hEdit=h?h.id:null;const f=v=>v==null?'':String(v);
-  $('h-a').value=h?h.a:'';$('h-p').value=h?f(h.p):'';$('h-sf').value=h?f(h.sf):'';$('h-bd').value=h?f(h.bd):'';$('h-ba').value=h?f(h.ba):'';$('h-e').value=h?f(h.e):'';$('h-u').value=h?f(h.u):'';$('h-lot').value=h&&h.lot?lotTxt(h.lot).replace(' ac',' acres'):'';
-  $('h-save').textContent=h?'Save changes':'Add and score';$('h-cancel').hidden=!h;$('hform-h').textContent=h?'Edit home':'Score a home'}
-function hDel(id){const h=H.find(x=>x.id===id);if(!h||!confirm('Remove '+h.a+'?'))return;H=H.filter(x=>x.id!==id);hSave();if(hEdit===id)hForm(null);
-  if(hSel===id){hSel=null;if(!sel)$('card').innerHTML=CARD0}draw()}
-$('hform').addEventListener('submit',e=>{e.preventDefault();sugClose();const msg=$('h-msg');linkFill();const a=$('h-a').value.trim();
-  if(!a){msg.textContent=$('h-u').value.trim()?"That link doesn't include an address. Type the address instead.":'Enter the address, or paste the listing link.';$('h-a').focus();return}
-  const lot=lotNum($('h-lot').value),p=num($('h-p').value),sf=num($('h-sf').value),bd=num($('h-bd').value),ba=num($('h-ba').value),est=num($('h-e').value);let u=$('h-u').value.trim();
-  if(!(p>=1000)){msg.textContent='Enter the list price, like 450000 or 450k.';$('h-p').focus();return}
-  for(const [v,n,id] of [[sf,'square feet','h-sf'],[bd,'beds','h-bd'],[ba,'baths','h-ba'],[est,'estimate','h-e']])if(v!=null&&!(v>0)){msg.textContent=`Check the ${n}: use a number.`;$(id).focus();return}
-  if(lot!=null&&!(lot>0&&lot<5000)){msg.textContent='Check the lot size: use acres (0.25) or square feet (10,890 sq ft).';$('h-lot').focus();return}
-  if(est!=null&&est<1000){msg.textContent='Enter the full estimate, like 465000 or 465k.';$('h-e').focus();return}
-  if(u&&!/^https?:\/\//i.test(u))u='https://'+u;
-  const done=(la,lo,addr)=>{const t=tractAt(la,lo);if(!t){msg.textContent='That address is outside the 14 counties on this map.';return}
-    const h={id:hEdit||Date.now().toString(36)+Math.random().toString(36).slice(2,5),a:addr,la,lo,p,sf,bd,ba,e:est,u:u||null,lot};
-    if(hEdit)H=H.map(x=>x.id===hEdit?h:x);else H.push(h);hSave();hForm(null);hPend=null;msg.textContent='';
-    if(PIN&&Math.abs(PIN.la-la)<.0005&&Math.abs(PIN.lo-lo)<.0005){if(pinM)map.removeLayer(pinM);pinM=null;PIN=null;$('q').value='';$('smsg').hidden=true}hPick(h.id,true)};
-  const old=hEdit&&H.find(x=>x.id===hEdit);
-  if(hPend&&hPend.a===a){done(hPend.la,hPend.lo,a);return}
-  if(old&&old.a===a){done(old.la,old.lo,a);return}
-  msg.textContent='Finding the address…';
-  fetch(GEO(a)).then(r=>r.json()).then(d=>{const c=(d.candidates||[]).find(c=>c.score>=80);
-    if(!c){msg.textContent='No match in metro Atlanta. Try adding the city or ZIP.';return}done(c.location.y,c.location.x,c.address)})
-  .catch(()=>{msg.textContent='Address lookup is unavailable right now.'})});
-// address suggestions while typing (Esri World Geocoding Service suggest)
-const SUG='https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/suggest?f=json&countryCode=USA&maxSuggestions=6&category=Address,Postal&location=-84.39,33.75&searchExtent=-85.4,32.9,-83.3,34.7&text=';
-let sugT=null,sugN=0,sugL=[],sugI=-1;
-const sugEl=$('h-sug'),haEl=$('h-a');
-function sugClose(){sugEl.hidden=true;sugL=[];sugI=-1;haEl.setAttribute('aria-expanded','false');haEl.removeAttribute('aria-activedescendant')}
-function sugShow(){sugEl.innerHTML=sugL.map((x,i)=>{const t=x.text.replace(/, USA$/,''),j=t.indexOf(',');
-  return `<li id="hs${i}" role="option" aria-selected="${i===sugI}" class="${i===sugI?'on':''}" data-i="${i}">${esc(j>0?t.slice(0,j):t)}${j>0?`<span>${esc(t.slice(j))}</span>`:''}</li>`}).join('');
-  sugEl.hidden=!sugL.length;haEl.setAttribute('aria-expanded',String(!!sugL.length));
-  if(sugI>=0)haEl.setAttribute('aria-activedescendant','hs'+sugI);else haEl.removeAttribute('aria-activedescendant')}
-function sugPick(i){const x=sugL[i];if(!x)return;const t=x.text.replace(/, USA$/,'');haEl.value=t;sugClose();hPend=null;
-  const msg=$('h-msg');msg.textContent='';
-  fetch(GEO(t)+'&magicKey='+encodeURIComponent(x.magicKey)).then(r=>r.json()).then(d=>{const c=(d.candidates||[])[0];
-    if(c&&haEl.value===t){haEl.value=c.address;hPend={a:c.address,la:c.location.y,lo:c.location.x};
-      if(!tractAt(hPend.la,hPend.lo))msg.textContent='That address is outside the 14 counties on this map.'}}).catch(()=>{});
-  $('h-p').value?null:$('h-p').focus()}
-haEl.addEventListener('input',()=>{clearTimeout(sugT);hPend=null;const q=haEl.value.trim();
-  if(/^(https?:\/\/|www\.)|\.(com|net)\//i.test(q)){sugClose();linkFill();return}
-  if(q.length<3){sugClose();return}
-  sugT=setTimeout(()=>{const n=++sugN;fetch(SUG+encodeURIComponent(q)).then(r=>r.json()).then(d=>{if(n!==sugN||haEl.value.trim()!==q)return;
-    sugL=(d.suggestions||[]).filter(x=>!x.isCollection);sugI=-1;sugShow()}).catch(()=>{})},180)});
-haEl.addEventListener('keydown',e=>{if(sugEl.hidden)return;
-  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const n=sugL.length;sugI=e.key==='ArrowDown'?(sugI+1)%n:(sugI<=0?n-1:sugI-1);sugShow()}
-  else if(e.key==='Enter'&&sugI>=0){e.preventDefault();sugPick(sugI)}
-  else if(e.key==='Escape'){e.preventDefault();sugClose()}});
-sugEl.addEventListener('mousedown',e=>{const li=e.target.closest('li');if(li){e.preventDefault();sugPick(+li.dataset.i)}});
-haEl.addEventListener('blur',()=>setTimeout(sugClose,150));
-// listing links: read the address out of a Zillow, Redfin or Realtor.com link
-function linkAddr(u){let x;try{x=new URL(/^https?:/i.test(u)?u:'https://'+u)}catch(e){return null}
-  const P=x.pathname.split('/').filter(Boolean).map(p=>decodeURIComponent(p)),w=p=>p.replace(/[-_,+]+/g,' ').replace(/\s+/g,' ').trim(),h=x.hostname;
-  if(/zillow\.com$/.test(h)){const i=P.findIndex(p=>p==='homedetails'||p==='homes'||p==='b');const p=i>=0?P[i+1]:null;
-    return p&&/\d{5}/.test(p)?w(p.replace(/_rb$/,'')):null}
-  if(/redfin\.com$/.test(h)){const i=P.indexOf('home');if(i>=3){const m=P[i-1].match(/^(.*)-(\d{5})$/);return m?`${w(m[1])}, ${w(P[i-2])}, ${P[i-3]} ${m[2]}`:null}return null}
-  if(/realtor\.com$/.test(h)){const i=P.indexOf('realestateandhomes-detail');const p=i>=0?P[i+1]:null;if(!p)return null;
-    const q=p.split('_');return q.length>=4?`${w(q[0])}, ${w(q[1])}, ${q[2]} ${q[3]}`:null}
-  return null}
-function linkFill(){const a=haEl.value.trim();let u=$('h-u').value.trim();
-  if(/^(https?:\/\/|www\.)|\.(com|net)\//i.test(a)){u=a;$('h-u').value=a;haEl.value=''}
-  if(!u||haEl.value.trim())return;const ad=linkAddr(u),msg=$('h-msg');
-  if(ad){haEl.value=ad;hPend=null;msg.textContent='Address filled in from the link. Add the price and details from the listing; this site can\u2019t read listings for you.'}
-  else msg.textContent="That link doesn't include an address. Type the address instead."}
-$('h-u').addEventListener('change',linkFill);$('h-u').addEventListener('paste',()=>setTimeout(linkFill,0));
-$('h-cancel').addEventListener('click',()=>{hForm(null);hPend=null;$('h-msg').textContent=''});
-$('h-bud').addEventListener('input',()=>{try{localStorage.setItem(BK,$('h-bud').value)}catch(e){}if(MODE==='homes')hDraw()});
-HW.forEach(k=>$('hw-'+k).addEventListener('input',()=>{$('o-hw'+k).textContent=$('hw-'+k).value;if(MODE==='homes')hDraw()}));
-$('hlist').addEventListener('click',e=>{const x=e.target.closest('[data-del]');if(x){e.stopPropagation();hDel(x.dataset.del);return}const li=e.target.closest('li[data-id]');if(li)hPick(li.dataset.id,true)});
-$('hlist').addEventListener('keydown',e=>{const li=e.target.closest('li[data-id]');if(li&&e.target===li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();hPick(li.dataset.id,true)}});
-$('card').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,h=H.find(x=>x.id===hSel);
-  if(act==='hadd'&&PIN){hPend={a:PIN.a,la:PIN.la,lo:PIN.lo};hForm(null);$('h-a').value=PIN.a;setMode('homes');$('h-p').focus();$('hform').scrollIntoView({block:'nearest'});return}
-  if(!h)return;
-  if(act==='harea'){hSel=null;sel=h.t;draw()}
-  else if(act==='hedit'){hForm(h);$('h-msg').textContent='';$('hform').scrollIntoView({block:'nearest'});$('h-p').focus()}
-  else if(act==='hdel')hDel(h.id)});
+// clear data the removed Homes tab kept in this browser
+try{['ahm-homes','ahm-budget','ahm-lookups','ahm-lookup-code','ahm-lookup-count'].forEach(k=>localStorage.removeItem(k))}catch(e){}
 // --- about panel
 ['about-open','about-open2'].forEach(i=>$(i).addEventListener('click',()=>$('about').showModal()));
 $('about').addEventListener('click',e=>{if(e.target===$('about'))$('about').close()});
