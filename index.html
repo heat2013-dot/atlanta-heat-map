@@ -81,6 +81,7 @@ button.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc
 .legend .steps{display:grid;grid-template-columns:repeat(5,40px);gap:2px;margin:4px 0 2px}.legend .steps i{height:10px}.legend .steps i:first-child{border-radius:3px 0 0 3px}.legend .steps i:last-child{border-radius:0 3px 3px 0}
 .legend .slab{display:grid;grid-template-columns:repeat(5,40px);gap:2px;color:var(--mute);font-size:11px;text-align:center}
 .legend .lab{display:flex;justify-content:space-between;color:var(--mute)}
+.only-schools:not(.lv-c) .combo-only,.only-schools.lv-c .single-only{display:none}
 body:not(.m-score) .only-score,body:not(.m-schools) .only-schools,body:not(.m-demo) .only-demo,body.m-schools .not-schools{display:none}
 .tabs{display:flex;gap:2px;margin:4px 0 8px;border-bottom:1px solid var(--line)}
 .tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:6px 8px;color:var(--mute);font-weight:600}
@@ -224,9 +225,11 @@ dialog .x{border:0;background:var(--fill);border-radius:999px;padding:4px 12px;f
 
     <div class="only-schools">
       <h2>School zones</h2>
-      <div class="seg" id="slv" role="group" aria-label="School level"><button data-k="e" aria-pressed="false">Elementary</button><button data-k="m" aria-pressed="false">Middle</button><button data-k="h" class="on" aria-pressed="true">High</button></div>
-      <div class="group"><div class="f"><div class="row"><label for="smin">Only show schools scoring at least</label><output id="o-smin">0</output></div>
+      <div class="seg" id="slv" role="group" aria-label="School level"><button data-k="e" aria-pressed="false">Elementary</button><button data-k="m" aria-pressed="false">Middle</button><button data-k="h" class="on" aria-pressed="true">High</button><button data-k="c" aria-pressed="false">All three</button></div>
+      <div class="group single-only"><div class="f"><div class="row"><label for="smin">Only show schools scoring at least</label><output id="o-smin">0</output></div>
         <input type="range" id="smin" min="0" max="100" value="0"><div class="hint">Each 2026–27 attendance zone is colored by its school's 2025 CCRPI score (Georgia's 0–100 school rating). Raise the slider to hide schools below your cutoff. Click a zone or a school's name for details. Newton County has high school zones only (2015–16).</div></div></div>
+      <div class="group combo-only"><div class="f"><div class="row"><label for="cmin">All three schools score at least</label><output id="o-cmin">90</output></div>
+        <input type="range" id="cmin" min="70" max="99" value="90"><div class="hint">Shows where the zoned elementary, middle and high school all score at or above your cutoff (2025 CCRPI, 2026–27 zones). The qualifying area is outlined in black; shading shows the lowest of the three scores. Newton County isn't included because it publishes no current elementary or middle zones.</div></div></div>
     </div>
 
     <div class="only-demo">
@@ -272,7 +275,7 @@ dialog .x{border:0;background:var(--fill);border-radius:999px;padding:4px 12px;f
     </div>
 
     </div>
-    <div class="only-schools"><h2>Highest-scoring schools <span id="stopn" style="text-transform:none;letter-spacing:0"></span></h2><ol id="stop" class="toplist"></ol></div>
+    <div class="only-schools"><h2><span id="stoph">Highest-scoring schools</span> <span id="stopn" style="text-transform:none;letter-spacing:0"></span></h2><ol id="stop" class="toplist"></ol></div>
     <div class="only-score">
     <h2>Top areas <span id="topn" style="text-transform:none;letter-spacing:0"></span></h2>
     <ol id="top"></ol>
@@ -309,6 +312,7 @@ dialog .x{border:0;background:var(--fill);border-radius:999px;padding:4px 12px;f
 <h3>Schools tab and zoned schools</h3>
 <ul><li>Attendance zones are 2026–27, from <a href="https://georgiacivicdata.org" target="_blank" rel="noopener">Georgia Civic Data</a> (CC BY 4.0), built from each district's GIS files, school lookups or published maps. A few are traced from PDF maps or rebuilt from street lists, so edges can be approximate.</li>
 <li>Newton County publishes no current zones, so it shows 2015–16 NCES high school zones only.</li>
+<li>"All three" overlays the elementary, middle and high school zones and keeps the pieces where all three schools score at or above your cutoff. It leaves out Newton County and schools without a 2025 score.</li>
 <li>Fulton, DeKalb and Atlanta Public Schools are redrawing zones. Always confirm the zone for an address with the district.</li>
 <li>Scores are 2025 CCRPI (Georgia's 0–100 school accountability rating), combined from the state's published component scores (content mastery, progress, closing gaps, readiness, and graduation for high schools) using its last official weights, since Georgia no longer publishes a single overall score.</li></ul>
 <h3>Demographics tab</h3>
@@ -343,7 +347,7 @@ const VIEWS={kid:{n:'Kids (under 18)',get:t=>t.kid,f:pctf},sen:{n:'Residents 65+
 RN.forEach((n,i)=>VIEWS['r'+i]={n:n+' residents',get:t=>t.dm&&t.dm.r?t.dm.r[i]:null,f:pctf});
 let VS=null,MODE='score'; // current view scale and tab
 function setView(){const V=MODE==='demo'?VIEWS[$('view').value]:null;
-  if(MODE==='schools'){VS=null;$('legend').innerHTML=legendSteps('2025 CCRPI school score',['<60','60s','70s','80s','90+']);return}
+  if(MODE==='schools'){VS=null;$('legend').innerHTML=legendSteps(sLevel==='c'?'Lowest of the three school scores':'2025 CCRPI school score',['<60','60s','70s','80s','90+']);return}
   if(!V){VS=null;$('legend').innerHTML=legendSteps('Combined score (0–100)',['0–20','20–40','40–60','60–80','80+']);return}
   const vals=T.map(V.get).filter(v=>v!=null).sort((a,b)=>a-b),q=p=>vals[Math.min(vals.length-1,Math.floor(p*vals.length))];
   VS=V.log?{V,lo:Math.log10(Math.max(1,q(.02))),hi:Math.log10(q(.98)),log:true}:{V,lo:0,hi:Math.max(1,q(.95))};
@@ -417,7 +421,7 @@ function init(data){T=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,minZo
   const done=setMode(MODE);
   if(ST.t){const t=T.find(x=>x.g===ST.t);if(t){sel=t;draw()}}
   if(ST.p){const [la,lo]=ST.p.split(',').map(Number);placePin(la,lo,ST.a||'Searched location',false)}
-  if(ST.s)done.then(()=>{const z=(ZC[sLevel]||[]).find(z=>z.n===ST.s&&z._pg);if(z)sSelect(z)});
+  if(ST.s)done.then(()=>{const z=sList().find(z=>z.n===ST.s&&z._pg);if(z)sPick(z)});
   READY=true}
 function draw1(t){if(t.hidden)return;t.layer.setStyle(t.s==null?{color:'#fff',weight:.4}:{color:'#fff',weight:.4})}
 FACT.forEach(F=>$(F.w).addEventListener('input',()=>{$('o-'+F.k).textContent=$(F.w).value;draw()}));
@@ -434,8 +438,9 @@ document.querySelector('.tabs').addEventListener('keydown',e=>{const B=[...docum
   const j=e.key==='ArrowRight'?(i+1)%B.length:e.key==='ArrowLeft'?(i+B.length-1)%B.length:e.key==='Home'?0:e.key==='End'?B.length-1:-1;if(j<0)return;e.preventDefault();B[j].focus();B[j].click()});
 // --- Schools tab
 let sLevel='h',sLayer=null,sLab=null,sSel=null;
-const LVN={e:'Elementary',m:'Middle',h:'High'};
+const LVN={e:'Elementary',m:'Middle',h:'High',c:'All three'};
 const sColor=v=>v==null?'#b9bec6':stepC(v,ZBR);
+function lvClass(){$('slv').closest('.only-schools').classList.toggle('lv-c',sLevel==='c')}
 function sClear(){if(sLayer){map.removeLayer(sLayer);map.removeLayer(sLab)}sLayer=sLab=null;sSel=null}
 function sLabShow(){if(!sLab)return;if(map.getZoom()>=ZMIN[sLevel])sLab.addTo(map);else map.removeLayer(sLab)}
 function sSelect(z,fit){if(sSel&&sSel._pg){sSel._pg.setStyle({color:'#fff',weight:1});if(sSel.el)sSel.el.classList.remove('on')}
@@ -443,7 +448,40 @@ function sSelect(z,fit){if(sSel&&sSel._pg){sSel._pg.setStyle({color:'#fff',weigh
   if(fit)map.fitBounds(z._pg.getBounds(),{maxZoom:14,padding:[40,40]});
   $('card').innerHTML=`${pinBox(null)}<h3>${z.n}</h3><div class="c">${LVN[sLevel]} school · ${sLevel==='h'&&/^(Newton|Eastside|Alcovy) High/.test(z.n)?'2015–16':'2026–27'} attendance zone</div><div class="big">${z.s==null?'—':z.s}</div><div class="c">2025 CCRPI score (0–100)</div><div class="c" style="margin-top:8px">CCRPI is Georgia's school accountability score, combined here from the state's 2025 component scores (content mastery, progress, closing gaps, readiness${sLevel==='h'?', graduation':''}). Confirm the zone for any address with the district.</div>`;
   document.querySelectorAll('#stop li').forEach(li=>li.classList.toggle('sel',li.dataset.i==String(z._i)))}
+const sList=()=>sLevel==='c'?(ZC.c&&ZC.c._C||[]):(ZC[sLevel]||[]);
+const sAt=(la,lo)=>sList().find(z=>z._pg&&(z.parts?z.parts.some(p=>pip(p.geo,lo,la)):pip(z.geo,lo,la)));
+const sPick=(z,fit)=>z.parts?cSelect(z,fit):sSelect(z,fit);
+function cData(){return Promise.all(['e','m','h','c'].map(loadZ)).then(()=>{const F=ZC.c;
+  if(!F._C){const G=new Map();F.pieces.forEach(p=>{const k=p.e+'|'+p.m+'|'+p.h;
+      if(!G.has(k)){const S=['e','m','h'].map(l=>ZC[l][p[l]]);G.set(k,{S,n:S.map(z=>z.n).join(' / '),low:S.some(z=>z.s==null)?null:Math.min(...S.map(z=>z.s)),parts:[]})}
+      G.get(k).parts.push(p)});
+    F._C=[...G.values()];F._C.forEach((c,i)=>c._i=i);F._K=Object.keys(F.outlines).map(Number).sort((a,b)=>a-b)}
+  return F})}
+const cBase=c=>({stroke:true,color:sColor(c.low),weight:1,opacity:+$('op').value/200});
+function cSelect(c,fit){if(sSel&&sSel._pg)sSel._pg.setStyle(cBase(sSel));
+  sSel=c;saveSoon();c._pg.setStyle({stroke:true,color:'#ff9500',weight:3.5,opacity:1});c._pg.bringToFront();
+  if(fit)map.fitBounds(c._pg.getBounds(),{maxZoom:14,padding:[40,40]});
+  const row=(lab,z)=>`<tr><td>${lab}<br><span style="color:var(--mute);font-size:12px">${z.n}</span></td><td>${z.s==null?'—':z.s}</td></tr>`;
+  $('card').innerHTML=`${pinBox(null)}<h3>${shortName(c.S[2].n)} feeder area</h3><div class="c" style="margin:0">Homes in the highlighted area are zoned for all three of these schools (2026–27 zones).</div><div class="hero"><i style="background:${sColor(c.low)}"></i><b>${c.low==null?'—':c.low}</b><span>lowest of the three<br>2025 CCRPI scores</span></div><table>${row('Elementary',c.S[0])}${row('Middle',c.S[1])}${row('High',c.S[2])}</table><div class="c" style="margin-top:8px">Zone edges can be approximate. Confirm the zone for any address with the district.</div>`;
+  document.querySelectorAll('#stop li').forEach(li=>li.classList.toggle('sel',li.dataset.i==String(c._i)))}
+function cDraw(){$('stoph').textContent='School combinations';$('stop').innerHTML='';$('stopn').textContent='(loading…)';
+  return cData().then(F=>{if(MODE!=='schools'||sLevel!=='c')return;sClear();const t=+$('cmin').value,op=+$('op').value/100;
+    sLayer=L.featureGroup();sLab=L.layerGroup();
+    const shown=F._C.filter(c=>c.low!=null&&c.low>=t);
+    shown.forEach(c=>{c._pg=L.featureGroup(c.parts.map(p=>L.polygon(zLL(p),{...cBase(c),fillColor:sColor(c.low),fillOpacity:op})));
+      c._pg.bindTooltip(`<b>Lowest score ${c.low}</b><br>${c.S.map(z=>`${shortName(z.n)} · ${z.s}`).join('<br>')}`,{sticky:true});
+      c._pg.on('click',()=>cSelect(c));c._pg.addTo(sLayer)});
+    const v=F._K.find(x=>x>=t);
+    if(v!=null&&shown.length){const R=F.outlines[v].map(r=>r.map(c=>[c[1],c[0]]));
+      L.polygon(R,{fill:false,color:'#fff',weight:5,opacity:.9,interactive:false}).addTo(sLayer);
+      L.polygon(R,{fill:false,color:'#1d1d1f',weight:2.2,interactive:false}).addTo(sLayer)}
+    sLayer.addTo(map);
+    if(PIN){const c=shown.find(c=>c.parts.some(p=>pip(p.geo,PIN.lo,PIN.la)));if(c)cSelect(c)}
+    const top=shown.slice().sort((a,b)=>b.low-a.low||a.S[2].n.localeCompare(b.S[2].n)).slice(0,30);
+    $('stop').innerHTML=top.map(c=>`<li data-i="${c._i}" tabindex="0" role="button"><div class="nm"><b title="${c.n}">${shortName(c.S[2].n)}</b><span>${shortName(c.S[0].n)} · ${shortName(c.S[1].n)}</span></div><div class="sc">${c.low}</div></li>`).join('');
+    $('stopn').textContent=shown.length?`(${shown.length}${shown.length>30?', top 30 shown':''})`:'(none at this cutoff)'}).catch(()=>{})}
 function sDraw(){sClear();if(MODE!=='schools')return Promise.resolve();const k=sLevel;
+  if(k==='c')return cDraw();$('stoph').textContent='Highest-scoring schools';
   if(!ZC[k]){$('stop').innerHTML='';$('stopn').textContent='(loading…)'}
   const go=Z=>{if(MODE!=='schools'||sLevel!==k)return;sClear();const min=+$('smin').value,op=+$('op').value/100;
     sLayer=L.featureGroup();sLab=L.layerGroup();const shown=[];
@@ -458,8 +496,9 @@ function sDraw(){sClear();if(MODE!=='schools')return Promise.resolve();const k=s
     $('stop').innerHTML=top.map(z=>`<li data-i="${z._i}" tabindex="0" role="button"><div class="nm"><b>${z.n}</b></div><div class="sc">${z.s}</div></li>`).join('');
     $('stopn').textContent=`(${LVN[k].toLowerCase()}, ${shown.length} shown)`};
   return loadZ(k).then(go).catch(()=>{})}
-$('stop').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const z=ZC[sLevel][+li.dataset.i];if(z&&z._pg)sSelect(z,true)});
-document.querySelectorAll('#slv button').forEach(b=>b.addEventListener('click',()=>{sLevel=b.dataset.k;document.querySelectorAll('#slv button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});sDraw()}));
+$('stop').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const z=sList()[+li.dataset.i];if(z&&z._pg)sPick(z,true)});
+$('cmin').addEventListener('input',()=>{$('o-cmin').textContent=$('cmin').value;if(sLevel==='c')sDraw()});
+document.querySelectorAll('#slv button').forEach(b=>b.addEventListener('click',()=>{sLevel=b.dataset.k;document.querySelectorAll('#slv button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});lvClass();setView();sDraw()}));
 $('smin').addEventListener('input',()=>{$('o-smin').textContent=$('smin').value;sDraw()});
 $('op').addEventListener('input',()=>{if(sLayer)sLayer.eachLayer(l=>l.setStyle({fillOpacity:+$('op').value/100}))});
 $('bg').addEventListener('change',()=>{if(map)setBG()});
@@ -468,11 +507,11 @@ $('minscore').addEventListener('input',()=>{$('o-min').textContent=$('minscore')
 $('top').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const t=T.find(x=>x.g===li.dataset.g);sel=t;map.fitBounds(t.layer.getBounds(),{maxZoom:13,padding:[60,60]});draw()});
 // keyboard: Enter or Space on list items
 ['top','stop'].forEach(i=>$(i).addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('li')){e.preventDefault();e.target.closest('li').click()}}));
-const ZF={e:'es.json',m:'ms.json',h:'hs.json'},ZP={},LVL={e:'elementary',m:'middle',h:'high'},BUSY=new Set();
+const ZF={e:'es.json',m:'ms.json',h:'hs.json',c:'feeders.json'},ZP={},LVL={e:'elementary',m:'middle',h:'high',c:'combined'},BUSY=new Set();
 function busy(){const el=$('busy');if(!el)return;el.hidden=!BUSY.size;el.textContent='Loading '+[...BUSY].join(', ')+' school zones…'}
 function loadZ(k){if(ZC[k])return Promise.resolve(ZC[k]);if(!ZP[k]){BUSY.add(LVL[k]);busy();
   ZP[k]=fetch(ZF[k]).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(Z=>ZC[k]=Z).finally(()=>{BUSY.delete(LVL[k]);busy()}).catch(e=>{delete ZP[k];throw e})}return ZP[k]}
-const ZC={},ZMIN={e:12,m:11,h:10};
+const ZC={},ZMIN={e:12,m:11,h:10,c:99};
 let zLevel=$('zl').value,zLayer=null,zLab=null,zHi=null,zSel=null;
 const zLL=z=>z.geo.map(r=>r.map(c=>[c[1],c[0]]));
 function shortName(n){return n.replace(/ Elementary( School)?$/,' ES').replace(/ Middle( School)?$/,' MS').replace(/ High( School)?$/,' HS')}
@@ -510,7 +549,7 @@ function placePin(la,lo,label,move){const t=tractAt(la,lo);
   saveSoon();
   return Promise.all(['e','m','h'].map(k=>loadZ(k).then(Z=>{PIN.z[k]=Z.find(z=>pip(z.geo,lo,la))||null}))).then(()=>{
     if(PIN.la!==la)return;
-    if(MODE==='schools'){const z=(ZC[sLevel]||[]).find(z=>z._pg&&pip(z.geo,lo,la));if(z)sSelect(z);else $('card').innerHTML=pinBox(null)+'<div class="c">No zone shown here at this level and score cutoff.</div>'}
+    if(MODE==='schools'){const z=sAt(la,lo);if(z)sPick(z);else $('card').innerHTML=pinBox(null)+'<div class="c">No zone shown here at this level and score cutoff.</div>'}
     else if(t)card(t)})}
 function clearPin(){if(pinM)map.removeLayer(pinM);pinM=null;PIN=null;$('smsg').hidden=true;if(MODE==='schools'&&sSel)sSelect(sSel);else if(sel)card(sel);else if(MODE!=='schools')$('card').innerHTML=CARD0;saveSoon()}
 $('card').addEventListener('click',e=>{if(e.target.id==='pinclear'){e.preventDefault();clearPin()}});
@@ -526,7 +565,7 @@ $('sform').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value
     $('sres').onclick=e=>{const li=e.target.closest('li');if(li)go(C[+li.dataset.i])}})
   .catch(()=>{$('smsg').textContent='Search is unavailable right now.'})});
 // --- shareable links: the view lives in the URL after #
-const CTRL=['w-inc','w-hv','d-hv','w-pov','w-ba','w-own','w-sch','w-cr','bg','op','zl','cty','minscore','view','smin'];
+const CTRL=['w-inc','w-hv','d-hv','w-pov','w-ba','w-own','w-sch','w-cr','bg','op','zl','cty','minscore','view','smin','cmin'];
 const DEF={};CTRL.forEach(i=>DEF[i]=$(i).value);
 const ST=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
 let READY=false,SP=Promise.resolve(),saveT=null;
@@ -540,7 +579,7 @@ function save(){const q=new URLSearchParams();if(MODE!=='score')q.set('tab',MODE
 function restore(){CTRL.forEach(i=>{if(ST[i]!=null&&[...($(i).options||[{value:ST[i]}])].some(o=>o.value===ST[i]))$(i).value=ST[i]});
   FACT.forEach(F=>$('o-'+F.k).textContent=$(F.w).value);$('o-op').textContent=$('op').value+'%';$('o-min').textContent=$('minscore').value;$('o-smin').textContent=$('smin').value;
   zLevel=$('zl').value;setBG();
-  if(ST.sl in LVN){sLevel=ST.sl;document.querySelectorAll('#slv button').forEach(x=>{x.classList.toggle('on',x.dataset.k===sLevel);x.setAttribute('aria-pressed',x.dataset.k===sLevel)})}
+  if(ST.sl in LVN){sLevel=ST.sl;document.querySelectorAll('#slv button').forEach(x=>{x.classList.toggle('on',x.dataset.k===sLevel);x.setAttribute('aria-pressed',x.dataset.k===sLevel)});lvClass()}
   if(['score','schools','demo'].includes(ST.tab))MODE=ST.tab}
 document.addEventListener('input',saveSoon);document.addEventListener('change',saveSoon);
 $('share').addEventListener('click',()=>{save();const done=()=>{$('share').textContent='Link copied';setTimeout(()=>$('share').textContent='Copy link to this view',2000)};
