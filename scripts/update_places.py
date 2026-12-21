@@ -1,13 +1,13 @@
 """Give each tract a place name people recognize.
 
 Rewrites tracts.json in place, adding
-  pl  e.g. "Decatur", "Smyrna (part)", "Redan area", "Unincorporated Gwinnett"
+  pl  e.g. "Decatur", "Smyrna (part)", "Redan area", "Uninc. Gwinnett (Lilburn)"
 
 From Census TIGER/Line 2025 places for Georgia: incorporated cities and towns,
 plus Census-designated places (named unincorporated communities). The city that
 covers at least half the tract's land wins; a city covering 20-50% is marked
 "(part)"; otherwise a Census-designated place covering half the tract is used
-("... area"), else "Unincorporated <county>, near <nearest city>".
+("... area"), else "Uninc. <county> (<nearest city>)".
 
 Usage: python3 scripts/update_places.py   (needs: pip install shapely pyshp)
 """
@@ -56,7 +56,7 @@ def main():
             c = geom.representative_point()
             near = min(((places[i][2].distance(c), places[i][0]) for i in tree.query(c.buffer(0.08))
                         if places[i][1]), default=(1, None))
-            t["pl"] = f"Unincorporated {t['c']}" + (f", near {near[1]}" if near[0] < 0.08 else "")
+            t["pl"] = f"Uninc. {t['c']}" + (f" ({near[1]})" if near[0] < 0.08 else "")
     (ROOT / "tracts.json").write_text(json.dumps(tracts, separators=(",", ":"), ensure_ascii=False))
     from collections import Counter
     print(Counter(t["pl"] for t in tracts).most_common(25))
