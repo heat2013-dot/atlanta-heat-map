@@ -308,6 +308,7 @@ dialog .x{border:0;background:var(--fill);border-radius:999px;padding:4px 12px;f
         <div class="hf"><label for="h-sf">Square feet</label><input id="h-sf" inputmode="numeric" placeholder="2,100"></div></div>
       <div class="hrow"><div class="hf"><label for="h-bd">Beds</label><input id="h-bd" inputmode="decimal"></div>
         <div class="hf"><label for="h-ba">Baths</label><input id="h-ba" inputmode="decimal"></div></div>
+      <div class="hf"><label for="h-lot">Lot size <span>acres or sq ft, like 0.25 or 10,890 sq ft</span></label><input id="h-lot" placeholder="0.25 acres"></div>
       <div class="hf"><label for="h-e">Site estimate <span>Zestimate or Redfin Estimate</span></label><input id="h-e" inputmode="decimal" placeholder="$465,000"></div>
       <div class="hf"><label for="h-u">Listing link <span>optional; fills in the address</span></label><input id="h-u" inputmode="url" placeholder="https://"></div>
       <div class="hbtns"><button class="primary" id="h-save">Add and score</button><button type="button" class="link" id="h-cancel" hidden>Cancel editing</button></div>
@@ -325,6 +326,8 @@ dialog .x{border:0;background:var(--fill);border-radius:999px;padding:4px 12px;f
       <input type="range" id="hw-bud" min="0" max="10" value="5"><div class="hint">15% or more under your budget scores 100; at budget scores 40; 10% over scores 0.</div></div>
     <div class="f"><div class="row"><label for="hw-space">Space for the money</label><output id="o-hwspace">4</output></div>
       <input type="range" id="hw-space" min="0" max="10" value="4"><div class="hint">Price per square foot compared with the other homes you've saved: how much house you get for the money. 20% less per square foot than their middle value scores 100. Needs at least 3 saved homes with square feet.</div></div>
+    <div class="f"><div class="row"><label for="hw-yard">Yard</label><output id="o-hwyard">3</output></div>
+      <input type="range" id="hw-yard" min="0" max="10" value="3"><div class="hint">Lot size compared with the other homes you've saved, on a ratio scale: twice their middle lot size scores 100, half scores 0. Condos and townhomes often have little or no lot, so keep this low if you're comparing them with houses. Needs at least 3 saved homes with lot sizes.</div></div>
     </div>
     <h2>Your homes <span id="hn" style="text-transform:none;letter-spacing:0"></span></h2>
     <ol id="hlist"></ol>
@@ -385,7 +388,7 @@ dialog .x{border:0;background:var(--fill);border-radius:999px;padding:4px 12px;f
 <ul><li>Age, density, race and ethnicity, and foreign-born share: ACS 2020–2024 via Georgia Civic Data. These are shown for information only and are never part of the score or ranking.</li></ul>
 <h3>Homes tab: deal score</h3>
 <ul><li>You enter each home from a listing you're looking at; this map has no listing feed. Address suggestions come from Esri's World Geocoding Service. A pasted Zillow, Redfin or Realtor.com link fills in the address from the link itself; the site never opens the listing. Homes are saved in your browser only.</li>
-<li>The deal score (0–100) is a weighted average of up to four parts, using the weights you set: price vs the listing site's estimate (Zestimate or Redfin Estimate, which those sites base on recent nearby sales); the area's combined score from your Neighborhoods weights; price vs your budget; and price per square foot vs the other homes you've saved. Parts you leave blank are skipped.</li>
+<li>The deal score (0–100) is a weighted average of up to five parts, using the weights you set: price vs the listing site's estimate (Zestimate or Redfin Estimate, which those sites base on recent nearby sales); the area's combined score from your Neighborhoods weights; price vs your budget; price per square foot vs the other homes you've saved; and lot size vs your other saved homes, on a ratio scale. Parts you leave blank are skipped.</li>
 <li>Labels: 85+ excellent, 70+ great, 55+ good, 40+ fair, below 40 poor. It is a way to compare homes you're considering, not an appraisal. Check comparable sales with an agent before making an offer.</li></ul>
 <h3>Place names and search</h3>
 <ul><li>Place names come from Census 2025 city limits and Census-designated places. "(part)" means a city covers 20–50% of the area. Unincorporated areas read "Uninc." with the county and, in parentheses, the nearest city, e.g. "Uninc. Forsyth (Sugar Hill)".</li>
@@ -648,7 +651,7 @@ $('sform').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value
     $('sres').onclick=e=>{const li=e.target.closest('li');if(li)go(C[+li.dataset.i])}})
   .catch(()=>{$('smsg').textContent='Search is unavailable right now.'})});
 // --- shareable links: the view lives in the URL after #
-const CTRL=['w-inc','w-hv','d-hv','w-pov','w-ba','w-own','w-sch','w-cr','bg','op','zl','cty','minscore','view','smin','cmin','hw-val','hw-area','hw-bud','hw-space'];
+const CTRL=['w-inc','w-hv','d-hv','w-pov','w-ba','w-own','w-sch','w-cr','bg','op','zl','cty','minscore','view','smin','cmin','hw-val','hw-area','hw-bud','hw-space','hw-yard'];
 const DEF={};CTRL.forEach(i=>DEF[i]=$(i).value);
 const ST=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
 let READY=false,SP=Promise.resolve(),saveT=null;
@@ -683,7 +686,7 @@ document.querySelectorAll('.f').forEach((f,n)=>{const h=f.querySelector(':scope 
   b.setAttribute('aria-label','About '+lab.textContent);b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls',h.id);
   b.addEventListener('click',()=>b.setAttribute('aria-expanded',f.classList.toggle('open')));lab.after(b)});
 // --- Homes tab: a deal score for homes you enter
-const HK='ahm-homes',BK='ahm-budget',HW=['val','area','bud','space'];
+const HK='ahm-homes',BK='ahm-budget',HW=['val','area','bud','space','yard'];
 let H=[],hSel=null,hLayer=null,hEdit=null,hPend=null;
 try{H=JSON.parse(localStorage.getItem(HK)||'[]').filter(h=>h&&h.id&&h.p>0&&isFinite(h.la)&&isFinite(h.lo))}catch(e){H=[]}
 try{$('h-bud').value=localStorage.getItem(BK)||''}catch(e){}
@@ -694,8 +697,12 @@ const clamp=v=>Math.max(0,Math.min(100,v));
 const DL=[[85,'Excellent deal','#248a3d'],[70,'Great deal','#34c759'],[55,'Good deal','#e0b000'],[40,'Fair deal','#ff9500'],[0,'Poor deal','#ff3b30']];
 const dl=v=>v==null?['Not enough to score yet','#8e8e93']:DL.find(d=>v>=d[0]).slice(1);
 const hShort=a=>a.split(',').slice(0,2).join(',');
-const hFacts=h=>[usd(h.p),h.bd?h.bd+' bd':'',h.ba?h.ba+' ba':'',h.sf?h.sf.toLocaleString()+' sq ft':''].filter(Boolean).join(' · ');
-function hSave(){try{localStorage.setItem(HK,JSON.stringify(H.map(({id,a,la,lo,p,sf,bd,ba,e,u})=>({id,a,la,lo,p,sf,bd,ba,e,u}))))}catch(e){}}
+// lot size: stored in acres; typed as acres or square feet (a bare number under 100 is acres)
+const lotNum=v=>{v=String(v||'').trim().toLowerCase();if(!v)return null;const m=v.replace(/,/g,'').match(/^(\d*\.?\d+)\s*(acres?|ac\.?|sq\.?\s*f(?:ee)?t\.?|sqft|sf|ft2)?$/);if(!m)return NaN;const n=+m[1];
+  return m[2]?(/^a/.test(m[2])?n:n/43560):n<100?n:n/43560};
+const lotTxt=a=>a>=1?(Math.round(a*100)/100)+' ac':a>=.1?a.toFixed(2).replace(/0$/,'')+' ac':Math.round(a*43560).toLocaleString()+' sq ft';
+const hFacts=h=>[usd(h.p),h.bd?h.bd+' bd':'',h.ba?h.ba+' ba':'',h.sf?h.sf.toLocaleString()+' sq ft':'',h.lot?lotTxt(h.lot)+' lot':''].filter(Boolean).join(' · ');
+function hSave(){try{localStorage.setItem(HK,JSON.stringify(H.map(({id,a,la,lo,p,sf,bd,ba,e,u,lot})=>({id,a,la,lo,p,sf,bd,ba,e,u,lot}))))}catch(e){}}
 function hScore(){const bud=num($('h-bud').value),W={};HW.forEach(k=>W[k]=+$('hw-'+k).value);
   H.forEach(h=>{if(!h.t)h.t=tractAt(h.la,h.lo);h.k=h.sf?h.p/h.sf:null});
   H.forEach(h=>{const P={};h.km=null;
@@ -704,6 +711,8 @@ function hScore(){const bud=num($('h-bud').value),W={};HW.forEach(k=>W[k]=+$('hw
     if(bud>0)P.bud=clamp((1.1-h.p/bud)/.25*100);
     const o=H.filter(x=>x!==h&&x.k!=null).map(x=>x.k).sort((a,b)=>a-b),n=o.length;
     if(h.k!=null&&n>=2){h.km=n%2?o[n>>1]:(o[n/2-1]+o[n/2])/2;P.space=clamp(50+(1-h.k/h.km)*250)}
+    const ol=H.filter(x=>x!==h&&x.lot>0).map(x=>Math.log(x.lot)).sort((a,b)=>a-b),nl=ol.length;h.lm=null;
+    if(h.lot>0&&nl>=2){h.lm=Math.exp(nl%2?ol[nl>>1]:(ol[nl/2-1]+ol[nl/2])/2);P.yard=clamp(50+Math.log2(h.lot/h.lm)*50)}
     let sum=0,w=0;for(const k in P)if(W[k]>0){sum+=P[k]*W[k];w+=W[k]}
     h.P=P;h.W=W;h.bud=bud;h.s=w?sum/w:null})}
 function hDraw(){if(hLayer){map.removeLayer(hLayer);hLayer=null}if(!T.length)return;hScore();
@@ -725,7 +734,8 @@ function hCard(h){const [lab,c]=dl(h.s),t=h.t,P=h.P,W=h.W,bud=h.bud;
   const R=[['val','Price vs estimate',h.e?`${usd(h.p)} list vs ${usd(h.e)} estimate: ${pct(h.p/h.e)}.`:'Add the Zestimate or Redfin Estimate to score this.'],
     ['area','Neighborhood',t?(t.s==null?'This area has no combined score.':`${esc(nameOf(t))} scores ${Math.round(t.s)} on your Neighborhoods weights.`):'Outside the map area.'],
     ['bud','Budget',bud>0?`${Math.round(h.p/bud*100)}% of your ${usd(bud)} budget.`:'Enter your budget in the sidebar to score this.'],
-    ['space','Space for the money',!h.sf?'Add square feet to score this.':P.space==null?`$${Math.round(h.p/h.sf)} per sq ft. Save at least 3 homes with square feet to compare.`:`$${Math.round(h.p/h.sf)} per sq ft: ${Math.abs(Math.round((h.k/h.km-1)*100))===0?'about the same as':Math.abs(Math.round((h.k/h.km-1)*100))+'% '+(h.k<h.km?'less than':'more than')} the middle of your other homes.`]];
+    ['space','Space for the money',!h.sf?'Add square feet to score this.':P.space==null?`$${Math.round(h.p/h.sf)} per sq ft. Save at least 3 homes with square feet to compare.`:`$${Math.round(h.p/h.sf)} per sq ft: ${Math.abs(Math.round((h.k/h.km-1)*100))===0?'about the same as':Math.abs(Math.round((h.k/h.km-1)*100))+'% '+(h.k<h.km?'less than':'more than')} the middle of your other homes.`],
+    ['yard','Yard',!h.lot?'Add the lot size to score this.':P.yard==null?`${lotTxt(h.lot)} lot. Save at least 3 homes with lot sizes to compare.`:`${lotTxt(h.lot)} lot; the middle of your other homes is ${lotTxt(h.lm)}.`]];
   const rows=R.map(([k,n,txt])=>{const v=P[k],on=v!=null&&W[k]>0;return `<div class="dr${on?'':' off'}"><div class="dh"><b>${n}</b><span>${v==null?'—':W[k]>0?Math.round(v):'not counted'}</span></div>${on?`<div class="bar"><i style="width:${Math.max(2,v)}%;background:${dl(v)[1]}"></i></div>`:''}<div class="c">${txt}</div></div>`}).join('');
   const url=h.u&&/^https?:\/\//i.test(h.u)?h.u:null;
   $('card').innerHTML=`${PIN?`<div class="pinbox"><b>Search pin: ${esc(PIN.a)}</b><button type="button" class="link" id="pinclear">clear pin</button></div>`:''}<h3>${esc(h.a)}</h3><div class="c" style="margin:0">${hFacts(h)}</div>
@@ -734,19 +744,20 @@ function hCard(h){const [lab,c]=dl(h.s),t=h.t,P=h.P,W=h.W,bud=h.bud;
     ${rows}<div class="dr"><div class="dh"><b>Zoned schools</b></div><div class="c">${h.zd?`${zn('e')} · ${zn('m')} · ${zn('h')}`:'Looking up…'}</div></div>
     <div class="hacts">${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open listing ↗</a>`:''}${t?'<button type="button" class="link" data-act="harea">View this area</button>':''}<button type="button" class="link" data-act="hedit">Edit</button><button type="button" class="link" data-act="hdel">Remove</button></div>`}
 function hForm(h){hEdit=h?h.id:null;const f=v=>v==null?'':String(v);
-  $('h-a').value=h?h.a:'';$('h-p').value=h?f(h.p):'';$('h-sf').value=h?f(h.sf):'';$('h-bd').value=h?f(h.bd):'';$('h-ba').value=h?f(h.ba):'';$('h-e').value=h?f(h.e):'';$('h-u').value=h?f(h.u):'';
+  $('h-a').value=h?h.a:'';$('h-p').value=h?f(h.p):'';$('h-sf').value=h?f(h.sf):'';$('h-bd').value=h?f(h.bd):'';$('h-ba').value=h?f(h.ba):'';$('h-e').value=h?f(h.e):'';$('h-u').value=h?f(h.u):'';$('h-lot').value=h&&h.lot?lotTxt(h.lot).replace(' ac',' acres'):'';
   $('h-save').textContent=h?'Save changes':'Add and score';$('h-cancel').hidden=!h;$('hform-h').textContent=h?'Edit home':'Score a home'}
 function hDel(id){const h=H.find(x=>x.id===id);if(!h||!confirm('Remove '+h.a+'?'))return;H=H.filter(x=>x.id!==id);hSave();if(hEdit===id)hForm(null);
   if(hSel===id){hSel=null;if(!sel)$('card').innerHTML=CARD0}draw()}
 $('hform').addEventListener('submit',e=>{e.preventDefault();sugClose();const msg=$('h-msg');linkFill();const a=$('h-a').value.trim();
   if(!a){msg.textContent=$('h-u').value.trim()?"That link doesn't include an address. Type the address instead.":'Enter the address, or paste the listing link.';$('h-a').focus();return}
-  const p=num($('h-p').value),sf=num($('h-sf').value),bd=num($('h-bd').value),ba=num($('h-ba').value),est=num($('h-e').value);let u=$('h-u').value.trim();
+  const lot=lotNum($('h-lot').value),p=num($('h-p').value),sf=num($('h-sf').value),bd=num($('h-bd').value),ba=num($('h-ba').value),est=num($('h-e').value);let u=$('h-u').value.trim();
   if(!(p>=1000)){msg.textContent='Enter the list price, like 450000 or 450k.';$('h-p').focus();return}
   for(const [v,n,id] of [[sf,'square feet','h-sf'],[bd,'beds','h-bd'],[ba,'baths','h-ba'],[est,'estimate','h-e']])if(v!=null&&!(v>0)){msg.textContent=`Check the ${n}: use a number.`;$(id).focus();return}
+  if(lot!=null&&!(lot>0&&lot<5000)){msg.textContent='Check the lot size: use acres (0.25) or square feet (10,890 sq ft).';$('h-lot').focus();return}
   if(est!=null&&est<1000){msg.textContent='Enter the full estimate, like 465000 or 465k.';$('h-e').focus();return}
   if(u&&!/^https?:\/\//i.test(u))u='https://'+u;
   const done=(la,lo,addr)=>{const t=tractAt(la,lo);if(!t){msg.textContent='That address is outside the 14 counties on this map.';return}
-    const h={id:hEdit||Date.now().toString(36)+Math.random().toString(36).slice(2,5),a:addr,la,lo,p,sf,bd,ba,e:est,u:u||null};
+    const h={id:hEdit||Date.now().toString(36)+Math.random().toString(36).slice(2,5),a:addr,la,lo,p,sf,bd,ba,e:est,u:u||null,lot};
     if(hEdit)H=H.map(x=>x.id===hEdit?h:x);else H.push(h);hSave();hForm(null);hPend=null;msg.textContent='';
     if(PIN&&Math.abs(PIN.la-la)<.0005&&Math.abs(PIN.lo-lo)<.0005){if(pinM)map.removeLayer(pinM);pinM=null;PIN=null;$('q').value='';$('smsg').hidden=true}hPick(h.id,true)};
   const old=hEdit&&H.find(x=>x.id===hEdit);

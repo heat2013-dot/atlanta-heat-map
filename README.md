@@ -12,7 +12,7 @@ Crime: FBI crimes known to police by agency (2025), via Georgia Civic Data, matc
 School combinations: `feeders.json` overlays the elementary, middle and high school zones so the Schools tab can show where the average of the three schools' scores is above a cutoff (`scripts/update_feeders.py`).
 ZIP codes for the "See homes for sale here" links: Census 2020 ZCTA-to-tract relationship file (`scripts/update_zips.py`). The links open Zillow, Redfin and Realtor.com searches; no listing data is stored.
 
-Homes tab: you enter homes from listings you are looking at, and each gets a 0–100 deal score from price vs the listing site's estimate, the area's combined score, your budget, and price per square foot vs your other saved homes. Homes are kept in the browser's localStorage only.
+Homes tab: you enter homes from listings you are looking at, and each gets a 0–100 deal score from price vs the listing site's estimate, the area's combined score, your budget, price per square foot vs your other saved homes, and lot size vs your other saved homes. Homes are kept in the browser's localStorage only.
 Place names: Census TIGER 2025 cities and Census-designated places (`scripts/update_places.py`).
 Address search: Esri World Geocoding Service, called from the visitor's browser.
 
