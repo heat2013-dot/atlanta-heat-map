@@ -196,6 +196,7 @@ button.link{border:0;background:none;padding:0;color:var(--acc);font-size:inheri
 <ul><li>Age, density, race and ethnicity, and foreign-born share: ACS 2020–2024 via Georgia Civic Data. These are shown for information only and are never part of the score or ranking.</li></ul>
 <h3>Place names and search</h3>
 <ul><li>Place names come from Census 2025 city limits and Census-designated places. "(part)" means a city covers 20–50% of the area. Unincorporated areas are labeled with the nearest city.</li>
+<li>The second part of each name tells areas apart. Inside the city of Atlanta it is the official City of Atlanta neighborhood (Department of City Planning) covering most of the area, or two neighborhoods joined with "/". Elsewhere it is the elementary school zone covering most of the area ("ES area"). Where two areas would share a name they are numbered north to south.</li>
 <li>Address search uses Esri's World Geocoding Service. The pin's zoned schools come from the zone maps above and can be wrong near a zone edge.</li></ul>
 <h3>Map</h3>
 <ul><li>Background maps: Esri, HERE, Garmin, USGS, NGA, EPA, USDA, NPS, Maxar, Earthstar Geographics. Map library: Leaflet.</li></ul>
@@ -232,6 +233,7 @@ const LAND=[['Downtown Atlanta',33.749,-84.388],['Buckhead',33.839,-84.380],['De
 let T=[],layers=[],sel=null,map,group,BG={};
 function setBG(){Object.values(BG).forEach(l=>map.removeLayer(l));const b=BG[$('bg').value];if(b)b.addTo(map)}
 const $=i=>document.getElementById(i);
+const nameOf=t=>(t.pl||t.c+' County')+(t.nm?' · '+t.nm:'');
 function hex(h){return [1,3,5].map(i=>parseInt(h.substr(i,2),16))}
 function ramp(t){const n=RAMP.length-1,x=Math.max(0,Math.min(1,t))*n,i=Math.min(n-1,Math.floor(x)),f=x-i,a=hex(RAMP[i]),b=hex(RAMP[i+1]);return 'rgb('+a.map((v,j)=>Math.round(v+(b[j]-v)*f)).join(',')+')'}
 function pctRanks(){FACT.forEach(F=>{const vals=T.map(t=>t[F.k]).filter(v=>v!=null).sort((a,b)=>a-b),n=vals.length;
@@ -248,14 +250,14 @@ function draw(){score();const mn=VS?0:+$("minscore").value;T.forEach(t=>{if(mn>0
     L.setStyle(fc==null?{fillColor:'#b9bec6',fillOpacity:op*.53,color:'#fff',weight:.4}:{fillColor:fc,fillOpacity:op,color:'#fff',weight:.4})});
   if(sel&&!sel.hidden){sel.layer.setStyle({weight:2.5,color:'#1c2430'});sel.layer.bringToFront()}
   const top=T.filter(t=>!t.hidden&&t.s!=null).sort((a,b)=>b.s-a.s).slice(0,15);
-  $('top').innerHTML=top.map(t=>`<li data-g="${t.g}" tabindex="0" role="button" class="${sel&&sel.g===t.g?'sel':''}"><div class="nm"><b>${t.pl||t.c}</b><span>${t.c} Co. · ${t.inc?'$'+Math.round(t.inc/1000)+'k income':'—'} · ${t.hv?'$'+Math.round(t.hv/1000)+'k home':'—'}</span></div><div class="sc">${Math.round(t.s)}</div></li>`).join('');
+  $('top').innerHTML=top.map(t=>`<li data-g="${t.g}" tabindex="0" role="button" class="${sel&&sel.g===t.g?'sel':''}"><div class="nm"><b>${nameOf(t)}</b><span>${t.c} Co. · ${t.inc?'$'+Math.round(t.inc/1000)+'k income':'—'} · ${t.hv?'$'+Math.round(t.hv/1000)+'k home':'—'}</span></div><div class="sc">${Math.round(t.s)}</div></li>`).join('');
   $('topn').textContent=top.length?'(top '+top.length+')':'';
   if(sel&&MODE!=='schools')card(sel);saveSoon()}
 function card(t){sel=t;const c=$('card');c.hidden=false;
   const zlink=k=>t.zv!=='2015–16'||k==='h';
   const zs=(k,lab)=>t.z&&t.z[k]&&t.z[k].length?`<div class="zl"><b>${lab}</b>${t.z[k].map((x,j)=>`<div>${zlink(k)?`<button type="button" class="zn link" data-k="${k}" data-j="${j}" title="Show this zone on the map">${x[0]}</button>`:x[0]} <span>${x[1]==null?'no score':x[1]+' / 100'}${t.z[k].length>1?' · '+x[2]+'% of area':''}</span></div>`).join('')}</div>`:'';
   const rows=FACT.map(F=>`<tr><td>${F.label}</td><td>${t[F.k]==null?'n/a':F.fmt(t[F.k])}</td></tr>`).join('');
-  c.innerHTML=`${pinBox(t)}<h3>${t.pl||t.c+' County'}</h3><div class="c">${t.c} County · tract ${t.t} · ${t.p.toLocaleString()} residents</div>${VS?`<div class="big">${VS.V.get(t)==null?'—':VS.V.f(VS.V.get(t))}</div><div class="c">${VS.V.n.toLowerCase()}</div>`:`<div class="big">${t.s==null?'—':Math.round(t.s)}</div><div class="c">combined score (0–100)</div>`}<table>${rows}</table>${t.cs?`<div class="c" style="margin-top:4px">Crime: ${t.cs.map(x=>`${x[0]} ${x[2].toFixed(1)} (${x[1]})${t.cs.length>1?' · '+x[3]+'% of area':''}`).join('; ')}</div>`:''}<div class="c" style="margin-top:4px">Residents: ${t.kid==null?'':`${Math.round(t.kid)}% under 18 · ${Math.round(t.sen)}% 65+ · `}${t.den==null?'':`${t.den.toLocaleString()} per sq mi`}${t.dm&&t.dm.r?`<br>${RN.map((n,i)=>`${n} ${Math.round(t.dm.r[i])}%`).join(' · ')}${t.dm.fb==null?'':` · foreign-born ${Math.round(t.dm.fb)}%`}`:''}</div><div class="c" style="margin-top:8px">Zoned schools (${t.zv||'2015–16'} boundaries) and 2025 CCRPI score:</div>${zs('e','Elementary')}${zs('m','Middle')}${zs('h','High')}<div style="margin-top:8px"><a href="https://www.google.com/maps/@${t.la},${t.lo},16z/data=!3m1!1e3" target="_blank" rel="noopener">View aerial imagery ↗</a></div>`}
+  c.innerHTML=`${pinBox(t)}<h3>${nameOf(t)}</h3><div class="c">${t.c} County · tract ${t.t} · ${t.p.toLocaleString()} residents</div>${VS?`<div class="big">${VS.V.get(t)==null?'—':VS.V.f(VS.V.get(t))}</div><div class="c">${VS.V.n.toLowerCase()}</div>`:`<div class="big">${t.s==null?'—':Math.round(t.s)}</div><div class="c">combined score (0–100)</div>`}<table>${rows}</table>${t.cs?`<div class="c" style="margin-top:4px">Crime: ${t.cs.map(x=>`${x[0]} ${x[2].toFixed(1)} (${x[1]})${t.cs.length>1?' · '+x[3]+'% of area':''}`).join('; ')}</div>`:''}<div class="c" style="margin-top:4px">Residents: ${t.kid==null?'':`${Math.round(t.kid)}% under 18 · ${Math.round(t.sen)}% 65+ · `}${t.den==null?'':`${t.den.toLocaleString()} per sq mi`}${t.dm&&t.dm.r?`<br>${RN.map((n,i)=>`${n} ${Math.round(t.dm.r[i])}%`).join(' · ')}${t.dm.fb==null?'':` · foreign-born ${Math.round(t.dm.fb)}%`}`:''}</div><div class="c" style="margin-top:8px">Zoned schools (${t.zv||'2015–16'} boundaries) and 2025 CCRPI score:</div>${zs('e','Elementary')}${zs('m','Middle')}${zs('h','High')}<div style="margin-top:8px"><a href="https://www.google.com/maps/@${t.la},${t.lo},16z/data=!3m1!1e3" target="_blank" rel="noopener">View aerial imagery ↗</a></div>`}
 function init(data){T=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,minZoom:8});
   const E='https://server.arcgisonline.com/ArcGIS/rest/services/',tl=(n,a,o)=>L.tileLayer(E+n+'/MapServer/tile/{z}/{y}/{x}',Object.assign({maxZoom:19,attribution:'Tiles &copy; Esri &mdash; '+a},o));
   map.createPane('labels').style.cssText='z-index:450;pointer-events:none';
@@ -269,7 +271,7 @@ function init(data){T=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,minZo
   T.forEach(t=>{const lyr=L.polygon(t.geo.map(p=>p[0].map(c=>[c[1],c[0]])),{weight:.4,color:'#fff',fillOpacity:.85});
     t.layer=lyr;lyr.on('mouseover',e=>{if(t.hidden)return;e.target.setStyle({weight:2,color:'#1c2430'});e.target.bringToFront()});
     lyr.on('mouseout',e=>{if(!(sel&&sel===t))draw1(t)});lyr.on('click',()=>{if(t.hidden)return;sel=t;draw()});lyr.on('tooltipopen',()=>{if(t.hidden)lyr.closeTooltip()});
-    lyr.bindTooltip(()=>`<b>${t.pl||t.c+' Co.'}</b> <span style="opacity:.7">tract ${t.t}</span><br>${VS?`${VS.V.n}: ${VS.V.get(t)==null?'—':VS.V.f(VS.V.get(t))}`:`Score ${t.s==null?'—':Math.round(t.s)} · ${t.inc?'$'+Math.round(t.inc/1000)+'k':'—'} income`}`,{sticky:true});
+    lyr.bindTooltip(()=>`<b>${nameOf(t)}</b> <span style="opacity:.7">tract ${t.t}</span><br>${VS?`${VS.V.n}: ${VS.V.get(t)==null?'—':VS.V.f(VS.V.get(t))}`:`Score ${t.s==null?'—':Math.round(t.s)} · ${t.inc?'$'+Math.round(t.inc/1000)+'k':'—'} income`}`,{sticky:true});
     group.addLayer(lyr)});
   if(ST.m){const m=ST.m.split(',').map(Number);map.setView([m[0],m[1]],m[2])}else map.fitBounds(group.getBounds());
   LAND.forEach(([n,la,lo])=>{L.marker([la,lo],{icon:L.divIcon({className:'',html:'<div class="lmdot"></div><div class="lm" style="position:absolute;left:0;top:0">'+n+'</div>',iconSize:[7,7]}),interactive:false,keyboard:false}).addTo(map)});
@@ -360,9 +362,9 @@ const tractAt=(la,lo)=>T.find(t=>pip(t.geo.flat(1),lo,la));
 // --- address search (Esri World Geocoding Service)
 let PIN=null,pinM=null;
 function pinBox(t){if(!PIN||(t&&PIN.t!==t))return '';
-  if(!('e' in PIN.z&&'m' in PIN.z&&'h' in PIN.z))return `<div class="pinbox"><b>${PIN.a}</b>${PIN.t?`In ${PIN.t.pl}. `:''}Looking up zoned schools…</div>`;
+  if(!('e' in PIN.z&&'m' in PIN.z&&'h' in PIN.z))return `<div class="pinbox"><b>${PIN.a}</b>${PIN.t?`In ${nameOf(PIN.t)}. `:''}Looking up zoned schools…</div>`;
   const z=k=>PIN.z[k]?`${shortName(PIN.z[k].n)}${PIN.z[k].s==null?'':' ('+PIN.z[k].s+')'}`:'—';
-  return `<div class="pinbox"><b>${PIN.a}</b>${PIN.t?`In ${PIN.t.pl}. `:''}Zoned for: ${z('e')} · ${z('m')} · ${z('h')}<br><button type="button" class="link" id="pinclear">clear pin</button></div>`}
+  return `<div class="pinbox"><b>${PIN.a}</b>${PIN.t?`In ${nameOf(PIN.t)}. `:''}Zoned for: ${z('e')} · ${z('m')} · ${z('h')}<br><button type="button" class="link" id="pinclear">clear pin</button></div>`}
 function placePin(la,lo,label,move){const t=tractAt(la,lo);
   if(pinM)map.removeLayer(pinM);pinM=L.marker([la,lo],{icon:L.divIcon({className:'',html:'<div class="pin"></div>',iconSize:[0,0]}),keyboard:false,interactive:false,zIndexOffset:1000}).addTo(map);
   PIN={la,lo,a:label,t,z:{}};if(move)map.setView([la,lo],Math.max(map.getZoom(),14));
