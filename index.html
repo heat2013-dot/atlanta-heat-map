@@ -198,6 +198,7 @@ dialog .x{border:0;background:var(--fill);border-radius:999px;padding:4px 12px;f
 .leaflet-container:focus,.leaflet-container:focus-visible{outline:none}
 
 .tx-s{display:none}
+.fk{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;opacity:.8}
 .card .cx{float:right;margin:-4px -6px 4px 8px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(120,120,128,.16);color:var(--mute);font-size:13px;line-height:30px;padding:0;cursor:pointer}.card .cx:hover{background:rgba(120,120,128,.26);color:var(--ink,#1c1c1e)}
 /* phones: full-screen map with a slide-up sheet for the controls and the selected area */
 @media (max-width:820px){
@@ -315,6 +316,9 @@ dialog .x{border:0;background:var(--fill);border-radius:999px;padding:4px 12px;f
       <div id="lpanel" class="lpanel" hidden>
         <div class="sel"><label for="bg">Background</label>
           <select id="bg"><option value="none">none</option><option value="street" selected>street map</option><option value="sat">satellite only</option><option value="hyb">satellite + roads</option></select></div>
+        <div class="sel"><label for="fl">Flood zones</label>
+          <select id="fl"><option value="" selected>off</option><option value="on">FEMA floodplain</option></select></div>
+        <div id="flkey" class="hint" hidden><span class="fk" style="background:#d60078"></span>high risk (1% a year, "100-year")<br><span class="fk" style="background:#ff8c00"></span>moderate (0.2% a year, "500-year")<br><span class="fk" style="background:repeating-linear-gradient(135deg,#78003c 0 1.5px,#f3c6dd 1.5px 4px)"></span>floodway (the stream channel)<br><b id="flzoom" hidden>Zoom in closer to see flood zones.</b> FEMA flood maps. Check the official map and talk to an insurer before buying.</div>
         <div class="f"><div class="row"><label for="op">Area shading</label><output id="o-op">70%</output></div>
           <input type="range" id="op" min="0" max="100" value="70"><div class="hint">Lower it to see streets, houses and trees under the colors.</div></div>
         <div class="not-schools"><div class="sel"><label for="zl">School zone outlines</label>
@@ -350,7 +354,7 @@ dialog .x{border:0;background:var(--fill);border-radius:999px;padding:4px 12px;f
 <li>"See homes for sale here" links open a search for the area's ZIP codes (2020 Census ZIP code areas covering at least 20% of the area) on Zillow, Redfin and Realtor.com. This map does not show or store listings; those sites are not affiliated with it.</li>
 <li>Address search uses Esri's World Geocoding Service. The pin's zoned schools come from the zone maps above and can be wrong near a zone edge.</li></ul>
 <h3>Map</h3>
-<ul><li>Background maps: Esri, HERE, Garmin, USGS, NGA, EPA, USDA, NPS, Maxar, Earthstar Geographics. Map library: Leaflet.</li></ul>
+<ul><li>Background maps: Esri, HERE, Garmin, USGS, NGA, EPA, USDA, NPS, Maxar, Earthstar Geographics. Map library: Leaflet.</li><li>Flood zones (Layers menu): FEMA National Flood Hazard Layer, drawn live from FEMA's map server. Pink is the high-risk "100-year" floodplain (a 1% chance of flooding each year, where lenders require flood insurance). Orange is the moderate "500-year" zone (0.2% a year). Dark hatching marks the floodway, the stream channel itself. Flood zones show once you zoom in to neighborhood level. Maps can be years old and miss local drainage flooding. Confirm with FEMA's Flood Map Service Center and an insurer.</li></ul>
 </dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -386,6 +390,24 @@ function vcolor(t){const v=VS.V.get(t);if(v==null)return null;const x=VS.log?Mat
   const u=Math.max(0,Math.min(1,(x-VS.lo)/(VS.hi-VS.lo||1)))*(VRAMP.length-1),i=Math.min(VRAMP.length-2,Math.floor(u)),f=u-i,a=hex(VRAMP[i]),b=hex(VRAMP[i+1]);
   return 'rgb('+a.map((c,j)=>Math.round(c+(b[j]-c)*f)).join(',')+')'}
 let T=[],layers=[],sel=null,map,group,BG={};
+// FEMA National Flood Hazard Layer, drawn by FEMA's map server one tile at a time
+let FLOOD=null;
+function setFlood(){const on=$('fl').value==='on';$('flkey').hidden=!on;
+  if(on&&!FLOOD){if(!map.getPane('flood'))map.createPane('flood').style.cssText='z-index:430;pointer-events:none';
+    // FEMA's own style hides zones until street level and labels every one; ask for our own colors, no labels
+    const sym=(c,st)=>({type:'esriSFS',style:st||'esriSFSSolid',color:c,outline:{type:'esriSLS',style:'esriSLSSolid',color:c,width:.6}});
+    const dl=(id,where,c,st)=>({id,source:{type:'mapLayer',mapLayerId:28},definitionExpression:where,drawingInfo:{showLabels:false,renderer:{type:'simple',symbol:sym(c,st)}}});
+    const DL=encodeURIComponent(JSON.stringify([dl(103,"ZONE_SUBTY LIKE '%FLOODWAY%'",[120,0,60,255],'esriSFSBackwardDiagonal'),
+      dl(101,"SFHA_TF = 'T'",[214,0,120,255]),dl(102,"SFHA_TF = 'F' AND ZONE_SUBTY LIKE '%0.2%'",[255,140,0,255])]));
+    const FL=L.TileLayer.extend({getTileUrl(c){const R=20037508.342789244,w=2*R/Math.pow(2,c.z),x0=-R+c.x*w,y1=R-c.y*w;
+        // FEMA only draws closer than about zoom 15; a lower dpi makes wider tiles count as close enough
+        return 'https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/export?bbox='+[x0,y1-w,x0+w,y1].map(v=>v.toFixed(2)).join(',')+
+          '&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&dpi='+(c.z<15?96*Math.pow(2,c.z-15):96)+'&dynamicLayers='+DL+'&f=image'}});
+    FLOOD=new FL('',{pane:'flood',opacity:.8,minZoom:12,maxZoom:19,attribution:'Flood zones: FEMA NFHL'});
+    // FEMA's server sometimes answers with an error; try a failed tile again, up to twice
+    FLOOD.on('tileerror',e=>{const im=e.tile,n=(im._try||0)+1;if(n>2)return;im._try=n;setTimeout(()=>{im.src=im.src.replace(/&try=\d+|&f=image$/g,'')+'&try='+n+'&f=image'},700*n)});map.on('zoomend',flHint)}
+  if(FLOOD){if(on)FLOOD.addTo(map);else map.removeLayer(FLOOD)}flHint()}
+function flHint(){const z=$('flzoom');if(z)z.hidden=!($('fl').value==='on'&&map.getZoom()<12)}
 function setBG(){Object.values(BG).forEach(l=>map.removeLayer(l));const b=BG[$('bg').value];if(b)b.addTo(map)}
 const $=i=>document.getElementById(i);
 const nameOf=t=>(t.pl||t.c+' County')+' · Tract '+t.t;
@@ -541,6 +563,7 @@ document.querySelectorAll('#slv button').forEach(b=>b.addEventListener('click',(
 $('smin').addEventListener('input',()=>{$('o-smin').textContent=$('smin').value;sDraw()});
 $('op').addEventListener('input',()=>{if(sLayer)sLayer.eachLayer(l=>l.setStyle({fillOpacity:+$('op').value/100}))});
 $('bg').addEventListener('change',()=>{if(map)setBG()});
+$('fl').addEventListener('change',()=>{if(map)setFlood()});
 $('op').addEventListener('input',()=>{$('o-op').textContent=$('op').value+'%';if(T.length&&T[0].layer)draw()});
 $('minscore').addEventListener('input',()=>{$('o-min').textContent=$('minscore').value;draw()});
 $('top').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const t=T.find(x=>x.g===li.dataset.g);sel=t;map.fitBounds(t.layer.getBounds(),FP(60,13));draw()});
@@ -613,7 +636,7 @@ $('sform').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value
     $('sres').onclick=e=>{const li=e.target.closest('li');if(li)go(C[+li.dataset.i])}})
   .catch(()=>{$('smsg').textContent='Search is unavailable right now.'})});
 // --- shareable links: the view lives in the URL after #
-const CTRL=['w-inc','w-hv','d-hv','w-pov','w-ba','w-own','w-sch','w-cr','bg','op','zl','cty','minscore','view','smin','cmin'];
+const CTRL=['w-inc','w-hv','d-hv','w-pov','w-ba','w-own','w-sch','w-cr','bg','fl','op','zl','cty','minscore','view','smin','cmin'];
 const DEF={};CTRL.forEach(i=>DEF[i]=$(i).value);
 const ST=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
 let READY=false,SP=Promise.resolve(),saveT=null;
@@ -626,7 +649,7 @@ function save(){const q=new URLSearchParams();if(MODE!=='score')q.set('tab',MODE
   history.replaceState(null,'','#'+q.toString())}
 function restore(){CTRL.forEach(i=>{if(ST[i]!=null&&[...($(i).options||[{value:ST[i]}])].some(o=>o.value===ST[i]))$(i).value=ST[i]});
   FACT.forEach(F=>$('o-'+F.k).textContent=$(F.w).value);$('o-op').textContent=$('op').value+'%';$('o-min').textContent=$('minscore').value;$('o-smin').textContent=$('smin').value;
-  zLevel=$('zl').value;setBG();
+  zLevel=$('zl').value;setBG();setFlood();
   if(ST.sl in LVN){sLevel=ST.sl;document.querySelectorAll('#slv button').forEach(x=>{x.classList.toggle('on',x.dataset.k===sLevel);x.setAttribute('aria-pressed',x.dataset.k===sLevel)});lvClass()}
   if(['score','schools','demo'].includes(ST.tab))MODE=ST.tab}
 document.addEventListener('input',saveSoon);document.addEventListener('change',saveSoon);
