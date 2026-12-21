@@ -173,8 +173,6 @@ button.link{border:0;background:none;padding:0;color:var(--acc);font-size:inheri
 
     <div class="not-schools">
     <h2>Filter</h2>
-    <div class="sel"><label for="cap" class="hint">Hide areas with median home value over</label>
-      <select id="cap"><option value="0">no limit</option><option value="400000">$400k</option><option value="500000">$500k</option><option value="600000">$600k</option><option value="750000">$750k</option><option value="1000000">$1M</option></select></div>
     <div class="sel"><label for="cty" class="hint">County</label>
       <select id="cty"><option value="">all</option></select></div>
     <div class="f only-score" style="margin-top:10px"><div class="row"><label for="minscore">Only show areas scoring at least</label><output id="o-min">0</output></div>
@@ -270,8 +268,8 @@ function ramp(t){const n=RAMP.length-1,x=Math.max(0,Math.min(1,t))*n,i=Math.min(
 function pctRanks(){FACT.forEach(F=>{const vals=T.map(t=>t[F.k]).filter(v=>v!=null).sort((a,b)=>a-b),n=vals.length;
   T.forEach(t=>{const v=t[F.k];if(v==null){t['r_'+F.k]=null;return}let lo=0,hi=n;while(lo<hi){const m=(lo+hi)>>1;if(vals[m]<v)lo=m+1;else hi=m}let lo2=lo,hi2=n;while(lo2<hi2){const m=(lo2+hi2)>>1;if(vals[m]<=v)lo2=m+1;else hi2=m}t['r_'+F.k]=((lo+lo2)/2)/n*100})})}
 function score(){const ws=FACT.map(F=>({F,w:+$(F.w).value,d:F.dir()})).filter(x=>x.w>0);
-  const cap=+$('cap').value,cty=$('cty').value;
-  T.forEach(t=>{t.hidden=(cap&&t.hv!=null&&t.hv>cap)||(cty&&t.c!==cty);
+  const cty=$('cty').value;
+  T.forEach(t=>{t.hidden=!!(cty&&t.c!==cty);
     if(!ws.length){t.s=null;return}
     let sum=0,tw=0,ok=true;for(const x of ws){const r=t['r_'+x.F.k];if(r==null){ok=false;break}sum+=x.w*(x.d>0?r:100-r);tw+=x.w}
     t.s=ok?sum/tw:null})}
@@ -330,7 +328,7 @@ function init(data){T=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,minZo
   READY=true}
 function draw1(t){if(t.hidden)return;t.layer.setStyle(t.s==null?{color:'#fff',weight:.4}:{color:'#fff',weight:.4})}
 FACT.forEach(F=>$(F.w).addEventListener('input',()=>{$('o-'+F.k).textContent=$(F.w).value;draw()}));
-['d-hv','cap','cty'].forEach(i=>$(i).addEventListener('change',draw));
+['d-hv','cty'].forEach(i=>$(i).addEventListener('change',draw));
 $('view').addEventListener('change',()=>{if(!T.length)return;setView();draw()});
 const CARD0=$('card').innerHTML;
 function setMode(m){MODE=m;document.body.className='m-'+m;document.querySelectorAll('.tabs button').forEach(b=>{const on=b.dataset.mode===m;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
@@ -435,7 +433,7 @@ $('sform').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value
     $('sres').onclick=e=>{const li=e.target.closest('li');if(li)go(C[+li.dataset.i])}})
   .catch(()=>{$('smsg').textContent='Search is unavailable right now.'})});
 // --- shareable links: the view lives in the URL after #
-const CTRL=['w-inc','w-hv','d-hv','w-pov','w-ba','w-own','w-sch','w-cr','bg','op','zl','cap','cty','minscore','view','smin'];
+const CTRL=['w-inc','w-hv','d-hv','w-pov','w-ba','w-own','w-sch','w-cr','bg','op','zl','cty','minscore','view','smin'];
 const DEF={};CTRL.forEach(i=>DEF[i]=$(i).value);
 const ST=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
 let READY=false,SP=Promise.resolve(),saveT=null;
