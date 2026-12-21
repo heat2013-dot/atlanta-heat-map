@@ -1,10 +1,10 @@
 """Add Census demographics to each tract (ACS 5-year 2020-2024, via georgiacivicdata.org).
 
 Rewrites tracts.json in place, adding:
-  kid  share of residents under 18 (%)        - a scoring factor
-  sen  share of residents 65 and older (%)    - a scoring factor
-  den  residents per square mile of land      - a scoring factor
-  dm   profile for the info card, not used in scoring:
+  kid  share of residents under 18 (%)        - a map view
+  sen  share of residents 65 and older (%)    - a map view
+  den  residents per square mile of land      - a map view
+  dm   race and ethnicity and foreign-born share, shown as map views and in the info card:
        {"r": [white, black, hispanic, asian, other] (% of residents), "fb": foreign-born %}
 
 Race, ethnicity and national origin are shown for information only. They are

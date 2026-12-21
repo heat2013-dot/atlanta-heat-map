@@ -6,7 +6,7 @@ Static site: `index.html` loads `tracts.json` and the school zone overlays `es.j
 
 Background map and satellite imagery: Esri (World Street Map, World Imagery).
 
-Who lives there: ACS 5-year 2020–2024 age, race and ethnicity and foreign-born share, via Georgia Civic Data (`scripts/update_demographics.py`). Race, ethnicity and national origin are shown for information only and are not scoring factors.
+Who lives there: ACS 5-year 2020–2024 age, race and ethnicity and foreign-born share, via Georgia Civic Data (`scripts/update_demographics.py`). These are separate "Color map by" views and appear in each area card; none of them feed the combined score.
 
 Crime: FBI crimes known to police by agency (2025), via Georgia Civic Data, matched to areas with Census TIGER 2025 city limits (`scripts/update_crime.py`).
 

@@ -72,6 +72,14 @@ button.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc
     <p class="sub">1,300+ Census tracts across 14 metro counties. Weight what matters to you (income, homes, schools, crime); the map and ranking update live.</p>
 
     <h2>Map</h2>
+    <label for="view" class="hint" style="display:block;margin-bottom:3px">Color map by</label>
+    <div class="sel"><select id="view" style="width:100%">
+        <option value="score" selected>What matters to you (combined score)</option>
+        <optgroup label="Age"><option value="kid">Kids (residents under 18)</option><option value="sen">Residents 65 and older</option></optgroup>
+        <optgroup label="Population"><option value="den">Population density</option><option value="fb">Foreign-born residents</option></optgroup>
+        <optgroup label="Race and ethnicity"><option value="r0">White</option><option value="r1">Black</option><option value="r2">Hispanic</option><option value="r3">Asian</option><option value="r4">Other or multiracial</option></optgroup>
+      </select></div>
+    <div class="hint" id="view-hint" hidden>Shows who lives in each area (Census ACS 2020–2024). For information only: it doesn't change the score or the ranking, which still follow your weights below.</div>
     <div class="sel"><label for="bg" class="hint">Background</label>
       <select id="bg"><option value="none">none</option><option value="street">street map</option><option value="sat">satellite only</option><option value="hyb" selected>satellite + roads</option></select></div>
     <div class="f"><div class="row"><label for="op">Area shading</label><output id="o-op">60%</output></div>
@@ -98,24 +106,6 @@ button.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc
     <div class="f"><div class="row"><label for="w-cr">Low crime</label><output id="o-cr">4</output></div>
       <input type="range" id="w-cr" min="0" max="10" value="4"><div class="hint">Major crimes per 1,000 residents reported to the police that cover the area: city police inside city limits, county police or sheriff elsewhere (FBI, 2025). One rate per city, so it can't separate neighborhoods within a city.</div></div>
 
-    <h2>Who lives there</h2>
-    <div class="f"><div class="row"><label for="w-kid">Kids</label><output id="o-kid">0</output></div>
-      <input type="range" id="w-kid" min="0" max="10" value="0">
-      <div class="sel"><label for="d-kid" class="hint">Prefer</label>
-        <select id="d-kid"><option value="high">more kids (family areas)</option><option value="low">fewer kids</option></select></div>
-      <div class="hint">Share of residents under 18.</div></div>
-    <div class="f"><div class="row"><label for="w-sen">Older residents</label><output id="o-sen">0</output></div>
-      <input type="range" id="w-sen" min="0" max="10" value="0">
-      <div class="sel"><label for="d-sen" class="hint">Prefer</label>
-        <select id="d-sen"><option value="high">more residents 65+</option><option value="low">fewer residents 65+</option></select></div>
-      <div class="hint">Share of residents 65 and older.</div></div>
-    <div class="f"><div class="row"><label for="w-den">Density</label><output id="o-den">0</output></div>
-      <input type="range" id="w-den" min="0" max="10" value="0">
-      <div class="sel"><label for="d-den" class="hint">Prefer</label>
-        <select id="d-den"><option value="low">less dense (more space)</option><option value="high">denser (more urban)</option></select></div>
-      <div class="hint">Residents per square mile.</div></div>
-    <div class="f"><div class="hint">Each area's card also shows its race and ethnicity mix and foreign-born share, for information only. They aren't scoring options: ranking areas by who lives there steers people by race or national origin, which fair housing law prohibits.</div></div>
-
     <h2>Filter</h2>
     <div class="sel"><label for="cap" class="hint">Hide areas with median home value over</label>
       <select id="cap"><option value="0">no limit</option><option value="400000">$400k</option><option value="500000">$500k</option><option value="600000">$600k</option><option value="750000">$750k</option><option value="1000000">$1M</option></select></div>
@@ -131,7 +121,7 @@ button.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc
   </aside>
   <div class="mapwrap"><div id="map"></div><div id="msg">Loading tracts…</div>
     <div class="card" id="card"><h3>Click any area</h3><div class="c">Select a tract on the map to see its numbers, zoned schools, and a link to aerial imagery.</div></div>
-    <div class="legend"><b>Combined score</b><div class="bar"></div><div class="lab"><span>lower</span><span>higher</span></div></div>
+    <div class="legend" id="legend"><b>Combined score</b><div class="bar"></div><div class="lab"><span>lower</span><span>higher</span></div></div>
   </div>
 </div>
 
@@ -144,12 +134,24 @@ const FACT=[
  {k:'ba',w:'w-ba',label:"Bachelor's or higher",fmt:v=>v.toFixed(0)+'%',dir:()=>1},
  {k:'own',w:'w-own',label:'Owner-occupied',fmt:v=>v.toFixed(0)+'%',dir:()=>1},
  {k:'sch',w:'w-sch',label:'Nearby school score',fmt:v=>v.toFixed(0)+' / 100',dir:()=>1},
- {k:'cr',w:'w-cr',label:'Crime / 1,000',fmt:v=>v.toFixed(1),dir:()=>-1},
- {k:'kid',w:'w-kid',label:'Residents under 18',fmt:v=>v.toFixed(0)+'%',dir:()=>$('d-kid').value==='low'?-1:1},
- {k:'sen',w:'w-sen',label:'Residents 65+',fmt:v=>v.toFixed(0)+'%',dir:()=>$('d-sen').value==='low'?-1:1},
- {k:'den',w:'w-den',label:'People per sq mi',fmt:v=>Math.round(v).toLocaleString(),dir:()=>$('d-den').value==='low'?-1:1}
+ {k:'cr',w:'w-cr',label:'Crime / 1,000',fmt:v=>v.toFixed(1),dir:()=>-1}
 ];
 const RAMP=['#ffffd9','#c7e9b4','#7fcdbb','#41b6c4','#1d91c0','#225ea8','#0c2c84'];
+const VRAMP=['#440154','#46327e','#365c8d','#277f8e','#1fa187','#4ac16d','#a0da39','#fde725'];
+const pctf=v=>Math.round(v)+'%',RN=['White','Black','Hispanic','Asian','Other or multiracial'];
+const VIEWS={kid:{n:'Kids (under 18)',get:t=>t.kid,f:pctf},sen:{n:'Residents 65+',get:t=>t.sen,f:pctf},
+  den:{n:'People per sq mi',get:t=>t.den,f:v=>Math.round(v).toLocaleString(),log:true},fb:{n:'Foreign-born residents',get:t=>t.dm&&t.dm.fb,f:pctf}};
+RN.forEach((n,i)=>VIEWS['r'+i]={n:n+' residents',get:t=>t.dm&&t.dm.r?t.dm.r[i]:null,f:pctf});
+let VS=null; // current view scale
+function setView(){const k=$('view').value,V=VIEWS[k];$('view-hint').hidden=!V;
+  if(!V){VS=null;$('legend').innerHTML='<b>Combined score</b><div class="bar"></div><div class="lab"><span>lower</span><span>higher</span></div>';return}
+  const vals=T.map(V.get).filter(v=>v!=null).sort((a,b)=>a-b),q=p=>vals[Math.min(vals.length-1,Math.floor(p*vals.length))];
+  VS=V.log?{V,lo:Math.log10(Math.max(1,q(.02))),hi:Math.log10(q(.98)),log:true}:{V,lo:0,hi:Math.max(1,q(.95))};
+  const lab=x=>V.f(VS.log?10**x:x);
+  $('legend').innerHTML=`<b>${V.n}</b><div class="bar" style="background:linear-gradient(90deg,${VRAMP.join(',')})"></div><div class="lab"><span>${lab(VS.lo)}${VS.log?' or less':''}</span><span>${lab(VS.hi)}+</span></div>`}
+function vcolor(t){const v=VS.V.get(t);if(v==null)return null;const x=VS.log?Math.log10(Math.max(1,v)):v;
+  const u=Math.max(0,Math.min(1,(x-VS.lo)/(VS.hi-VS.lo||1)))*(VRAMP.length-1),i=Math.min(VRAMP.length-2,Math.floor(u)),f=u-i,a=hex(VRAMP[i]),b=hex(VRAMP[i+1]);
+  return 'rgb('+a.map((c,j)=>Math.round(c+(b[j]-c)*f)).join(',')+')'}
 const LAND=[['Downtown Atlanta',33.749,-84.388],['Buckhead',33.839,-84.380],['Decatur',33.775,-84.296],['Sandy Springs',33.930,-84.373],['Smyrna',33.884,-84.514],['Marietta Square',33.953,-84.550],['East Cobb',33.977,-84.429],['Roswell',34.023,-84.362],['Alpharetta',34.075,-84.294],['Lawrenceville',33.956,-83.988],['Canton',34.237,-84.491],['Peachtree City',33.397,-84.596]];
 let T=[],layers=[],sel=null,map,group,BG={};
 function setBG(){Object.values(BG).forEach(l=>map.removeLayer(l));const b=BG[$('bg').value];if(b)b.addTo(map)}
@@ -166,7 +168,8 @@ function score(){const ws=FACT.map(F=>({F,w:+$(F.w).value,d:F.dir()})).filter(x=
     t.s=ok?sum/tw:null})}
 function draw(){score();const mn=+$("minscore").value;T.forEach(t=>{if(mn>0&&(t.s==null||t.s<mn))t.hidden=true});
   T.forEach(t=>{const L=t.layer;if(t.hidden){L.setStyle({fillOpacity:.05,color:'transparent',weight:0,fillColor:'#999'});return}
-    const op=+$('op').value/100;L.setStyle(t.s==null?{fillColor:'#b9bec6',fillOpacity:op*.53,color:'#fff',weight:.4}:{fillColor:ramp(t.s/100),fillOpacity:op,color:'#fff',weight:.4})});
+    const op=+$('op').value/100,fc=VS?vcolor(t):(t.s==null?null:ramp(t.s/100));
+    L.setStyle(fc==null?{fillColor:'#b9bec6',fillOpacity:op*.53,color:'#fff',weight:.4}:{fillColor:fc,fillOpacity:op,color:'#fff',weight:.4})});
   if(sel&&!sel.hidden){sel.layer.setStyle({weight:2.5,color:'#1c2430'});sel.layer.bringToFront()}
   const top=T.filter(t=>!t.hidden&&t.s!=null).sort((a,b)=>b.s-a.s).slice(0,15);
   $('top').innerHTML=top.map(t=>`<li data-g="${t.g}" class="${sel&&sel.g===t.g?'sel':''}"><div class="nm"><b>${t.c} County · Tract ${t.t}</b><span>${t.inc?'$'+Math.round(t.inc/1000)+'k income':'—'} · ${t.hv?'$'+Math.round(t.hv/1000)+'k home':'—'}</span></div><div class="sc">${Math.round(t.s)}</div></li>`).join('');
@@ -176,7 +179,7 @@ function card(t){sel=t;const c=$('card');c.hidden=false;
   const zlink=k=>t.zv!=='2015–16'||k==='h';
   const zs=(k,lab)=>t.z&&t.z[k]&&t.z[k].length?`<div class="zl"><b>${lab}</b>${t.z[k].map((x,j)=>`<div>${zlink(k)?`<a href="#" class="zn" data-k="${k}" data-j="${j}" title="Show this zone on the map">${x[0]}</a>`:x[0]} <span>${x[1]==null?'no score':x[1]+' / 100'}${t.z[k].length>1?' · '+x[2]+'% of area':''}</span></div>`).join('')}</div>`:'';
   const rows=FACT.map(F=>`<tr><td>${F.label}</td><td>${t[F.k]==null?'n/a':F.fmt(t[F.k])}</td></tr>`).join('');
-  c.innerHTML=`<h3>Tract ${t.t}</h3><div class="c">${t.c} County · ${t.p.toLocaleString()} residents</div><div class="big">${t.s==null?'—':Math.round(t.s)}</div><div class="c">combined score (0–100)</div><table>${rows}</table>${t.cs?`<div class="c" style="margin-top:4px">Crime: ${t.cs.map(x=>`${x[0]} ${x[2].toFixed(1)} (${x[1]})${t.cs.length>1?' · '+x[3]+'% of area':''}${t.dm&&t.dm.r?`<div class="c" style="margin-top:4px">Residents: ${['White','Black','Hispanic','Asian','Other or multiracial'].map((n,i)=>`${n} ${Math.round(t.dm.r[i])}%`).join(' · ')}${t.dm.fb==null?'':` · foreign-born ${Math.round(t.dm.fb)}%`}</div>`:''}`).join('; ')}</div>`:''}<div class="c" style="margin-top:8px">Zoned schools (${t.zv||'2015–16'} boundaries) and 2025 CCRPI score:</div>${zs('e','Elementary')}${zs('m','Middle')}${zs('h','High')}<div style="margin-top:8px"><a href="https://www.google.com/maps/@${t.la},${t.lo},16z/data=!3m1!1e3" target="_blank" rel="noopener">View aerial imagery ↗</a></div>`}
+  c.innerHTML=`<h3>Tract ${t.t}</h3><div class="c">${t.c} County · ${t.p.toLocaleString()} residents</div><div class="big">${t.s==null?'—':Math.round(t.s)}</div><div class="c">combined score (0–100)</div><table>${rows}</table>${t.cs?`<div class="c" style="margin-top:4px">Crime: ${t.cs.map(x=>`${x[0]} ${x[2].toFixed(1)} (${x[1]})${t.cs.length>1?' · '+x[3]+'% of area':''}<div class="c" style="margin-top:4px">Residents: ${t.kid==null?'':`${Math.round(t.kid)}% under 18 · ${Math.round(t.sen)}% 65+ · `}${t.den==null?'':`${t.den.toLocaleString()} per sq mi`}${t.dm&&t.dm.r?`<br>${RN.map((n,i)=>`${n} ${Math.round(t.dm.r[i])}%`).join(' · ')}${t.dm.fb==null?'':` · foreign-born ${Math.round(t.dm.fb)}%`}`:''}</div>`).join('; ')}</div>`:''}<div class="c" style="margin-top:8px">Zoned schools (${t.zv||'2015–16'} boundaries) and 2025 CCRPI score:</div>${zs('e','Elementary')}${zs('m','Middle')}${zs('h','High')}<div style="margin-top:8px"><a href="https://www.google.com/maps/@${t.la},${t.lo},16z/data=!3m1!1e3" target="_blank" rel="noopener">View aerial imagery ↗</a></div>`}
 function init(data){T=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,minZoom:8});
   const E='https://server.arcgisonline.com/ArcGIS/rest/services/',tl=(n,a,o)=>L.tileLayer(E+n+'/MapServer/tile/{z}/{y}/{x}',Object.assign({maxZoom:19,attribution:'Tiles &copy; Esri &mdash; '+a},o));
   map.createPane('labels').style.cssText='z-index:450;pointer-events:none';
@@ -188,15 +191,16 @@ function init(data){T=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,minZo
   T.forEach(t=>{const lyr=L.polygon(t.geo.map(p=>p[0].map(c=>[c[1],c[0]])),{weight:.4,color:'#fff',fillOpacity:.85});
     t.layer=lyr;lyr.on('mouseover',e=>{if(t.hidden)return;e.target.setStyle({weight:2,color:'#1c2430'});e.target.bringToFront()});
     lyr.on('mouseout',e=>{if(!(sel&&sel===t))draw1(t)});lyr.on('click',()=>{if(t.hidden)return;sel=t;draw()});lyr.on('tooltipopen',()=>{if(t.hidden)lyr.closeTooltip()});
-    lyr.bindTooltip(()=>`<b>${t.c} Co. · Tract ${t.t}</b><br>Score ${t.s==null?'—':Math.round(t.s)} · ${t.inc?'$'+Math.round(t.inc/1000)+'k':'—'} income`,{sticky:true});
+    lyr.bindTooltip(()=>`<b>${t.c} Co. · Tract ${t.t}</b><br>${VS?`${VS.V.n}: ${VS.V.get(t)==null?'—':VS.V.f(VS.V.get(t))}<br>`:''}Score ${t.s==null?'—':Math.round(t.s)} · ${t.inc?'$'+Math.round(t.inc/1000)+'k':'—'} income`,{sticky:true});
     group.addLayer(lyr)});
   map.fitBounds(group.getBounds());
   LAND.forEach(([n,la,lo])=>{L.marker([la,lo],{icon:L.divIcon({className:'',html:'<div class="lmdot"></div><div class="lm" style="position:absolute;left:0;top:0">'+n+'</div>',iconSize:[7,7]}),interactive:false,keyboard:false}).addTo(map)});
   [...new Set(T.map(t=>t.c))].sort().forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;$('cty').appendChild(o)});
-  pctRanks();draw();$('msg').remove();map.on('zoomend',zLabShow);zDraw()}
+  pctRanks();setView();draw();$('msg').remove();map.on('zoomend',zLabShow);zDraw()}
 function draw1(t){if(t.hidden)return;t.layer.setStyle(t.s==null?{color:'#fff',weight:.4}:{color:'#fff',weight:.4})}
 FACT.forEach(F=>$(F.w).addEventListener('input',()=>{$('o-'+F.k).textContent=$(F.w).value;draw()}));
-['d-hv','d-kid','d-sen','d-den','cap','cty'].forEach(i=>$(i).addEventListener('change',draw));
+['d-hv','cap','cty'].forEach(i=>$(i).addEventListener('change',draw));
+$('view').addEventListener('change',()=>{if(!T.length)return;setView();draw()});
 $('bg').addEventListener('change',()=>{if(map)setBG()});
 $('op').addEventListener('input',()=>{$('o-op').textContent=$('op').value+'%';if(T.length&&T[0].layer)draw()});
 $('minscore').addEventListener('input',()=>{$('o-min').textContent=$('minscore').value;draw()});
