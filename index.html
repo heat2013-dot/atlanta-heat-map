@@ -629,8 +629,10 @@ function placePin(la,lo,label,move){const t=tractAt(la,lo);
     if(PIN.la!==la)return;
     if(MODE==='schools'){const z=sAt(la,lo);if(z)sPick(z);else $('card').innerHTML=pinBox(null)+'<div class="c">No zone shown here at this level and score cutoff.</div>'}
     else if(t)card(t)})}
-function clearPin(){if(pinM)map.removeLayer(pinM);pinM=null;PIN=null;$('smsg').hidden=true;if(MODE==='schools'&&sSel)sSelect(sSel);else if(sel)card(sel);else if(MODE!=='schools')$('card').innerHTML=CARD0;saveSoon()}
+function clearPin(){if(pinM)map.removeLayer(pinM);pinM=null;PIN=null;$('smsg').hidden=true;$('sres').hidden=true;$('q').value='';if(MODE==='homes'&&hSel)draw();else if(MODE==='schools'&&sSel)sSelect(sSel);else if(sel)card(sel);else if(MODE!=='schools')$('card').innerHTML=CARD0;saveSoon()}
 $('card').addEventListener('click',e=>{if(e.target.id==='pinclear'){e.preventDefault();clearPin()}});
+$('q').addEventListener('input',()=>{if(!$('q').value&&PIN)clearPin()});
+$('q').addEventListener('keydown',e=>{if(e.key==='Escape'&&PIN){e.preventDefault();clearPin()}});
 $('sform').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value.trim();if(!q||!T.length)return;
   $('sres').hidden=true;$('smsg').hidden=false;$('smsg').textContent='Searching…';
   const u=GEO(q);
@@ -723,7 +725,7 @@ function hCard(h){const [lab,c]=dl(h.s),t=h.t,P=h.P,W=h.W,bud=h.bud;
     ['space','Space for the money',!h.sf?'Add square feet to score this.':P.space==null?`$${Math.round(h.p/h.sf)} per sq ft. Save at least 3 homes with square feet to compare.`:`$${Math.round(h.p/h.sf)} per sq ft: ${Math.abs(Math.round((h.k/h.km-1)*100))===0?'about the same as':Math.abs(Math.round((h.k/h.km-1)*100))+'% '+(h.k<h.km?'less than':'more than')} the middle of your other homes.`]];
   const rows=R.map(([k,n,txt])=>{const v=P[k],on=v!=null&&W[k]>0;return `<div class="dr${on?'':' off'}"><div class="dh"><b>${n}</b><span>${v==null?'—':W[k]>0?Math.round(v):'not counted'}</span></div>${on?`<div class="bar"><i style="width:${Math.max(2,v)}%;background:${dl(v)[1]}"></i></div>`:''}<div class="c">${txt}</div></div>`}).join('');
   const url=h.u&&/^https?:\/\//i.test(h.u)?h.u:null;
-  $('card').innerHTML=`<h3>${esc(h.a)}</h3><div class="c" style="margin:0">${hFacts(h)}</div>
+  $('card').innerHTML=`${PIN?`<div class="pinbox"><b>Search pin: ${esc(PIN.a)}</b><button type="button" class="link" id="pinclear">clear pin</button></div>`:''}<h3>${esc(h.a)}</h3><div class="c" style="margin:0">${hFacts(h)}</div>
     <div class="dhead"><div class="ds lg" style="--c:${c}">${h.s==null?'—':Math.round(h.s)}</div><div><b>${lab}</b><span>Deal score out of 100</span></div></div>
     <div class="tiles">${tile('Price per sq ft',h.sf?'$'+Math.round(h.p/h.sf):'—','')}${tile('Area median value',t&&t.hv?usd(t.hv):'—','Census, 2019–2023')}</div>
     ${rows}<div class="dr"><div class="dh"><b>Zoned schools</b></div><div class="c">${h.zd?`${zn('e')} · ${zn('m')} · ${zn('h')}`:'Looking up…'}</div></div>
@@ -742,7 +744,8 @@ $('hform').addEventListener('submit',e=>{e.preventDefault();sugClose();const msg
   if(u&&!/^https?:\/\//i.test(u))u='https://'+u;
   const done=(la,lo,addr)=>{const t=tractAt(la,lo);if(!t){msg.textContent='That address is outside the 14 counties on this map.';return}
     const h={id:hEdit||Date.now().toString(36)+Math.random().toString(36).slice(2,5),a:addr,la,lo,p,sf,bd,ba,e:est,u:u||null};
-    if(hEdit)H=H.map(x=>x.id===hEdit?h:x);else H.push(h);hSave();hForm(null);hPend=null;msg.textContent='';hPick(h.id,true)};
+    if(hEdit)H=H.map(x=>x.id===hEdit?h:x);else H.push(h);hSave();hForm(null);hPend=null;msg.textContent='';
+    if(PIN&&Math.abs(PIN.la-la)<.0005&&Math.abs(PIN.lo-lo)<.0005){if(pinM)map.removeLayer(pinM);pinM=null;PIN=null;$('q').value='';$('smsg').hidden=true}hPick(h.id,true)};
   const old=hEdit&&H.find(x=>x.id===hEdit);
   if(hPend&&hPend.a===a){done(hPend.la,hPend.lo,a);return}
   if(old&&old.a===a){done(old.la,old.lo,a);return}
