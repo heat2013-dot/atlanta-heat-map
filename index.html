@@ -843,7 +843,7 @@ $('h-look').addEventListener('click',()=>{const msg=$('h-msg'),btn=$('h-look');s
     if(st===503){msg.textContent='Lookup isn\u2019t set up yet: add RENTCAST_API_KEY and LOOKUP_CODE in the Vercel project settings, then redeploy.';return}
     if(st===400){msg.textContent=d.message||'Use a full Georgia address.';return}
     if(st===429){msg.textContent='RentCast is busy. Try again in a moment.';return}
-    if(st!==200){msg.textContent='RentCast lookup failed'+(d.message?': '+d.message:'.')+(d.status===403?' Check that your RentCast API plan is active.':d.status===401?' Check the RENTCAST_API_KEY in Vercel.':'');return}
+    if(st!==200){msg.textContent=d.status===403?'RentCast says your API plan isn’t active yet. In the RentCast API dashboard (app.rentcast.io/app/api), scroll to API Billing and start the free Developer plan, then try again.':d.status===401?'RentCast didn’t accept the API key. Re-copy it into RENTCAST_API_KEY in Vercel and redeploy.':'RentCast lookup failed'+(d.message?': '+d.message:'.');return}
     try{localStorage.setItem(LC,code)}catch(e){}$('h-coderow').hidden=true;
     if(!d.listing&&!d.property&&!d.value){msg.textContent='RentCast has no record of that address. Enter the details yourself.';return}
     C[k]={t:Date.now(),d};try{localStorage.setItem(LK,JSON.stringify(C))}catch(e){}

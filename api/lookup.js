@@ -8,6 +8,7 @@
 //                     strangers can't spend your RentCast requests
 //
 // Each lookup makes at most 2 RentCast requests (sale listing + value estimate).
+// `used` in the reply counts only the ones that succeeded, since failed requests aren't billed.
 const crypto = require('crypto');
 
 const API = 'https://api.rentcast.io/v1';
@@ -48,15 +49,15 @@ module.exports = async (req, res) => {
 
   let used = 0;
   try {
-    used++;
     const L = await rc('/listings/sale', { address, status: 'Active', limit: '1' }, key);
     const l = Array.isArray(L) && L[0] ? L[0] : null;
     const p = { address, compCount: '10' };
     if (l) {
       for (const k of ['propertyType', 'bedrooms', 'bathrooms', 'squareFootage']) if (l[k] != null) p[k] = String(l[k]);
     }
-    used++;
+    used++; // the listing request succeeded
     const V = await rc('/avm/value', p, key);
+    used++;
     const s = (V && V.subjectProperty) || {};
     const pick = o => ({
       address: o.formattedAddress || null, lat: o.latitude ?? null, lon: o.longitude ?? null,
