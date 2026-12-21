@@ -12,7 +12,9 @@ Crime: FBI crimes known to police by agency (2025), via Georgia Civic Data, matc
 School combinations: `feeders.json` overlays the elementary, middle and high school zones so the Schools tab can show where the average of the three schools' scores is above a cutoff (`scripts/update_feeders.py`).
 ZIP codes for the "See homes for sale here" links: Census 2020 ZCTA-to-tract relationship file (`scripts/update_zips.py`). The links open Zillow, Redfin and Realtor.com searches; no listing data is stored.
 
-Homes tab: you enter homes from listings you are looking at, and each gets a 0–100 deal score from price vs the listing site's estimate, the area's combined score, your budget, and price per square foot vs your other saved homes. Homes are kept in the browser's localStorage only; nothing is sent anywhere except the address lookup (Esri).
+Homes tab: you enter homes from listings you are looking at, and each gets a 0–100 deal score from price vs the listing site's estimate, the area's combined score, your budget, and price per square foot vs your other saved homes. Homes are kept in the browser's localStorage only.
+
+"Look up price & details" calls `api/lookup.js`, a Vercel serverless function that asks RentCast (rentcast.io) for the address's active sale listing, value estimate and comparable listings. It needs two environment variables in the Vercel project: `RENTCAST_API_KEY` (your RentCast key; never sent to the browser) and `LOOKUP_CODE` (a passcode the page asks for once, so others can't spend your requests). Each lookup uses 2 RentCast requests; the free Developer plan includes 50 a month and charges per request beyond that, so watch usage on the RentCast dashboard. The browser reuses a saved lookup of the same address for a week.
 Place names: Census TIGER 2025 cities and Census-designated places (`scripts/update_places.py`).
 Address search: Esri World Geocoding Service, called from the visitor's browser.
 
