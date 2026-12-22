@@ -1,6 +1,6 @@
 # Atlanta Neighborhood Heat Map
 
-Interactive map of Census tracts in 15 metro Atlanta counties (the core 14 plus Bartow). Weight income, home values, poverty, education, homeownership, nearby school scores and county crime, and the map recolors by combined score.
+Interactive map of Census tracts in 15 metro Atlanta counties (the core 14 plus Bartow). Weight income, home values, poverty, education, homeownership, zoned school scores and crime, and the map recolors by combined score.
 
 Static site: `index.html` loads `tracts.json` and the school zone overlays `es.json`, `ms.json` and `hs.json`. No build step. Deploys on Vercel as-is.
 
@@ -15,14 +15,14 @@ ZIP codes for the "See homes for sale here" links: Census 2020 ZCTA-to-tract rel
 Outline downloads (Schools tab): each school zone and feeder-area card, and the "All three" cutoff, can download outlines as KML (Google Earth, Google My Maps) or GeoJSON, built in the browser from the zone files. Zone outlines are simplified to about 30 m and kept valid by `zone_rings` in `scripts/update_zones.py`; `scripts/clean_zones.py` repairs existing zone files without downloading anything.
 
 Flood zones (Layers menu): FEMA National Flood Hazard Layer, drawn live in the browser from `hazards.fema.gov` with the page's own colors and no labels. Nothing is stored in this repo.
-Adding a county: `scripts/add_tracts.py <county FIPS> <name>` adds its tracts with the base numbers (ACS 2019–2023 income, home value, poverty, education and homeownership, population, outline and nearby school score), reproducing the method of the existing tracts. Then add its school districts to `update_zones.py` and the county to `update_crime.py`, and run the update scripts below. Bartow County (with Cartersville City Schools) was added this way.
+Adding a county: `scripts/add_tracts.py <county FIPS> <name>` adds its tracts with the base numbers (ACS 2019–2023 income, home value, poverty, education and homeownership, population and outline), reproducing the method of the existing tracts. Then add its school districts to `update_zones.py` and the county to `update_crime.py`, and run the update scripts below. Bartow County (with Cartersville City Schools) was added this way.
 
 Place names: Census TIGER 2025 cities and Census-designated places (`scripts/update_places.py`).
 Address search: Esri World Geocoding Service, called from the visitor's browser.
 
-Data: U.S. Census Bureau ACS 5-year (2019–2023), Georgia GOSA CCRPI (2025), NCES school locations and attendance boundaries; crime per agency as above (GBI 2024 county rate as a fallback for Fulton).
+Data: U.S. Census Bureau ACS 5-year (2019–2023), Georgia GOSA CCRPI (2025), NCES attendance boundaries (Newton County); crime per agency as above (GBI 2024 county rate as a fallback for Fulton).
 
-School attendance zones: 2026–27 zones from [Georgia Civic Data](https://georgiacivicdata.org) (CC BY 4.0); Newton County uses 2015–16 NCES SABS boundaries because it publishes no current zones. Zoned school scores are 2025 CCRPI, computed from the state's component scores with its last official weights.
+School attendance zones: 2026–27 zones from [Georgia Civic Data](https://georgiacivicdata.org) (CC BY 4.0); Newton County uses 2015–16 NCES SABS boundaries because it publishes no current zones. The Schools measure averages each area's zoned schools (weighted by zone coverage, then across elementary, middle and high; `zoned_score` in `update_zones.py`). Zoned school scores are 2025 CCRPI, computed from the state's component scores with its last official weights.
 
 ## Refreshing the school zones
 

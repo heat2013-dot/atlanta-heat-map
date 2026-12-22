@@ -290,7 +290,7 @@ dialog .x{border:0;background:var(--fill);border-radius:999px;padding:4px 12px;f
     <div class="f"><div class="row"><label for="w-own">Homeownership</label><output id="o-own">3</output></div>
       <input type="range" id="w-own" min="0" max="10" value="3"><div class="hint">Share of homes that are owner-occupied.</div></div>
     <div class="f"><div class="row"><label for="w-sch">Schools</label><output id="o-sch">6</output></div>
-      <input type="range" id="w-sch" min="0" max="10" value="6"><div class="hint">Average Georgia CCRPI score (2025) of public schools within about 2.5 miles. Not attendance zones.</div></div>
+      <input type="range" id="w-sch" min="0" max="10" value="6"><div class="hint">Average Georgia CCRPI score (2025) of the area's zoned elementary, middle and high schools (2026–27 attendance zones).</div></div>
     <div class="f"><div class="row"><label for="w-cr">Low crime</label><output id="o-cr">4</output></div>
       <input type="range" id="w-cr" min="0" max="10" value="4"><div class="hint">Major crimes per 1,000 residents reported to the police that cover the area: city police inside city limits, county police or sheriff elsewhere (FBI, 2025). One rate per city, so it can't separate neighborhoods within a city.</div></div>
     </div>
@@ -340,7 +340,7 @@ dialog .x{border:0;background:var(--fill);border-radius:999px;padding:4px 12px;f
 <h3>Neighborhoods tab: combined score</h3>
 <ul><li>Each measure is turned into a percentile rank within this 15-county metro, then combined using your slider weights. A score of 80 means the area ranks above about 80% of the metro on what you weighted.</li>
 <li>Income, home values, poverty, education and homeownership: U.S. Census Bureau American Community Survey 5-year estimates (2019–2023). Tract figures are medians and averages, so they hide variation inside the tract. Income and education are not the same as school quality or safety.</li>
-<li>Schools slider: average 2025 CCRPI score of public schools within about 2.5 miles, placed using NCES school locations (2023–24; Bartow County uses the 2026 Georgia school directory). It is by distance, not by zone. A rural area with no school that close uses its three nearest schools instead.</li>
+<li>Schools slider: the 2025 CCRPI scores of the area's zoned schools. For each level (elementary, middle, high) it averages the schools zoned there, weighted by how much of the area each zone covers, then averages the three levels. Where a system splits a level (Cartersville's K–3 primary and 4–5 elementary), both count. Zones are 2026–27, except Newton County's 2015–16 zones.</li>
 <li>Crime: FBI "offenses known to police" (murder, rape, robbery, aggravated assault, burglary, theft, vehicle theft, arson) per 1,000 residents, for the police agency that covers the area: city police inside city limits (Census 2025 city limits), county police or sheriff elsewhere. 2025 data, or 2024 where an agency did not report all of 2025. Cities that did not report use their county police or sheriff rate; Fulton areas outside a reporting city use the GBI 2024 county rate. Where an area straddles a city line the rates are blended by land area.</li>
 <li>Crime limits: there is one rate per agency, so it can't tell neighborhoods within a city (or within unincorporated Cobb or Gwinnett) apart. Rates are per resident, so places with few residents and many visitors (the airport, big shopping districts) look worse than daily life there suggests.</li></ul>
 <h3>Schools tab and zoned schools</h3>
@@ -367,7 +367,7 @@ const FACT=[
  {k:'pov',w:'w-pov',label:'Poverty rate',fmt:v=>v.toFixed(1)+'%',dir:()=>-1},
  {k:'ba',w:'w-ba',label:"Bachelor's or higher",fmt:v=>v.toFixed(0)+'%',dir:()=>1},
  {k:'own',w:'w-own',label:'Owner-occupied',fmt:v=>v.toFixed(0)+'%',dir:()=>1},
- {k:'sch',w:'w-sch',label:'Nearby school score',fmt:(v,t)=>v.toFixed(0)+' / 100'+(t&&t.sr?` (3 nearest, within ${t.sr} mi)`:''),dir:()=>1},
+ {k:'sch',w:'w-sch',label:'Zoned school score',fmt:v=>v.toFixed(0)+' / 100',dir:()=>1},
  {k:'cr',w:'w-cr',label:'Crime / 1,000',fmt:v=>v.toFixed(1),dir:()=>-1}
 ];
 const RAMP=['#ffffd9','#c7e9b4','#7fcdbb','#41b6c4','#1d91c0','#225ea8','#0c2c84'];
@@ -442,12 +442,12 @@ const tile=(lab,val,sub)=>`<div class="tile"><span>${lab}</span><b>${val}</b>${s
 function card(t){sel=t;const c=$('card');c.hidden=false;
   const zlink=k=>t.zv!=='2015–16'||k==='h';
   const zs=(k,lab)=>t.z&&t.z[k]&&t.z[k].length?`<div class="zl"><b>${lab}</b>${t.z[k].map((x,j)=>`<div>${zlink(k)?`<button type="button" class="zn link" data-k="${k}" data-j="${j}" title="Show this zone on the map">${x[0]}</button>`:x[0]} <span>${x[1]==null?'no score':x[1]+' / 100'}${t.z[k].length>1?' · '+x[2]+'% of area':''}</span></div>`).join('')}</div>`:'';
-  const rows=FACT.map(F=>`<tr><td>${F.label}</td><td>${t[F.k]==null?'n/a':F.fmt(t[F.k],t)}</td></tr>`).join('');
+  const rows=FACT.map(F=>`<tr><td>${F.label}</td><td>${t[F.k]==null?'n/a':F.fmt(t[F.k])}</td></tr>`).join('');
   const rk=(k,low)=>{const r=t['r_'+k];return r==null?'':low?`lower than ${Math.round(100-r)}% of areas`:`higher than ${Math.round(r)}% of areas`};
   const money=v=>v==null?'n/a':'$'+Math.round(v/1000)+'k';
   const hv=VS?VS.V.get(t):t.s,hc=VS?vcolor(t):stepC(t.s,SBR);
   const hero=`<div class="hero">${hc?`<i style="background:${hc}"></i>`:''}<b>${hv==null?'—':VS?VS.V.f(hv):Math.round(hv)}</b><span>${VS?VS.V.n.toLowerCase():'combined score<br>out of 100'}</span></div>`;
-  const tiles=`<div class="tiles">${tile('Median income',money(t.inc),rk('inc'))}${tile('Median home value',money(t.hv),rk('hv'))}${tile('Nearby schools',t.sch==null?'n/a':Math.round(t.sch)+' / 100',rk('sch'))}${tile('Crime per 1,000',t.cr==null?'n/a':t.cr.toFixed(1),rk('cr',1))}</div>`;
+  const tiles=`<div class="tiles">${tile('Median income',money(t.inc),rk('inc'))}${tile('Median home value',money(t.hv),rk('hv'))}${tile('Zoned schools',t.sch==null?'n/a':Math.round(t.sch)+' / 100',rk('sch'))}${tile('Crime per 1,000',t.cr==null?'n/a':t.cr.toFixed(1),rk('cr',1))}</div>`;
   const crime=t.cs?`<div class="c">${t.cs.map(x=>`${x[0]}: ${x[2].toFixed(1)} per 1,000 (${x[1]})${t.cs.length>1?' · '+x[3]+'% of area':''}`).join('<br>')}</div>`:'';
   const res=`<div class="c">${t.kid==null?'':`${Math.round(t.kid)}% under 18 · ${Math.round(t.sen)}% 65+ · `}${t.den==null?'':`${t.den.toLocaleString()} people per sq mi`}${t.dm&&t.dm.r?`<br>${RN.map((n,i)=>`${n} ${Math.round(t.dm.r[i])}%`).join(' · ')}${t.dm.fb==null?'':` · foreign-born ${Math.round(t.dm.fb)}%`}`:''}</div>`;
   const schools=`<div class="c">${t.zv||'2015–16'} zones · 2025 CCRPI score</div>${zs('e','Elementary')}${zs('m','Middle')}${zs('h','High')}`;

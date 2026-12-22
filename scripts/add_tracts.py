@@ -7,9 +7,8 @@ Adds, for each tract in the county (replacing any it already has):
   pov, ba     poverty rate and share of adults 25+ with a bachelor's degree or more (%)
   own         share of occupied homes that are owner-occupied (%, ACS table B25003)
   geo, la, lo outline (Census 2023 cartographic tracts, simplified) and center point
-  sch, ns     average 2025 CCRPI score of the public schools within 2.5 miles, and how many;
-              a rural tract with none that close uses its 3 nearest schools (and gets sr: their
-              farthest distance in miles)
+  sch, ns     a provisional school score (public schools within 2.5 miles, or the 3 nearest);
+              update_zones.py replaces it with the zoned-school score the map uses
 
 Income, home value, poverty and education come from georgiacivicdata.org; population,
 homeownership and outlines from the Census Bureau (www2.census.gov). They reproduce the

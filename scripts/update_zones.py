@@ -2,7 +2,8 @@
 
 Rewrites, in place:
   tracts.json  each tract's "z" (zoned elementary/middle/high schools, with the
-               share of the tract's land in each zone) and "zv" (zone vintage)
+               share of the tract's land in each zone), "zv" (zone vintage) and "sch"
+               (the Schools measure: zoned school scores, see zoned_score)
   es.json, ms.json, hs.json   the elementary, middle and high school zone overlays
 
 Zones come from the georgiacivicdata.org API (CC BY 4.0), school year 2026-27.
@@ -60,6 +61,18 @@ WEIGHTS = {
              "graduation_rate_component": 15},
     "primary": {"content_mastery": 40.5, "progress": 3.5, "closing_gaps": 25.5, "readiness": 30.5},
 }
+
+
+def zoned_score(z):
+    """The map's school score for a tract: for each level, the average 2025 score of its zoned
+    schools weighted by the share of the tract each zone covers; then the mean of the levels.
+    A tract split between a K-3 primary and a 4-5 elementary averages the two."""
+    levels = []
+    for k in "emh":
+        s = [(x[1], x[2]) for x in z.get(k, []) if x[1] is not None]
+        if s:
+            levels.append(sum(v * w for v, w in s) / sum(w for _, w in s))
+    return round(sum(levels) / len(levels), 1) if levels else None
 
 
 def get(path, **q):
@@ -143,6 +156,10 @@ def main():
                 z[k] = [[v[2], score(*v[3], full[k]), max(1, round(v[0] * 100))] for v in pick]
         t["z"], t["zv"] = z, "2026–27"
         changed += 1
+    for t in tracts:  # Newton's kept 2015-16 lists included
+        t["sch"] = zoned_score(t["z"])
+        t.pop("ns", None)
+        t.pop("sr", None)
 
     # 3. Zone overlays, one file per level. Newton has no current zones: its
     #    2015-16 high school zones are kept; it has no elementary or middle overlay.
