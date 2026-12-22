@@ -199,6 +199,8 @@ dialog .x{border:0;background:var(--fill);border-radius:999px;padding:4px 12px;f
 
 .tx-s{display:none}
 .card table+.homes{margin-top:14px}
+.card .dl,.cdl{margin-top:12px}.cdl{margin-bottom:4px}.cdl>b{display:block;font-size:13px;font-weight:600;margin-bottom:6px}.cdl>div{display:flex;flex-wrap:wrap;gap:6px}.card .dl>b{display:block;font-size:13px;margin-bottom:6px}.card .dl>div:first-of-type{display:flex;flex-wrap:wrap;gap:6px}
+.card .pill,.cdl .pill{border:0;border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc);cursor:pointer}.card .pill:hover,.cdl .pill:hover{background:color-mix(in srgb,var(--acc) 20%,transparent)}
 .fk{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;opacity:.8}
 .card .cx{float:right;margin:-4px -6px 4px 8px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(120,120,128,.16);color:var(--mute);font-size:13px;line-height:30px;padding:0;cursor:pointer}.card .cx:hover{background:rgba(120,120,128,.26);color:var(--ink,#1c1c1e)}
 /* phones: full-screen map with a slide-up sheet for the controls and the selected area */
@@ -258,7 +260,7 @@ dialog .x{border:0;background:var(--fill);border-radius:999px;padding:4px 12px;f
       <div class="group single-only"><div class="f"><div class="row"><label for="smin">Only show schools scoring at least</label><output id="o-smin">0</output></div>
         <input type="range" id="smin" min="0" max="100" value="0"><div class="hint">Each 2026–27 attendance zone is colored by its school's 2025 CCRPI score (Georgia's 0–100 school rating). Raise the slider to hide schools below your cutoff. Click a zone or a school's name for details. Newton County has high school zones only (2015–16).</div></div></div>
       <div class="group combo-only"><div class="f"><div class="row"><label for="cmin">Average of the three schools at least</label><output id="o-cmin">90</output></div>
-        <input type="range" id="cmin" min="70" max="99" value="90"><div class="hint">Shows where the average score of the zoned elementary, middle and high school is at or above your cutoff (2025 CCRPI, 2026–27 zones), rounded to a whole number. One school can be below the cutoff if the others make up for it; click an area to see all three. The qualifying area is outlined in black; shading shows the average. Newton County isn't included because it publishes no current elementary or middle zones.</div></div></div>
+        <input type="range" id="cmin" min="70" max="99" value="90"><div class="dl cdl"><b>Download every area at or above this average</b><div><button type="button" class="pill" data-dlall="kml">Google Earth / My Maps (.kml)</button><button type="button" class="pill" data-dlall="geojson">GeoJSON</button></div></div><div class="hint">Shows where the average score of the zoned elementary, middle and high school is at or above your cutoff (2025 CCRPI, 2026–27 zones), rounded to a whole number. One school can be below the cutoff if the others make up for it; click an area to see all three. The qualifying area is outlined in black; shading shows the average. Newton County isn't included because it publishes no current elementary or middle zones.</div></div></div>
     </div>
 
     <div class="only-demo">
@@ -505,6 +507,31 @@ const sColor=v=>v==null?'#b9bec6':stepC(v,ZBR);
 function lvClass(){$('slv').closest('.only-schools').classList.toggle('lv-c',sLevel==='c')}
 function sClear(){if(sLayer){map.removeLayer(sLayer);map.removeLayer(sLab)}sLayer=sLab=null;sSel=null}
 function sLabShow(){if(!sLab)return;if(map.getZoom()>=ZMIN[sLevel])sLab.addTo(map);else map.removeLayer(sLab)}
+// --- download a school zone or feeder area outline as KML (Google Earth, Google My Maps) or GeoJSON
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// rings come as [lon,lat] lists with holes mixed in: a ring inside an odd number of others is a hole
+function polys(rs){const inside=(r,o)=>pip([o],r[0][0],r[0][1]),depth=rs.map(r=>rs.filter(o=>o!==r&&inside(r,o)).length),P=[];
+  rs.forEach((r,i)=>{if(depth[i]%2===0)P.push({o:r,d:depth[i],h:[]})});
+  rs.forEach((r,i)=>{if(depth[i]%2){const p=P.filter(p=>p.d===depth[i]-1&&inside(r,p.o))[0];if(p)p.h.push(r)}});return P}
+const closeR=r=>(r[0][0]===r[r.length-1][0]&&r[0][1]===r[r.length-1][1])?r:[...r,r[0]];
+function shapeOf(z){const P=z.parts?z.parts.flatMap(p=>polys(p.geo)):polys(z.geo);return{name:z.parts?shortName(z.S[2].n)+' feeder area ('+z.S.map(x=>shortName(x.n)).join(' / ')+')':z.n,P}}
+function download(name,type,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const NOTE='School attendance boundary from the Atlanta neighborhood heat map (2026-27 zones). Edges are simplified to within about 30 m of the district map; confirm any address with the school district.';
+function exportShapes(title,items,fmt){const slug=title.replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);
+  if(fmt==='kml'){const ring=r=>`<LinearRing><coordinates>${closeR(r).map(c=>c[0]+','+c[1]).join(' ')}</coordinates></LinearRing>`;
+    const poly=p=>`<Polygon><outerBoundaryIs>${ring(p.o)}</outerBoundaryIs>${p.h.map(h=>`<innerBoundaryIs>${ring(h)}</innerBoundaryIs>`).join('')}</Polygon>`;
+    download(slug+'.kml','application/vnd.google-earth.kml+xml',`<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${esc(title)}</name><description>${esc(NOTE)}</description><Style id="z"><LineStyle><color>ff0095ff</color><width>3</width></LineStyle><PolyStyle><color>330095ff</color></PolyStyle></Style>
+${items.map(({name,desc,P})=>`<Placemark><name>${esc(name)}</name><description>${esc(desc||NOTE)}</description><styleUrl>#z</styleUrl><MultiGeometry>${P.map(poly).join('')}</MultiGeometry></Placemark>`).join('\n')}</Document></kml>`)}
+  else download(slug+'.geojson','application/geo+json',JSON.stringify({type:'FeatureCollection',note:NOTE,features:items.map(({name,desc,P})=>({type:'Feature',properties:{name,description:desc||NOTE},
+    geometry:{type:'MultiPolygon',coordinates:P.map(p=>[closeR(p.o),...p.h.map(closeR)])}}))}))}
+function exportZone(z,fmt){const{name,P}=shapeOf(z);exportShapes(name,[{name,P,desc:z.parts?`Average 2025 CCRPI ${z.avg}: ${z.S.map(x=>x.n+' '+x.s).join(', ')}. `+NOTE:null}],fmt)}
+function exportQualifying(fmt){const t=+$('cmin').value,C=(ZC.c&&ZC.c._C||[]).filter(c=>c.avg!=null&&c.avg>=t).sort((a,b)=>b.avg-a.avg);if(!C.length)return;
+  exportShapes(`Areas where the three-school average is ${t} or higher`,C.map(c=>({name:`${c.avg} · ${shortName(c.S[2].n)} (${shortName(c.S[0].n)}, ${shortName(c.S[1].n)})`,
+    desc:`Average 2025 CCRPI ${c.avg}: ${c.S.map(x=>x.n+' '+x.s).join(', ')}. `+NOTE,P:shapeOf(c).P})),fmt)}
+const dlBox=what=>`<div class="dl"><b>Download this ${what}'s outline</b><div><button type="button" class="pill" data-dl="kml">Google Earth / My Maps (.kml)</button><button type="button" class="pill" data-dl="geojson">GeoJSON</button></div><div class="c">Zillow, Redfin and Realtor.com can't import a boundary file. Open the file in Google Earth or Google My Maps next to the listing site, then trace it with the site's Draw tool or check each home against it.</div></div>`;
+$('card').addEventListener('click',e=>{const b=e.target.closest('[data-dl]');if(b&&sSel)exportZone(sSel,b.dataset.dl)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dlall]');if(b)cData().then(()=>exportQualifying(b.dataset.dlall))});
 function zoneZips(z){if(z._zp)return z._zp;const rings=z.parts?z.parts.map(p=>p.geo):[z.geo],W=new Map();
   T.forEach(t=>{if(t.zp&&t.zp.length&&rings.some(g=>pip(g,t.lo,t.la)))t.zp.forEach((zp,i)=>W.set(zp,(W.get(zp)||0)+(t.p||1)/(i+1)))});
   // small areas may hold no tract center: use the tract under the middle of each piece instead
@@ -515,7 +542,7 @@ const zoneHomes=(z,what)=>{const zp=zoneZips(z);return homes(zp,zp.length>1?`ZIP
 function sSelect(z,fit){if(sSel&&sSel._pg){sSel._pg.setStyle({color:'#fff',weight:1});if(sSel.el)sSel.el.classList.remove('on')}
   sSel=z;saveSoon();z._pg.setStyle({color:'#ff9500',weight:4});z._pg.bringToFront();if(z.el)z.el.classList.add('on');
   if(fit)map.fitBounds(z._pg.getBounds(),FP(40,14));
-  $('card').innerHTML=`${pinBox(null)}<button type="button" class="cx" aria-label="Deselect this area" title="Deselect (Esc)">✕</button><h3>${z.n}</h3><div class="c">${LVN[sLevel]} school · ${sLevel==='h'&&/^(Newton|Eastside|Alcovy) High/.test(z.n)?'2015–16':'2026–27'} attendance zone</div><div class="big">${z.s==null?'—':z.s}</div><div class="c">2025 CCRPI score (0–100)</div>${zoneHomes(z,'zone')}<div class="c" style="margin-top:8px">CCRPI is Georgia's school accountability score, combined here from the state's 2025 component scores (content mastery, progress, closing gaps, readiness${sLevel==='h'?', graduation':''}). Confirm the zone for any address with the district.</div>`;
+  $('card').innerHTML=`${pinBox(null)}<button type="button" class="cx" aria-label="Deselect this area" title="Deselect (Esc)">✕</button><h3>${z.n}</h3><div class="c">${LVN[sLevel]} school · ${sLevel==='h'&&/^(Newton|Eastside|Alcovy) High/.test(z.n)?'2015–16':'2026–27'} attendance zone</div><div class="big">${z.s==null?'—':z.s}</div><div class="c">2025 CCRPI score (0–100)</div>${zoneHomes(z,'zone')}${dlBox('zone')}<div class="c" style="margin-top:8px">CCRPI is Georgia's school accountability score, combined here from the state's 2025 component scores (content mastery, progress, closing gaps, readiness${sLevel==='h'?', graduation':''}). Confirm the zone for any address with the district.</div>`;
   document.querySelectorAll('#stop li').forEach(li=>li.classList.toggle('sel',li.dataset.i==String(z._i)))}
 const sList=()=>sLevel==='c'?(ZC.c&&ZC.c._C||[]):(ZC[sLevel]||[]);
 const sAt=(la,lo)=>sList().find(z=>z._pg&&(z.parts?z.parts.some(p=>pip(p.geo,lo,la)):pip(z.geo,lo,la)));
@@ -531,7 +558,7 @@ function cSelect(c,fit){if(sSel&&sSel._pg)sSel._pg.setStyle(cBase(sSel));
   sSel=c;saveSoon();c._pg.setStyle({stroke:true,color:'#ff9500',weight:3.5,opacity:1});c._pg.bringToFront();
   if(fit)map.fitBounds(c._pg.getBounds(),FP(40,14));
   const row=(lab,z)=>`<tr><td>${lab}<br><span style="color:var(--mute);font-size:12px">${z.n}</span></td><td>${z.s==null?'—':z.s}</td></tr>`;
-  $('card').innerHTML=`${pinBox(null)}<button type="button" class="cx" aria-label="Deselect this area" title="Deselect (Esc)">✕</button><h3>${shortName(c.S[2].n)} feeder area</h3><div class="c" style="margin:0">Homes in the highlighted area are zoned for all three of these schools (2026–27 zones).</div><div class="hero"><i style="background:${sColor(c.avg)}"></i><b>${c.avg==null?'—':c.avg}</b><span>average of the three<br>2025 CCRPI scores</span></div><table>${row('Elementary',c.S[0])}${row('Middle',c.S[1])}${row('High',c.S[2])}</table>${zoneHomes(c,'area')}<div class="c" style="margin-top:8px">Zone edges can be approximate. Confirm the zone for any address with the district.</div>`;
+  $('card').innerHTML=`${pinBox(null)}<button type="button" class="cx" aria-label="Deselect this area" title="Deselect (Esc)">✕</button><h3>${shortName(c.S[2].n)} feeder area</h3><div class="c" style="margin:0">Homes in the highlighted area are zoned for all three of these schools (2026–27 zones).</div><div class="hero"><i style="background:${sColor(c.avg)}"></i><b>${c.avg==null?'—':c.avg}</b><span>average of the three<br>2025 CCRPI scores</span></div><table>${row('Elementary',c.S[0])}${row('Middle',c.S[1])}${row('High',c.S[2])}</table>${zoneHomes(c,'area')}${dlBox('area')}<div class="c" style="margin-top:8px">Zone edges can be approximate. Confirm the zone for any address with the district.</div>`;
   document.querySelectorAll('#stop li').forEach(li=>li.classList.toggle('sel',li.dataset.i==String(c._i)))}
 function cDraw(){$('stoph').textContent='School combinations';$('stop').innerHTML='';$('stopn').textContent='(loading…)';
   return cData().then(F=>{if(MODE!=='schools'||sLevel!=='c')return;sClear();const t=+$('cmin').value,op=+$('op').value/100;

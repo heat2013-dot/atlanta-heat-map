@@ -28,6 +28,17 @@ from shapely.geometry import shape, Point
 from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def zone_rings(g):
+    """Outline rings for a zone, simplified to about 30 m, valid (no self-crossings or slivers) after
+    rounding to 4 decimals, so the page and the outline downloads get clean shapes."""
+    import shapely
+    g = shapely.make_valid(g.simplify(0.0003, preserve_topology=True))
+    g = shapely.set_precision(g, 1e-4)  # snaps to the 4-decimal grid and keeps it valid
+    polys = [p for p in getattr(g, "geoms", [g]) if p.geom_type == "Polygon" and p.area > 2e-7]  # drop slivers under ~0.2 ha
+    return [[[round(x, 4), round(y, 4)] for x, y in ring.coords]
+            for poly in polys for ring in [poly.exterior, *poly.interiors]]
 API = "https://georgiacivicdata.org/api/v1/datasets"
 YEAR = 2027  # 2026-27
 # GOSA district codes for the map's 14 counties plus its four city systems.
@@ -149,10 +160,8 @@ def main():
             parts[k].append(shape(f["geometry"]))
             names[k] = f["properties"]["school_name"]
         for k, geoms in parts.items():
-            g = unary_union(geoms).simplify(0.0003)  # about 30 m: plenty for zone outlines
-            polys = getattr(g, "geoms", [g])
-            rings = [[[round(x, 4), round(y, 4)] for x, y in ring.coords]
-                     for poly in polys for ring in [poly.exterior, *poly.interiors]]
+            g = unary_union(geoms)
+            rings = zone_rings(g)
             pt = g.representative_point()
             out.append({"n": names[k], "s": score(*k, level),
                         "la": round(pt.y, 4), "lo": round(pt.x, 4), "geo": rings})
