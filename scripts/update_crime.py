@@ -30,7 +30,7 @@ from shapely.ops import unary_union
 ROOT = Path(__file__).resolve().parent.parent
 API = "https://georgiacivicdata.org/api/v1"
 TIGER = "https://www2.census.gov/geo/tiger/TIGER2025/PLACE/tl_2025_13_place.zip"
-COUNTIES = {"13057": "Cherokee", "13063": "Clayton", "13067": "Cobb", "13077": "Coweta",
+COUNTIES = {"13015": "Bartow", "13057": "Cherokee", "13063": "Clayton", "13067": "Cobb", "13077": "Coweta",
             "13089": "DeKalb", "13097": "Douglas", "13113": "Fayette", "13117": "Forsyth",
             "13121": "Fulton", "13135": "Gwinnett", "13151": "Henry", "13217": "Newton",
             "13223": "Paulding", "13247": "Rockdale"}

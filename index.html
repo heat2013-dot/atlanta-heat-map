@@ -239,7 +239,7 @@ dialog .x{border:0;background:var(--fill);border-radius:999px;padding:4px 12px;f
 <body class="m-score">
 <div class="page">
 <header class="hdr">
-  <div class="brand"><h1>Atlanta neighborhood heat map</h1><div class="sub">14 metro counties · 1,300+ Census tracts</div></div>
+  <div class="brand"><h1>Atlanta neighborhood heat map</h1><div class="sub">15 metro counties · 1,350+ Census tracts</div></div>
   <div class="sbox"><form class="search" id="sform" role="search"><input id="q" type="search" placeholder="Search an address or place" aria-label="Search an address or place" autocomplete="street-address"><button class="primary">Go</button></form>
     <div id="smsg" hidden></div><ul id="sres" hidden></ul></div>
   <div class="links"><button type="button" class="link" id="share"><span class="tx-l">Copy link to this view</span><span class="tx-s">Share</span></button><button type="button" class="link" id="about-open"><span class="tx-l">About the data</span><span class="tx-s">About</span></button></div>
@@ -338,9 +338,9 @@ dialog .x{border:0;background:var(--fill);border-radius:999px;padding:4px 12px;f
 <h2>About the data</h2>
 <p>Use this map to shortlist areas, then visit them and check schools and crime for the exact address. Each area is a Census tract, about 4,000 people.</p>
 <h3>Neighborhoods tab: combined score</h3>
-<ul><li>Each measure is turned into a percentile rank within this 14-county metro, then combined using your slider weights. A score of 80 means the area ranks above about 80% of the metro on what you weighted.</li>
+<ul><li>Each measure is turned into a percentile rank within this 15-county metro, then combined using your slider weights. A score of 80 means the area ranks above about 80% of the metro on what you weighted.</li>
 <li>Income, home values, poverty, education and homeownership: U.S. Census Bureau American Community Survey 5-year estimates (2019–2023). Tract figures are medians and averages, so they hide variation inside the tract. Income and education are not the same as school quality or safety.</li>
-<li>Schools slider: average 2025 CCRPI score of public schools within about 2.5 miles, placed using NCES school locations (2023–24). It is by distance, not by zone.</li>
+<li>Schools slider: average 2025 CCRPI score of public schools within about 2.5 miles, placed using NCES school locations (2023–24; Bartow County uses the 2026 Georgia school directory). It is by distance, not by zone. A rural area with no school that close uses its three nearest schools instead.</li>
 <li>Crime: FBI "offenses known to police" (murder, rape, robbery, aggravated assault, burglary, theft, vehicle theft, arson) per 1,000 residents, for the police agency that covers the area: city police inside city limits (Census 2025 city limits), county police or sheriff elsewhere. 2025 data, or 2024 where an agency did not report all of 2025. Cities that did not report use their county police or sheriff rate; Fulton areas outside a reporting city use the GBI 2024 county rate. Where an area straddles a city line the rates are blended by land area.</li>
 <li>Crime limits: there is one rate per agency, so it can't tell neighborhoods within a city (or within unincorporated Cobb or Gwinnett) apart. Rates are per resident, so places with few residents and many visitors (the airport, big shopping districts) look worse than daily life there suggests.</li></ul>
 <h3>Schools tab and zoned schools</h3>
@@ -367,7 +367,7 @@ const FACT=[
  {k:'pov',w:'w-pov',label:'Poverty rate',fmt:v=>v.toFixed(1)+'%',dir:()=>-1},
  {k:'ba',w:'w-ba',label:"Bachelor's or higher",fmt:v=>v.toFixed(0)+'%',dir:()=>1},
  {k:'own',w:'w-own',label:'Owner-occupied',fmt:v=>v.toFixed(0)+'%',dir:()=>1},
- {k:'sch',w:'w-sch',label:'Nearby school score',fmt:v=>v.toFixed(0)+' / 100',dir:()=>1},
+ {k:'sch',w:'w-sch',label:'Nearby school score',fmt:(v,t)=>v.toFixed(0)+' / 100'+(t&&t.sr?` (3 nearest, within ${t.sr} mi)`:''),dir:()=>1},
  {k:'cr',w:'w-cr',label:'Crime / 1,000',fmt:v=>v.toFixed(1),dir:()=>-1}
 ];
 const RAMP=['#ffffd9','#c7e9b4','#7fcdbb','#41b6c4','#1d91c0','#225ea8','#0c2c84'];
@@ -442,7 +442,7 @@ const tile=(lab,val,sub)=>`<div class="tile"><span>${lab}</span><b>${val}</b>${s
 function card(t){sel=t;const c=$('card');c.hidden=false;
   const zlink=k=>t.zv!=='2015–16'||k==='h';
   const zs=(k,lab)=>t.z&&t.z[k]&&t.z[k].length?`<div class="zl"><b>${lab}</b>${t.z[k].map((x,j)=>`<div>${zlink(k)?`<button type="button" class="zn link" data-k="${k}" data-j="${j}" title="Show this zone on the map">${x[0]}</button>`:x[0]} <span>${x[1]==null?'no score':x[1]+' / 100'}${t.z[k].length>1?' · '+x[2]+'% of area':''}</span></div>`).join('')}</div>`:'';
-  const rows=FACT.map(F=>`<tr><td>${F.label}</td><td>${t[F.k]==null?'n/a':F.fmt(t[F.k])}</td></tr>`).join('');
+  const rows=FACT.map(F=>`<tr><td>${F.label}</td><td>${t[F.k]==null?'n/a':F.fmt(t[F.k],t)}</td></tr>`).join('');
   const rk=(k,low)=>{const r=t['r_'+k];return r==null?'':low?`lower than ${Math.round(100-r)}% of areas`:`higher than ${Math.round(r)}% of areas`};
   const money=v=>v==null?'n/a':'$'+Math.round(v/1000)+'k';
   const hv=VS?VS.V.get(t):t.s,hc=VS?vcolor(t):stepC(t.s,SBR);
@@ -643,15 +643,16 @@ let PIN=null,pinM=null;
 const pinZip=()=>{const m=PIN&&PIN.a.match(/\b(\d{5})(?:-\d{4})?$/);return m?[m[1]]:PIN&&PIN.t&&PIN.t.zp?PIN.t.zp.slice(0,1):[]};
 function pinBox(t){if(!PIN||(t&&PIN.t!==t))return '';
   if(!('e' in PIN.z&&'m' in PIN.z&&'h' in PIN.z))return `<div class="pinbox"><b>${PIN.a}</b>${PIN.t?`In ${nameOf(PIN.t)}. `:''}Looking up zoned schools…</div>`;
-  const z=k=>PIN.z[k]?`${shortName(PIN.z[k].n)}${PIN.z[k].s==null?'':' ('+PIN.z[k].s+')'}`:'—';
+  // some systems split a level between two schools (e.g. a K-3 primary and a 4-5 elementary): list each
+  const z=k=>{const L=(PIN.za&&PIN.za[k]&&PIN.za[k].length?PIN.za[k]:PIN.z[k]?[PIN.z[k]]:[]);return L.length?L.map(x=>`${shortName(x.n)}${x.s==null?'':' ('+x.s+')'}`).join(' + '):'—'};
   return `<div class="pinbox"><b>${PIN.a}</b>${PIN.t?`In ${nameOf(PIN.t)}. `:''}Zoned for: ${z('e')} · ${z('m')} · ${z('h')}${homes(pinZip(),'Opens a search of this ZIP code on that site.')}<button type="button" class="link" id="pinclear">clear pin</button></div>`}
 function placePin(la,lo,label,move){const t=tractAt(la,lo);
   if(pinM)map.removeLayer(pinM);pinM=L.marker([la,lo],{icon:L.divIcon({className:'',html:'<div class="pin"></div>',iconSize:[0,0]}),keyboard:false,interactive:false,zIndexOffset:1000}).addTo(map);
   PIN={la,lo,a:label,t,z:{}};if(move){map.setView([la,lo],Math.max(map.getZoom(),14));if(PHONE.matches)map.panBy([0,sheetCover()/2],{animate:false})}
-  if(!t){$('smsg').hidden=false;$('smsg').textContent='That spot is outside the 14 counties on this map.'}
+  if(!t){$('smsg').hidden=false;$('smsg').textContent='That spot is outside the 15 counties on this map.'}
   else if(MODE!=='schools'){sel=t;draw()}
   saveSoon();
-  return Promise.all(['e','m','h'].map(k=>loadZ(k).then(Z=>{PIN.z[k]=Z.find(z=>pip(z.geo,lo,la))||null}))).then(()=>{
+  return Promise.all(['e','m','h'].map(k=>loadZ(k).then(Z=>{const all=Z.filter(z=>pip(z.geo,lo,la));PIN.z[k]=all[0]||null;(PIN.za=PIN.za||{})[k]=all}))).then(()=>{
     if(PIN.la!==la)return;
     if(MODE==='schools'){const z=sAt(la,lo);if(z)sPick(z);else $('card').innerHTML=pinBox(null)+'<div class="c">No zone shown here at this level and score cutoff.</div>'}
     else if(t)card(t)})}

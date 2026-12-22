@@ -41,13 +41,14 @@ def zone_rings(g):
             for poly in polys for ring in [poly.exterior, *poly.interiors]]
 API = "https://georgiacivicdata.org/api/v1/datasets"
 YEAR = 2027  # 2026-27
-# GOSA district codes for the map's 14 counties plus its four city systems.
+# GOSA district codes for the map's 15 counties plus its five city systems.
 # Newton County (707) is left out: no current zones are published.
 DISTRICTS = {
     "761": "Atlanta Public Schools", "628": "Cherokee", "631": "Clayton", "633": "Cobb",
     "638": "Coweta", "644": "DeKalb", "648": "Douglas", "656": "Fayette", "658": "Forsyth",
     "660": "Fulton", "667": "Gwinnett", "675": "Henry", "710": "Paulding", "722": "Rockdale",
     "773": "City Schools of Decatur", "781": "Marietta City", "764": "Buford City",
+    "608": "Bartow", "767": "Cartersville City",
 }
 KEEP_OLD_COUNTIES = {"Newton"}
 MIN_SHARE = 0.10  # list a zone for a tract if it covers at least 10% of its land

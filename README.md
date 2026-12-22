@@ -1,6 +1,6 @@
 # Atlanta Neighborhood Heat Map
 
-Interactive map of metro Atlanta Census tracts. Weight income, home values, poverty, education, homeownership, nearby school scores and county crime, and the map recolors by combined score.
+Interactive map of Census tracts in 15 metro Atlanta counties (the core 14 plus Bartow). Weight income, home values, poverty, education, homeownership, nearby school scores and county crime, and the map recolors by combined score.
 
 Static site: `index.html` loads `tracts.json` and the school zone overlays `es.json`, `ms.json` and `hs.json`. No build step. Deploys on Vercel as-is.
 
@@ -15,6 +15,8 @@ ZIP codes for the "See homes for sale here" links: Census 2020 ZCTA-to-tract rel
 Outline downloads (Schools tab): each school zone and feeder-area card, and the "All three" cutoff, can download outlines as KML (Google Earth, Google My Maps) or GeoJSON, built in the browser from the zone files. Zone outlines are simplified to about 30 m and kept valid by `zone_rings` in `scripts/update_zones.py`; `scripts/clean_zones.py` repairs existing zone files without downloading anything.
 
 Flood zones (Layers menu): FEMA National Flood Hazard Layer, drawn live in the browser from `hazards.fema.gov` with the page's own colors and no labels. Nothing is stored in this repo.
+Adding a county: `scripts/add_tracts.py <county FIPS> <name>` adds its tracts with the base numbers (ACS 2019–2023 income, home value, poverty, education and homeownership, population, outline and nearby school score), reproducing the method of the existing tracts. Then add its school districts to `update_zones.py` and the county to `update_crime.py`, and run the update scripts below. Bartow County (with Cartersville City Schools) was added this way.
+
 Place names: Census TIGER 2025 cities and Census-designated places (`scripts/update_places.py`).
 Address search: Esri World Geocoding Service, called from the visitor's browser.
 
@@ -28,6 +30,7 @@ When districts adopt new zones (Fulton, DeKalb and Atlanta Public Schools are re
 
 ```bash
 pip install shapely
+python3 scripts/add_tracts.py 13015 Bartow   # only when adding a county
 python3 scripts/update_zones.py
 python3 scripts/update_crime.py
 python3 scripts/update_demographics.py
