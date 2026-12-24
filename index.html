@@ -328,7 +328,7 @@ body.dt-picking .leaflet-container{cursor:crosshair}
     <ol id="top"></ol>
     </div>
 
-    <p class="note">Sources: Census, Georgia GOSA, FBI via Georgia Civic Data, NCES, Esri. <button type="button" class="link" id="about-open2">How the numbers work and their limits</button>.</p>
+    <p class="note">Sources: Census, Georgia GOSA, FBI via Georgia Civic Data, NCES, Atlanta Regional Commission, OpenStreetMap, Esri. <button type="button" class="link" id="about-open2">How the numbers work and their limits</button>.</p>
   </aside>
   <div class="mapwrap"><div id="map"></div><div id="msg">Loading tracts…</div>
     <div id="layers" class="layers" hidden><button type="button" class="lbtn" aria-expanded="false" aria-controls="lpanel">Layers</button>
@@ -373,7 +373,7 @@ body.dt-picking .leaflet-container{cursor:crosshair}
 <li>"See homes for sale here" links open a search for the area's ZIP codes (2020 Census ZIP code areas covering at least 20% of the area) on Zillow, Redfin and Realtor.com. This map does not show or store listings; those sites are not affiliated with it.</li>
 <li>Address search uses Esri's World Geocoding Service. The pin's zoned schools come from the zone maps above and can be wrong near a zone edge.</li></ul>
 <h3>Map</h3>
-<ul><li>Drive times: estimated from the OpenStreetMap road network (via Overture Maps, December 2026). Off-peak speeds use posted limits, or typical limits for the road type, with allowance for lights and turns. Rush hour slows each road by a fixed factor: freeways 30–80% slower and main roads 15–45% slower, more toward downtown, roughly in line with published Atlanta congestion averages. Times are from the starting point to the center of each area. Real trips vary with crashes, weather, school traffic and direction of travel, so treat these as a rough guide, not live traffic.</li><li>Background maps: Esri, HERE, Garmin, USGS, NGA, EPA, USDA, NPS, Maxar, Earthstar Geographics. Map library: Leaflet.</li><li>Flood zones (Layers menu): FEMA National Flood Hazard Layer, drawn live from FEMA's map server. Pink is the high-risk "100-year" floodplain (a 1% chance of flooding each year, where lenders require flood insurance). Orange is the moderate "500-year" zone (0.2% a year). Dark hatching marks the floodway, the stream channel itself. Flood zones show once you zoom in to neighborhood level. Maps can be years old and miss local drainage flooding. Confirm with FEMA's Flood Map Service Center and an insurer.</li></ul>
+<ul><li>Drive times: estimated from the OpenStreetMap road network (via Overture Maps, December 2026). Off-peak speeds use posted limits, or typical limits for the road type, with allowance for lights and turns. Rush-hour times use the Atlanta Regional Commission's measured peak-period Travel Time Index (from INRIX speed data, about 2024) for 344 interstate, expressway and main-road corridors; roads on a corridor take its own slowdown, and other main roads take ARC's typical slowdown for their road type and distance from downtown (for example, main roads about 50–70% slower at rush hour, interstates about 25–55%). Local streets get an assumed 5–10%. ARC data: <a href="https://opendata.atlantaregional.com/" target="_blank" rel="noopener">Atlanta Regional Commission</a>, CC BY 4.0. One value covers both rush hours and both directions. Times are from the starting point to the center of each area. Real trips vary with crashes, weather, school traffic and direction of travel, so treat these as a rough guide, not live traffic.</li><li>Background maps: Esri, HERE, Garmin, USGS, NGA, EPA, USDA, NPS, Maxar, Earthstar Geographics. Map library: Leaflet.</li><li>Flood zones (Layers menu): FEMA National Flood Hazard Layer, drawn live from FEMA's map server. Pink is the high-risk "100-year" floodplain (a 1% chance of flooding each year, where lenders require flood insurance). Orange is the moderate "500-year" zone (0.2% a year). Dark hatching marks the floodway, the stream channel itself. Flood zones show once you zoom in to neighborhood level. Maps can be years old and miss local drainage flooding. Confirm with FEMA's Flood Map Service Center and an insurer.</li></ul>
 </dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -772,24 +772,23 @@ let lastTap=null;
   bar.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{if(PHONE.matches&&SHEET==='peek')setSheet('half')}));
 })();
 // --- drive time: Dijkstra over an OpenStreetMap road network (roads.bin.gz, scripts/build_roads.py)
-// Off-peak times come from speed limits (or typical ones by road type) less signal delay. Rush hour
-// slows each road by type, more the closer it is to downtown: estimates, not traffic records.
+// Off-peak times come from speed limits (or typical ones by road type) less signal delay. Rush-hour
+// times use the Atlanta Regional Commission's measured peak Travel Time Index (INRIX data) for its
+// 362 corridors, and ARC's medians by road type elsewhere: estimates, not live traffic.
 const DRV={ready:false,net:null,from:null,peak:0,grid:null,pick:false,layer:null,busy:false};
 const DT_C=[33.749,-84.388],DT_BOX=[-85.25,33.15,-83.6,34.5],DT_DX=.0025,DT_DY=.002,ACCESS_MPS=6.7; // 15 mph to reach a road
 const DT_W=Math.ceil((DT_BOX[2]-DT_BOX[0])/DT_DX),DT_H=Math.ceil((DT_BOX[3]-DT_BOX[1])/DT_DY);
-function rushFactor(ty,la,lo){const d=Math.hypot((la-DT_C[0])*69,(lo-DT_C[1])*57.4),w=Math.min(1,Math.max(0,(35-d)/25));
-  return ty<=1?1.3+.5*w:ty<=5?1.15+.3*w:ty===6?1.1+.2*w:1.05}
 async function dtLoad(){if(DRV.net)return DRV.net;
   const r=await fetch('roads.bin.gz');if(!r.ok)throw new Error('roads '+r.status);let buf=new Uint8Array(await r.arrayBuffer());
   if(buf[0]===0x1f&&buf[1]===0x8b)buf=new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   const dv=new DataView(buf.buffer,buf.byteOffset),N=dv.getUint32(0,true),E=dv.getUint32(4,true);let o=8;
   const rd=(T,n,sz)=>{const a=new T(n);for(let i=0;i<n;i++)a[i]=sz===4?(T===Int32Array?dv.getInt32(o+4*i,true):dv.getUint32(o+4*i,true)):sz===2?dv.getUint16(o+2*i,true):buf[o+i];o+=n*sz;return a};
-  const lon=rd(Int32Array,N,4),lat=rd(Int32Array,N,4),fr=rd(Uint32Array,E,4),to=rd(Uint32Array,E,4),sec=rd(Uint16Array,E,2),ty=rd(Uint8Array,E,1),dir=rd(Uint8Array,E,1);
+  const lon=rd(Int32Array,N,4),lat=rd(Int32Array,N,4),fr=rd(Uint32Array,E,4),to=rd(Uint32Array,E,4),sec=rd(Uint16Array,E,2),rush=rd(Uint16Array,E,2),ty=rd(Uint8Array,E,1),dir=rd(Uint8Array,E,1);
   // adjacency (CSR) with both directions where allowed, off-peak and rush-hour weights
   const deg=new Uint32Array(N+1);for(let i=0;i<E;i++){deg[fr[i]+1]++;if(!dir[i])deg[to[i]+1]++}
   for(let i=0;i<N;i++)deg[i+1]+=deg[i];const M=deg[N],nb=new Uint32Array(M),w0=new Float32Array(M),w1=new Float32Array(M),pos=deg.slice(0,N);
-  for(let i=0;i<E;i++){const a=fr[i],b=to[i],f=rushFactor(ty[i],(lat[a]+lat[b])/2e5,(lon[a]+lon[b])/2e5);
-    let k=pos[a]++;nb[k]=b;w0[k]=sec[i];w1[k]=sec[i]*f;if(!dir[i]){k=pos[b]++;nb[k]=a;w0[k]=sec[i];w1[k]=sec[i]*f}}
+  for(let i=0;i<E;i++){const a=fr[i],b=to[i];
+    let k=pos[a]++;nb[k]=b;w0[k]=sec[i];w1[k]=rush[i];if(!dir[i]){k=pos[b]++;nb[k]=a;w0[k]=sec[i];w1[k]=rush[i]}}
   return DRV.net={N,lon,lat,off:deg,nb,w:[w0,w1]}}
 function dtRun(){const g=DRV.net,{N,lon,lat,off,nb}=g,W=g.w[DRV.peak],la=DRV.from.la,lo=DRV.from.lo,k=Math.cos(la*Math.PI/180);
   const D=new Float32Array(N).fill(Infinity);
@@ -837,14 +836,14 @@ function dtUI(){$('dt-from').textContent=DRV.from?DRV.from.label:'no starting po
 async function dtSet(from){DRV.from=from;DRV.pick=false;dtUI();if(!from){DRV.ready=false;dtPaint();if(DRV.mk){map.removeLayer(DRV.mk);DRV.mk=null}redraw();saveSoon();return}
   $('dt-msg').textContent='Loading roads…';try{await dtLoad()}catch(e){$('dt-msg').textContent='Drive times are unavailable right now.';return}
   $('dt-msg').textContent='Working out drive times…';await new Promise(r=>setTimeout(r,20));dtRun();dtPaint();
-  $('dt-msg').textContent=`Grayed-out areas are more than ${$('dt-max').value} minutes away at ${dtWhen()}. Estimates from OpenStreetMap roads and typical Atlanta congestion, not live traffic.`;redraw();saveSoon()}
+  $('dt-msg').textContent=`Grayed-out areas are more than ${$('dt-max').value} minutes away at ${dtWhen()}. Estimates from OpenStreetMap roads and ARC congestion data, not live traffic.`;redraw();saveSoon()}
 function redraw(){if(MODE!=='schools')draw()}
 function dtTake(e){if(!DRV.pick)return false;if(e.originalEvent)L.DomEvent.stop(e);dtSet({la:e.latlng.lat,lo:e.latlng.lng,label:'the spot you picked'});return true}
 $('dt-pin').addEventListener('click',()=>{if(PIN)dtSet({la:PIN.la,lo:PIN.lo,label:PIN.a.split(',')[0]})});
 $('dt-pick').addEventListener('click',()=>{DRV.pick=!DRV.pick;dtUI();if(DRV.pick&&PHONE.matches)setSheet('peek')});
 $('dt-clear').addEventListener('click',()=>dtSet(null));
 $('dt-when').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||+b.dataset.p===DRV.peak)return;DRV.peak=+b.dataset.p;dtUI();if(DRV.from)dtSet(DRV.from)});
-$('dt-max').addEventListener('input',()=>{dtUI();if(DRV.ready){dtPaint();$('dt-msg').textContent=`Grayed-out areas are more than ${$('dt-max').value} minutes away at ${dtWhen()}. Estimates from OpenStreetMap roads and typical Atlanta congestion, not live traffic.`;if($('dt-hide').checked)draw()}});
+$('dt-max').addEventListener('input',()=>{dtUI();if(DRV.ready){dtPaint();$('dt-msg').textContent=`Grayed-out areas are more than ${$('dt-max').value} minutes away at ${dtWhen()}. Estimates from OpenStreetMap roads and ARC congestion data, not live traffic.`;if($('dt-hide').checked)draw()}});
 $('dt-hide').addEventListener('change',()=>{if(MODE!=='schools')draw();saveSoon()});
 // --- about panel
 ['about-open','about-open2'].forEach(i=>$(i).addEventListener('click',()=>$('about').showModal()));

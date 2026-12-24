@@ -8,12 +8,13 @@ intersections are merged into one edge, so the file holds only intersections and
 Each edge gets an off-peak travel time from its length and an effective speed: the posted
 limit where OpenStreetMap has one, else a typical limit for the road type, reduced for
 signals and turns on surface streets (see SPEED). The page applies rush-hour slowdowns
-by road type and distance from downtown at run time.
+from the Atlanta Regional Commission's corridor congestion data (see RUSH below).
 
 roads.bin.gz is gzip; inside (little-endian):
   uint32 node count N, uint32 edge count E
   N x int32 lon*1e5, N x int32 lat*1e5
-  E x uint32 from, E x uint32 to, E x uint16 off-peak seconds (capped), E x uint8 road type,
+  E x uint32 from, E x uint32 to, E x uint16 off-peak seconds, E x uint16 rush-hour seconds (capped),
+  E x uint8 road type,
   E x uint8 direction (0 both ways, 1 from->to only)
 
 Usage: python3 scripts/build_roads.py [segments.parquet]   (needs: pip install pyarrow shapely)
@@ -35,6 +36,102 @@ TYPES = ["motorway", "motorway_link", "trunk", "trunk_link", "primary", "seconda
 SPEED = {"motorway": (65, 0.95), "motorway_link": (40, 0.8), "trunk": (55, 0.85),
          "trunk_link": (35, 0.8), "primary": (45, 0.75), "secondary": (40, 0.75),
          "tertiary": (35, 0.8), "unclassified": (30, 0.8), "residential": (25, 0.8)}
+# Rush hour. The Atlanta Regional Commission measured the peak-period Travel Time Index (rush-hour
+# travel time / free-flow travel time, from INRIX speed data) for 362 corridors: interstates,
+# expressways and main roads (dataset "Corridors_05292024", CC BY 4.0). A road on one of those
+# corridors gets that corridor's index. Other roads get ARC's median index for their road type at
+# their distance from downtown (5, 15, 25, 35+ miles; interpolated between). Local streets, which
+# ARC does not cover, get an assumed small slowdown.
+ARC_URL = ("https://services1.arcgis.com/Ug5xGQbHsD8zuZzM/arcgis/rest/services/Corridors_05292024/"
+           "FeatureServer/0/query?where=1%3D1&outFields=Corridor,TTI,FACTYPE&outSR=4326&f=geojson")
+DOWNTOWN = (-84.388, 33.749)
+RUSH = {  # median ARC index by distance band 5 / 15 / 25 / 35+ miles
+    "motorway": (1.44, 1.54, 1.39, 1.27),        # Interstate Freeway
+    "trunk": (1.40, 1.40, 1.25, 1.25),           # Expressway / Parkway (few corridors)
+    "primary": (1.64, 1.60, 1.58, 1.48),         # Principal arterial
+    "secondary": (1.68, 1.54, 1.54, 1.40),       # Minor arterial
+    "tertiary": (1.50, 1.45, 1.35, 1.30),        # Collector (few corridors; smoothed)
+    "unclassified": (1.10, 1.08, 1.05, 1.05),    # assumed
+    "residential": (1.10, 1.08, 1.05, 1.05),     # assumed
+}
+RUSH["motorway_link"], RUSH["trunk_link"] = RUSH["motorway"], RUSH["trunk"]
+MATCH = {  # which ARC facility types a road type may take a corridor index from
+    "motorway": {"Interstate Freeway", "Expressway"},
+    "trunk": {"Expressway", "Parkway", "Principal arterial", "Interstate Freeway"},
+    "primary": {"Principal arterial", "Minor arterial", "Parkway", "Expressway"},
+    "secondary": {"Principal arterial", "Minor arterial", "Collector", "Parkway"},
+    "tertiary": {"Minor arterial", "Collector"},
+}
+
+
+def local(lon, lat):  # metres east / north of downtown
+    return ((lon - DOWNTOWN[0]) * 111320 * math.cos(math.radians(33.75)), (lat - DOWNTOWN[1]) * 111320)
+
+
+def band_factor(ty, lon, lat):
+    d = math.hypot(*local(lon, lat)) / 1609.34
+    v = RUSH[ty]
+    if d <= 5:
+        return v[0]
+    if d >= 35:
+        return v[3]
+    i = int((d - 5) // 10)
+    u = (d - 5 - 10 * i) / 10
+    return v[i] + u * (v[i + 1] - v[i])
+
+
+class Corridors:
+    """ARC corridor lines, split into straight pieces, for matching road edges to them."""
+
+    def __init__(self):
+        import urllib.request
+        from shapely import STRtree
+        from shapely.geometry import LineString
+        gj = json.load(urllib.request.urlopen(ARC_URL, timeout=120))
+        self.segs, self.info = [], []
+        used = 0
+        for f in gj["features"]:
+            p, g = f["properties"], f["geometry"]
+            tti = p.get("TTI")
+            if not g or tti is None or not (1.0 <= tti <= 2.5) or "HOV" in (p.get("FACTYPE") or ""):
+                continue  # HOV / express lanes and a few corridors with missing or broken values
+            used += 1
+            parts = g["coordinates"] if g["type"] == "MultiLineString" else [g["coordinates"]]
+            for part in parts:
+                pts = [local(*c[:2]) for c in part]
+                for a, b in zip(pts, pts[1:]):
+                    if a != b:
+                        self.segs.append(LineString([a, b]))
+                        self.info.append((tti, p["FACTYPE"], p["Corridor"]))
+        self.tree = STRtree(self.segs)
+        print("ARC corridors used:", used, "of", len(gj["features"]))
+
+    def factor(self, ty, p0, p1):
+        """The index of the ARC corridor this edge runs along, or None."""
+        from shapely.geometry import Point
+        if ty not in MATCH:
+            return None
+        a, b = local(*p0), local(*p1)
+        mid = Point((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        if L < 1:
+            return None
+        best = None
+        for k in self.tree.query(mid, predicate="dwithin", distance=35):
+            tti, fac, _ = self.info[k]
+            if fac not in MATCH[ty]:
+                continue
+            (x0, y0), (x1, y1) = self.segs[k].coords
+            l2 = math.hypot(x1 - x0, y1 - y0)
+            cos = abs((b[0] - a[0]) * (x1 - x0) + (b[1] - a[1]) * (y1 - y0)) / (L * l2)
+            if cos < 0.85:
+                continue  # crossing street, not this corridor
+            d = self.segs[k].distance(mid)
+            if best is None or d < best[0]:
+                best = (d, tti)
+        return best and best[1]
+
+
 CLASSES = {"motorway", "trunk", "primary", "secondary", "tertiary", "unclassified",
            "residential", "living_street"}
 
@@ -129,7 +226,7 @@ def merge(raw):
             new = [e[0] if e[1] == n else e[1], f[0] if f[1] == n else f[1]]
         if new[0] == new[1]:
             continue
-        raw[i] = [new[0], new[1], e[2] + f[2], e[3], e[4]]
+        raw[i] = [new[0], new[1], e[2] + f[2], e[3], e[4], e[5] + f[5]]
         dead.add(j)
         for m in (f[0], f[1]):
             if m != n:
@@ -169,7 +266,9 @@ def main(src=None):
             coords.append(xy)
         return nid[cid]
 
-    raw = []  # (a, b, miles, type, dir)
+    arc = Corridors()
+    matched, miles_by = {}, {}
+    raw = []  # (a, b, off-peak seconds, type, dir, rush seconds)
     for r in rows:
         ow = one_way(r["access_restrictions"])
         if ow is None:
@@ -202,10 +301,21 @@ def main(src=None):
             if a == b:
                 continue
             mph = (lim or SPEED[ty][0]) * SPEED[ty][1]
-            raw.append([a, b, d * 3600 / mph, TYPES.index(ty), 0] if ow == 0 else
-                       [a, b, d * 3600 / mph, TYPES.index(ty), 1] if ow == 1 else
-                       [b, a, d * 3600 / mph, TYPES.index(ty), 1])
+            p0, p1 = coords[a], coords[b]
+            f = arc.factor(ty, p0, p1)
+            if f:
+                matched[ty] = matched.get(ty, 0) + d
+            else:
+                f = band_factor(ty, (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2)
+            miles_by[ty] = miles_by.get(ty, 0) + d
+            sec = d * 3600 / mph
+            raw.append([a, b, sec, TYPES.index(ty), 0, sec * f] if ow == 0 else
+                       [a, b, sec, TYPES.index(ty), 1, sec * f] if ow == 1 else
+                       [b, a, sec, TYPES.index(ty), 1, sec * f])
     print("nodes", len(coords), "edges", len(raw))
+    for ty in TYPES:
+        if miles_by.get(ty):
+            print(f"  {ty}: {miles_by[ty]:.0f} mi, {100 * matched.get(ty, 0) / miles_by[ty]:.0f}% on an ARC corridor")
 
     edges = merge(raw)
     edges = prune(edges)
@@ -241,6 +351,7 @@ def main(src=None):
     out += struct.pack(f"<{E}I", *[keep[e[0]] for e in edges])
     out += struct.pack(f"<{E}I", *[keep[e[1]] for e in edges])
     out += struct.pack(f"<{E}H", *[min(65535, max(1, round(e[2]))) for e in edges])
+    out += struct.pack(f"<{E}H", *[min(65535, max(1, round(e[5]))) for e in edges])
     out += bytes(e[3] for e in edges)
     out += bytes(e[4] for e in edges)
     import gzip
