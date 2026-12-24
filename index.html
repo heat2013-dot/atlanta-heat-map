@@ -201,6 +201,7 @@ dialog .x{border:0;background:var(--fill);border-radius:999px;padding:4px 12px;f
 .dtg{display:flex;flex-direction:column;gap:8px}.dtfrom{font-size:13px;color:var(--mute)}.dtfrom b{color:var(--ink,#1d1d1f);font-weight:600}
 .dtbtns{display:flex;flex-wrap:wrap;gap:6px}.dtg .pill{border:0;border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc);cursor:pointer}
 .dtg .pill[aria-pressed=true]{background:var(--acc);color:#fff}.dtg .pill:disabled{opacity:.45;cursor:default}
+.wkm span{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#1d1d1f;color:#fff;font:600 11px/1 -apple-system,system-ui,sans-serif;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}.wk{margin-top:8px}.wkl{font-size:13px;color:var(--mute)}.wkl div{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--ink,#1d1d1f);padding:2px 0}.wkl button{border:0;background:none;color:var(--mute);font-size:15px;cursor:pointer;padding:0 4px}
 .chk{display:flex;gap:8px;align-items:center;font-size:13px}.dtl{margin:6px 0 0;font-size:13px;color:var(--ink,#1d1d1f)}.dtl b{font-weight:600}
 body.dt-picking .leaflet-container{cursor:crosshair}
 .card table+.homes{margin-top:14px}
@@ -311,6 +312,11 @@ body.dt-picking .leaflet-container{cursor:crosshair}
       <input type="range" id="w-sch" min="0" max="10" value="6"><div class="hint">Average Georgia CCRPI score (2025) of the area's zoned elementary, middle and high schools (2026–27 attendance zones).</div></div>
     <div class="f"><div class="row"><label for="w-cr">Low crime</label><output id="o-cr">4</output></div>
       <input type="range" id="w-cr" min="0" max="10" value="4"><div class="hint">Major crimes per 1,000 residents reported to the police that cover the area: city police inside city limits, county police or sheriff elsewhere (FBI, 2025). One rate per city, so it can't separate neighborhoods within a city.</div></div>
+    <div class="f"><div class="row"><label for="w-cm">Commute</label><output id="o-cm">0</output></div>
+      <input type="range" id="w-cm" min="0" max="10" value="0"><div class="hint">Estimated drive time from each area to your work location (or the two commutes added together, for two jobs). Uses the same road estimates as the Drive tab.</div>
+      <div class="dtg wk"><div id="wk-list" class="wkl">Add a work location to use this.</div>
+        <div class="dtbtns"><button type="button" class="pill" id="wk-pin">Add searched address</button><button type="button" class="pill" id="wk-pick" aria-pressed="false">Pick on map</button></div>
+        <div class="seg" id="wk-when" role="group" aria-label="Commute time of day"><button data-p="1" class="on" aria-pressed="true">Rush hour</button><button data-p="0" aria-pressed="false">Off-peak</button></div></div></div>
     </div>
     </div>
 
@@ -375,7 +381,7 @@ body.dt-picking .leaflet-container{cursor:crosshair}
 <li>"See homes for sale here" links open a search for the area's ZIP codes (2020 Census ZIP code areas covering at least 20% of the area) on Zillow, Redfin and Realtor.com. This map does not show or store listings; those sites are not affiliated with it.</li>
 <li>Address search uses Esri's World Geocoding Service. The pin's zoned schools come from the zone maps above and can be wrong near a zone edge.</li></ul>
 <h3>Map</h3>
-<ul><li>Drive times: estimated from the OpenStreetMap road network (via Overture Maps, December 2026). Off-peak speeds use posted speed limits from OpenStreetMap, filled in from the federal Highway Performance Monitoring System data Georgia DOT reports to FHWA (2018) where OpenStreetMap has none; roads with no known limit take the typical posted limit for their road type and distance from downtown. Speeds are then reduced for lights and turns. Rush-hour times use the Atlanta Regional Commission's measured peak-period Travel Time Index (from INRIX speed data, about 2024) for 344 interstate, expressway and main-road corridors; roads on a corridor take its own slowdown, and other main roads take ARC's typical slowdown for their road type and distance from downtown (for example, main roads about 50–70% slower at rush hour, interstates about 25–55%). Local streets get an assumed 5–10%. ARC data: <a href="https://opendata.atlantaregional.com/" target="_blank" rel="noopener">Atlanta Regional Commission</a>, CC BY 4.0. One value covers both rush hours and both directions. Times are from the starting point to the center of each area. Real trips vary with crashes, weather, school traffic and direction of travel, so treat these as a rough guide, not live traffic.</li><li>Background maps: Esri, HERE, Garmin, USGS, NGA, EPA, USDA, NPS, Maxar, Earthstar Geographics. Map library: Leaflet.</li><li>Flood zones (Layers menu): FEMA National Flood Hazard Layer, drawn live from FEMA's map server. Pink is the high-risk "100-year" floodplain (a 1% chance of flooding each year, where lenders require flood insurance). Orange is the moderate "500-year" zone (0.2% a year). Dark hatching marks the floodway, the stream channel itself. Flood zones show once you zoom in to neighborhood level. Maps can be years old and miss local drainage flooding. Confirm with FEMA's Flood Map Service Center and an insurer.</li></ul>
+<ul><li>Commute: add one or two work locations under the Commute slider. Each area's commute is the estimated drive time from its center to each workplace (two commutes are added together), using the drive-time estimates described below; areas more than 2 hours away count as 150 minutes.</li><li>Drive times: estimated from the OpenStreetMap road network (via Overture Maps, December 2026). Off-peak speeds use posted speed limits from OpenStreetMap, filled in from the federal Highway Performance Monitoring System data Georgia DOT reports to FHWA (2018) where OpenStreetMap has none; roads with no known limit take the typical posted limit for their road type and distance from downtown. Speeds are then reduced for lights and turns. Rush-hour times use the Atlanta Regional Commission's measured peak-period Travel Time Index (from INRIX speed data, about 2024) for 344 interstate, expressway and main-road corridors; roads on a corridor take its own slowdown, and other main roads take ARC's typical slowdown for their road type and distance from downtown (for example, main roads about 50–70% slower at rush hour, interstates about 25–55%). Local streets get an assumed 5–10%. ARC data: <a href="https://opendata.atlantaregional.com/" target="_blank" rel="noopener">Atlanta Regional Commission</a>, CC BY 4.0. One value covers both rush hours and both directions. Times are from the starting point to the center of each area. Real trips vary with crashes, weather, school traffic and direction of travel, so treat these as a rough guide, not live traffic.</li><li>Background maps: Esri, HERE, Garmin, USGS, NGA, EPA, USDA, NPS, Maxar, Earthstar Geographics. Map library: Leaflet.</li><li>Flood zones (Layers menu): FEMA National Flood Hazard Layer, drawn live from FEMA's map server. Pink is the high-risk "100-year" floodplain (a 1% chance of flooding each year, where lenders require flood insurance). Orange is the moderate "500-year" zone (0.2% a year). Dark hatching marks the floodway, the stream channel itself. Flood zones show once you zoom in to neighborhood level. Maps can be years old and miss local drainage flooding. Confirm with FEMA's Flood Map Service Center and an insurer.</li></ul>
 </dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -386,7 +392,8 @@ const FACT=[
  {k:'ba',w:'w-ba',label:"Bachelor's or higher",fmt:v=>v.toFixed(0)+'%',dir:()=>1},
  {k:'own',w:'w-own',label:'Owner-occupied',fmt:v=>v.toFixed(0)+'%',dir:()=>1},
  {k:'sch',w:'w-sch',label:'Zoned school score',fmt:v=>v.toFixed(0)+' / 100',dir:()=>1},
- {k:'cr',w:'w-cr',label:'Crime / 1,000',fmt:v=>v.toFixed(1),dir:()=>-1}
+ {k:'cr',w:'w-cr',label:'Crime / 1,000',fmt:v=>v.toFixed(1),dir:()=>-1},
+ {k:'cm',w:'w-cm',label:'Commute',fmt:v=>v>=150?'2+ hours':Math.round(v)+' min',dir:()=>-1}
 ];
 const RAMP=['#ffffd9','#c7e9b4','#7fcdbb','#41b6c4','#1d91c0','#225ea8','#0c2c84'];
 const STEP=['#edf8b1','#a1dab4','#41b6c4','#2c7fb8','#253494'];
@@ -436,9 +443,9 @@ const $=i=>document.getElementById(i);
 const nameOf=t=>(t.pl||t.c+' County')+' · Tract '+t.t;
 function hex(h){return [1,3,5].map(i=>parseInt(h.substr(i,2),16))}
 function ramp(t){const n=RAMP.length-1,x=Math.max(0,Math.min(1,t))*n,i=Math.min(n-1,Math.floor(x)),f=x-i,a=hex(RAMP[i]),b=hex(RAMP[i+1]);return 'rgb('+a.map((v,j)=>Math.round(v+(b[j]-v)*f)).join(',')+')'}
-function pctRanks(){FACT.forEach(F=>{const vals=T.map(t=>t[F.k]).filter(v=>v!=null).sort((a,b)=>a-b),n=vals.length;
+function pctRanks(only){FACT.filter(F=>!only||F.k===only).forEach(F=>{const vals=T.map(t=>t[F.k]).filter(v=>v!=null).sort((a,b)=>a-b),n=vals.length;
   T.forEach(t=>{const v=t[F.k];if(v==null){t['r_'+F.k]=null;return}let lo=0,hi=n;while(lo<hi){const m=(lo+hi)>>1;if(vals[m]<v)lo=m+1;else hi=m}let lo2=lo,hi2=n;while(lo2<hi2){const m=(lo2+hi2)>>1;if(vals[m]<=v)lo2=m+1;else hi2=m}t['r_'+F.k]=((lo+lo2)/2)/n*100})})}
-function score(){const ws=FACT.map(F=>({F,w:+$(F.w).value,d:F.dir()})).filter(x=>x.w>0);
+function score(){const ws=FACT.map(F=>({F,w:+$(F.w).value,d:F.dir()})).filter(x=>x.w>0&&(x.F.k!=='cm'||WORK.ready));
   const cty=$('cty').value;
   T.forEach(t=>{t.hidden=!!(cty&&t.c!==cty);
     if(!ws.length){t.s=null;return}
@@ -452,7 +459,7 @@ function draw(){score();const mn=VS?0:+$("minscore").value;T.forEach(t=>{if(mn>0
     L.setStyle(fc==null?{fillColor:'#b9bec6',fillOpacity:op*.53,color:'#fff',weight:.4}:{fillColor:fc,fillOpacity:op,color:'#fff',weight:.4})});
   if(sel&&!sel.hidden){sel.layer.setStyle({weight:2.5,color:'#1c2430'});sel.layer.bringToFront()}
   const top=T.filter(t=>!t.hidden&&t.s!=null).sort((a,b)=>b.s-a.s).slice(0,15);
-  $('top').innerHTML=top.map(t=>`<li data-g="${t.g}" tabindex="0" role="button" class="${sel&&sel.g===t.g?'sel':''}"><div class="nm"><b title="${nameOf(t)}">${nameOf(t)}</b><span>${t.c} Co. · ${DRV.ready&&dtMin(t)!=null?dtMin(t)+' min · ':''}${t.inc?'$'+Math.round(t.inc/1000)+'k income':'—'} · ${t.hv?'$'+Math.round(t.hv/1000)+'k home':'—'}</span></div><div class="sc">${Math.round(t.s)}</div></li>`).join('');
+  $('top').innerHTML=top.map(t=>`<li data-g="${t.g}" tabindex="0" role="button" class="${sel&&sel.g===t.g?'sel':''}"><div class="nm"><b title="${nameOf(t)}">${nameOf(t)}</b><span>${t.c} Co. · ${WORK.ready&&t.cm!=null?(t.cm>=150?'2h+':Math.round(t.cm)+' min')+' commute · ':DRV.ready&&dtMin(t)!=null?dtMin(t)+' min · ':''}${t.inc?'$'+Math.round(t.inc/1000)+'k income':'—'} · ${t.hv?'$'+Math.round(t.hv/1000)+'k home':'—'}</span></div><div class="sc">${Math.round(t.s)}</div></li>`).join('');
   $('topn').textContent=top.length?'(top '+top.length+')':'';
   if(sel&&MODE!=='schools')card(sel);saveSoon()}
 const OPEN=new Set();
@@ -473,7 +480,7 @@ function card(t){sel=t;const c=$('card');c.hidden=false;
   const crime=t.cs?`<div class="c">${t.cs.map(x=>`${x[0]}: ${x[2].toFixed(1)} per 1,000 (${x[1]})${t.cs.length>1?' · '+x[3]+'% of area':''}`).join('<br>')}</div>`:'';
   const res=`<div class="c">${t.kid==null?'':`${Math.round(t.kid)}% under 18 · ${Math.round(t.sen)}% 65+ · `}${t.den==null?'':`${t.den.toLocaleString()} people per sq mi`}${t.dm&&t.dm.r?`<br>${RN.map((n,i)=>`${n} ${Math.round(t.dm.r[i])}%`).join(' · ')}${t.dm.fb==null?'':` · foreign-born ${Math.round(t.dm.fb)}%`}`:''}</div>`;
   const schools=`<div class="c">${t.zv||'2015–16'} zones · 2025 CCRPI score</div>${zs('e','Elementary')}${zs('m','Middle')}${zs('h','High')}`;
-  c.innerHTML=`${pinBox(t)}<button type="button" class="cx" aria-label="Deselect this area" title="Deselect (Esc)">✕</button><h3>${nameOf(t)}</h3><div class="c" style="margin:0">${t.c} County · ${t.p.toLocaleString()} residents</div>${dtLine(t)}${hero}${tiles}${homes(t.zp,t.zp&&t.zp.length>1?'This area spans more than one ZIP code. Each link opens that ZIP on the site, which can reach beyond this area.':'Opens a search of this ZIP code on that site. The ZIP can reach beyond this area.')}${sec('sch','Zoned schools',schools)}${sec('all','All numbers',`<table>${rows}</table>`)}${sec('cr','Crime source',crime)}${sec('res','Who lives here',res)}<a class="aerial" href="https://www.google.com/maps/@${t.la},${t.lo},16z/data=!3m1!1e3" target="_blank" rel="noopener">View aerial imagery ↗</a>`}
+  c.innerHTML=`${pinBox(t)}<button type="button" class="cx" aria-label="Deselect this area" title="Deselect (Esc)">✕</button><h3>${nameOf(t)}</h3><div class="c" style="margin:0">${t.c} County · ${t.p.toLocaleString()} residents</div>${dtLine(t)}${workLine(t)}${hero}${tiles}${homes(t.zp,t.zp&&t.zp.length>1?'This area spans more than one ZIP code. Each link opens that ZIP on the site, which can reach beyond this area.':'Opens a search of this ZIP code on that site. The ZIP can reach beyond this area.')}${sec('sch','Zoned schools',schools)}${sec('all','All numbers',`<table>${rows}</table>`)}${sec('cr','Crime source',crime)}${sec('res','Who lives here',res)}<a class="aerial" href="https://www.google.com/maps/@${t.la},${t.lo},16z/data=!3m1!1e3" target="_blank" rel="noopener">View aerial imagery ↗</a>`}
 function deselect(){
   if(MODE==='schools'){if(!sSel)return;if(sSel._pg)sSel._pg.setStyle(sSel.parts?cBase(sSel):{color:'#fff',weight:1});if(sSel.el)sSel.el.classList.remove('on');sSel=null;
     document.querySelectorAll('#stop li.sel').forEach(li=>li.classList.remove('sel'));
@@ -509,7 +516,9 @@ function init(data){T=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,minZo
   if(ST.p){const [la,lo]=ST.p.split(',').map(Number);placePin(la,lo,ST.a||'Searched location',false)}
   if(ST.s)done.then(()=>{const z=sList().find(z=>z.n===ST.s&&z._pg);if(z)sPick(z)});
   if(ST.d){const d=ST.d.split(',').map(Number);if(d[0]&&d[1]){DRV.peak=d[2]?1:0;$('dt-hide').checked=!!d[3];dtSet({la:d[0],lo:d[1],label:ST.dl||'a saved spot'})}}
-  dtUI();READY=true}
+  if(ST.w){const parts=ST.w.split(';'),labs=(ST.wl||'').split('|');if(parts[parts.length-1]==='0'){WORK.peak=0;parts.pop()}
+    WORK.places=parts.map((x,i)=>{const [la,lo]=x.split(',').map(Number);return {la,lo,label:labs[i]||'Work location'}}).filter(p=>p.la&&p.lo).slice(0,2);if(WORK.places.length)workCompute()}
+  workList();dtUI();READY=true}
 function draw1(t){if(t.hidden)return;t.layer.setStyle(t.s==null?{color:'#fff',weight:.4}:{color:'#fff',weight:.4})}
 FACT.forEach(F=>$(F.w).addEventListener('input',()=>{$('o-'+F.k).textContent=$(F.w).value;draw()}));
 ['d-hv','cty'].forEach(i=>$(i).addEventListener('change',draw));
@@ -695,7 +704,7 @@ $('sform').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value
     $('sres').onclick=e=>{const li=e.target.closest('li');if(li)go(C[+li.dataset.i])}})
   .catch(()=>{$('smsg').textContent='Search is unavailable right now.'})});
 // --- shareable links: the view lives in the URL after #
-const CTRL=['w-inc','w-hv','d-hv','w-pov','w-ba','w-own','w-sch','w-cr','bg','fl','op','zl','dt-max','cty','minscore','view','smin','cmin'];
+const CTRL=['w-inc','w-hv','d-hv','w-pov','w-ba','w-own','w-sch','w-cr','w-cm','bg','fl','op','zl','dt-max','cty','minscore','view','smin','cmin'];
 const DEF={};CTRL.forEach(i=>DEF[i]=$(i).value);
 const ST=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
 let READY=false,SP=Promise.resolve(),saveT=null;
@@ -704,6 +713,7 @@ function save(){const q=new URLSearchParams();if(MODE!=='score')q.set('tab',MODE
   CTRL.forEach(i=>{if($(i).value!==DEF[i])q.set(i,$(i).value)});if(sLevel!=='h')q.set('sl',sLevel);
   if(MODE==='schools'&&sSel)q.set('s',sSel.n);else if(MODE!=='schools'&&sel)q.set('t',sel.g);
   if(PIN){q.set('p',PIN.la.toFixed(5)+','+PIN.lo.toFixed(5));q.set('a',PIN.a)}
+  if(WORK.places.length){q.set('w',WORK.places.map(p=>p.la.toFixed(5)+','+p.lo.toFixed(5)).join(';')+(WORK.peak?'':';0'));q.set('wl',WORK.places.map(p=>p.label).join('|'))}
   if(DRV.from){q.set('d',DRV.from.la.toFixed(5)+','+DRV.from.lo.toFixed(5)+','+DRV.peak+($('dt-hide').checked?',1':''));q.set('dl',DRV.from.label)}
   const c=map.getCenter();q.set('m',c.lat.toFixed(4)+','+c.lng.toFixed(4)+','+map.getZoom());
   history.replaceState(null,'','#'+q.toString())}
@@ -722,9 +732,9 @@ const PRESETS={bal:{inc:8,hv:0,pov:5,ba:5,own:3,sch:6,cr:4,d:'low'},sch:{inc:3,h
 function rangeFill(){document.querySelectorAll('input[type=range]').forEach(e=>e.style.setProperty('--p',(e.value-e.min)/(e.max-e.min)*100+'%'))}
 document.addEventListener('input',e=>{if(e.target.type==='range')rangeFill()});
 function presetMark(){rangeFill();document.querySelectorAll('#presets button').forEach(b=>{const P=PRESETS[b.dataset.p];
-  const on=FACT.every(F=>P[F.k]===+$(F.w).value)&&(P.hv===0||P.d===$('d-hv').value);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+  const on=FACT.every(F=>P[F.k]==null||P[F.k]===+$(F.w).value)&&(P.hv===0||P.d===$('d-hv').value);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
 $('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const P=PRESETS[b.dataset.p];
-  FACT.forEach(F=>{$(F.w).value=P[F.k];$('o-'+F.k).textContent=P[F.k]});$('d-hv').value=P.d;presetMark();if(T.length)draw()});
+  FACT.forEach(F=>{if(P[F.k]==null)return;$(F.w).value=P[F.k];$('o-'+F.k).textContent=P[F.k]});$('d-hv').value=P.d;presetMark();if(T.length)draw()});
 document.addEventListener('input',e=>{if(/^w-/.test(e.target.id))presetMark()});$('d-hv').addEventListener('change',presetMark);presetMark();
 // --- info buttons: slider explanations open on hover or tap
 document.querySelectorAll('.f').forEach((f,n)=>{const h=f.querySelector(':scope > .hint'),lab=f.querySelector('.row label');if(!h||!lab)return;
@@ -795,7 +805,7 @@ async function dtLoad(){if(DRV.net)return DRV.net;
   for(let i=0;i<E;i++){const a=fr[i],b=to[i];
     let k=pos[a]++;nb[k]=b;w0[k]=sec[i];w1[k]=rush[i];if(!dir[i]){k=pos[b]++;nb[k]=a;w0[k]=sec[i];w1[k]=rush[i]}}
   return DRV.net={N,lon,lat,off:deg,nb,w:[w0,w1]}}
-function dtRun(){const g=DRV.net,{N,lon,lat,off,nb}=g,W=g.w[DRV.peak],la=DRV.from.la,lo=DRV.from.lo,k=Math.cos(la*Math.PI/180);
+function dtGrid(from,peak){const g=DRV.net,{N,lon,lat,off,nb}=g,W=g.w[peak],la=from.la,lo=from.lo,k=Math.cos(la*Math.PI/180);
   const D=new Float32Array(N).fill(Infinity);
   // start from the nearby roads, reached at 15 mph in a straight line
   const near=[];for(let i=0;i<N;i++){const dx=(lon[i]/1e5-lo)*k,dy=lat[i]/1e5-la,d=Math.sqrt(dx*dx+dy*dy)*111320;if(d<1500)near.push([d,i])}
@@ -820,7 +830,10 @@ function dtRun(){const g=DRV.net,{N,lon,lat,off,nb}=g,W=g.w[DRV.peak],la=DRV.fro
   for(let y=DT_H-1;y>=0;y--)for(let x=DT_W-1;x>=0;x--){const c=y*DT_W+x;let v=G[c];
     if(x<DT_W-1)v=Math.min(v,G[c+1]+ax);if(y<DT_H-1){v=Math.min(v,G[c+DT_W]+ay);if(x<DT_W-1)v=Math.min(v,G[c+DT_W+1]+ad);if(x>0)v=Math.min(v,G[c+DT_W-1]+ad)}G[c]=v}
   for(let c=0;c<G.length;c++)if(G[c]>LIM)G[c]=Infinity;
-  DRV.grid=G;DRV.ready=true}
+  return G}
+function dtRun(){DRV.grid=dtGrid(DRV.from,DRV.peak);DRV.ready=true}
+const gridAt=(G,la,lo)=>{const x=Math.floor((lo-DT_BOX[0])/DT_DX),y=Math.floor((la-DT_BOX[1])/DT_DY);
+  if(!G||x<0||x>=DT_W||y<0||y>=DT_H)return null;const v=G[y*DT_W+x];return v<Infinity?Math.max(1,Math.round(v/60)):null};
 const dtAt=(la,lo)=>{if(!DRV.ready)return null;const x=Math.floor((lo-DT_BOX[0])/DT_DX),y=Math.floor((la-DT_BOX[1])/DT_DY);
   if(x<0||x>=DT_W||y<0||y>=DT_H)return null;const v=DRV.grid[y*DT_W+x];return v<Infinity?Math.max(1,Math.round(v/60)):null};
 const dtMin=t=>dtAt(t.la,t.lo);
@@ -839,20 +852,43 @@ function dtPaint(){if(DRV.layer){map.removeLayer(DRV.layer);DRV.layer=null}if(DR
   DRV.layer=L.imageOverlay(cv.toDataURL(),[[DT_BOX[1],DT_BOX[0]],[DT_BOX[1]+DT_H*DT_DY,DT_BOX[0]+DT_W*DT_DX]],{pane:'drive',interactive:false}).addTo(map);
   if(!DRV.mk)DRV.mk=L.circleMarker([DRV.from.la,DRV.from.lo],{pane:'drive',radius:7,color:'#fff',weight:3,fillColor:'#0a84ff',fillOpacity:1}).addTo(map);else DRV.mk.setLatLng([DRV.from.la,DRV.from.lo])}
 function dtUI(){$('dt-from').textContent=DRV.from?DRV.from.label:'no starting point yet';$('dt-clear').hidden=!DRV.from;$('dt-pin').disabled=!PIN;
-  $('dt-pick').setAttribute('aria-pressed',DRV.pick);$('dt-pick').textContent=DRV.pick?'Tap the map…':'Pick on map';document.body.classList.toggle('dt-picking',DRV.pick);
+  $('dt-pick').setAttribute('aria-pressed',DRV.pick==='drive');$('dt-pick').textContent=DRV.pick==='drive'?'Tap the map…':'Pick on map';
+  $('wk-pick').setAttribute('aria-pressed',DRV.pick==='work');$('wk-pick').textContent=DRV.pick==='work'?'Tap the map…':'Pick on map';$('wk-pin').disabled=!PIN||WORK.places.length>=2;$('wk-pick').disabled=WORK.places.length>=2&&DRV.pick!=='work';document.body.classList.toggle('dt-picking',DRV.pick);
   document.querySelectorAll('#dt-when button').forEach(b=>{const on=+b.dataset.p===DRV.peak;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('o-dt').textContent=$('dt-max').value+' min'}
 async function dtSet(from){DRV.from=from;DRV.pick=false;dtUI();if(!from){DRV.ready=false;dtPaint();if(DRV.mk){map.removeLayer(DRV.mk);DRV.mk=null}redraw();saveSoon();return}
   $('dt-msg').textContent='Loading roads…';try{await dtLoad()}catch(e){$('dt-msg').textContent='Drive times are unavailable right now.';return}
   $('dt-msg').textContent='Working out drive times…';await new Promise(r=>setTimeout(r,20));dtRun();dtPaint();
   $('dt-msg').textContent=`Grayed-out areas are more than ${$('dt-max').value} minutes away at ${dtWhen()}. Estimates from OpenStreetMap roads and ARC congestion data, not live traffic.`;redraw();saveSoon()}
 function redraw(){if(MODE==='drive')setView();if(MODE!=='schools')draw()}
-function dtTake(e){if(!DRV.pick)return false;if(e.originalEvent)L.DomEvent.stop(e);dtSet({la:e.latlng.lat,lo:e.latlng.lng,label:'the spot you picked'});return true}
+function dtTake(e){if(!DRV.pick)return false;if(e.originalEvent)L.DomEvent.stop(e);const p={la:e.latlng.lat,lo:e.latlng.lng};
+  if(DRV.pick==='work'){DRV.pick=false;dtUI();workAdd({...p,label:'Spot picked on map'})}else dtSet({...p,label:'the spot you picked'});return true}
 $('dt-pin').addEventListener('click',()=>{if(PIN)dtSet({la:PIN.la,lo:PIN.lo,label:PIN.a.split(',')[0]})});
-$('dt-pick').addEventListener('click',()=>{DRV.pick=!DRV.pick;dtUI();if(DRV.pick&&PHONE.matches)setSheet('peek')});
+$('dt-pick').addEventListener('click',()=>{DRV.pick=DRV.pick==='drive'?false:'drive';dtUI();if(DRV.pick&&PHONE.matches)setSheet('peek')});
 $('dt-clear').addEventListener('click',()=>dtSet(null));
 $('dt-when').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||+b.dataset.p===DRV.peak)return;DRV.peak=+b.dataset.p;dtUI();if(DRV.from)dtSet(DRV.from)});
 $('dt-max').addEventListener('input',()=>{dtUI();if(MODE==='drive'&&T.length){setView();draw()}if(DRV.ready){dtPaint();$('dt-msg').textContent=`Grayed-out areas are more than ${$('dt-max').value} minutes away at ${dtWhen()}. Estimates from OpenStreetMap roads and ARC congestion data, not live traffic.`;if($('dt-hide').checked&&MODE==='score')draw()}});
 $('dt-hide').addEventListener('change',()=>{if(MODE==='score')draw();saveSoon()});
+// --- commute: drive time from each area to up to two work locations, as a score factor
+const WORK={places:[],peak:1,grids:[],ready:false};
+function workMarks(){(WORK.mk||[]).forEach(m=>map.removeLayer(m));
+  WORK.mk=WORK.places.map((p,i)=>L.marker([p.la,p.lo],{icon:L.divIcon({className:'wkm',html:'<span>'+(WORK.places.length>1?'W'+(i+1):'W')+'</span>',iconSize:[26,26]}),title:'Work: '+p.label,keyboard:false}).addTo(map))}
+async function workCompute(){workMarks();WORK.ready=false;WORK.grids=[];T.forEach(t=>{t.cm=null;t.cmp=null});
+  if(WORK.places.length){$('wk-list').insertAdjacentHTML('beforeend','<div class="hint" id="wk-busy">Working out commutes…</div>');
+    try{await dtLoad()}catch(e){workList();$('wk-list').insertAdjacentHTML('beforeend','<div>Drive times are unavailable right now.</div>');return}
+    await new Promise(r=>setTimeout(r,20));WORK.grids=WORK.places.map(p=>dtGrid(p,WORK.peak));
+    // an area more than 2 hours from a workplace counts as 150 minutes, so it ranks last rather than unscored
+    T.forEach(t=>{t.cmp=WORK.grids.map(G=>gridAt(G,t.la,t.lo));t.cm=t.cmp.reduce((a,m)=>a+(m==null?150:m),0)});
+    pctRanks('cm');WORK.ready=true}
+  workList();dtUI();if(T.length&&MODE!=='schools')draw();saveSoon()}
+function workList(){const L=$('wk-list');L.innerHTML=WORK.places.length?WORK.places.map((p,i)=>`<div><span><b>Work${WORK.places.length>1?" "+(i+1):""}</b> ${esc(p.label)}</span><button type="button" data-i="${i}" aria-label="Remove this work location" title="Remove">✕</button></div>`).join('')+(WORK.places.length>1?'<div class="hint">Both commutes are added together.</div>':''):'Add a work location to use this.';
+  document.querySelectorAll('#wk-when button').forEach(b=>{const on=+b.dataset.p===WORK.peak;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+function workAdd(p){if(WORK.places.length>=2)return;WORK.places.push(p);if(+$('w-cm').value===0){$('w-cm').value=6;$('o-cm').textContent=6;rangeFill();presetMark()}workCompute()}
+const workLine=t=>{if(!WORK.ready||!t.cmp)return '';const parts=t.cmp.map((m,i)=>`${m==null?'2+ hours':`<b>${m} min</b>`}${WORK.places.length>1?' to work '+(i+1):''}`);
+  return `<div class="dtl">Commute: ${parts.join(' + ')} (${WORK.peak?'rush hour':'off-peak'}, estimate)</div>`};
+$('wk-pin').addEventListener('click',()=>{if(PIN)workAdd({la:PIN.la,lo:PIN.lo,label:PIN.a.split(',')[0]})});
+$('wk-pick').addEventListener('click',()=>{DRV.pick=DRV.pick==='work'?false:'work';dtUI();if(DRV.pick&&PHONE.matches)setSheet('peek')});
+$('wk-list').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;WORK.places.splice(+b.dataset.i,1);workCompute()});
+$('wk-when').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||+b.dataset.p===WORK.peak)return;WORK.peak=+b.dataset.p;workList();if(WORK.places.length)workCompute();else saveSoon()});
 // --- about panel
 ['about-open','about-open2'].forEach(i=>$(i).addEventListener('click',()=>$('about').showModal()));
 $('about').addEventListener('click',e=>{if(e.target===$('about'))$('about').close()});
