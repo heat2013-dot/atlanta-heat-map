@@ -1,0 +1,40 @@
+# Every 15 minutes, save Georgia 511 travel-time sign messages to the traffic-log branch.
+# Needs the repository secret GA511_KEY (a free 511ga.org developer key).
+name: Log 511 travel times
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: log-511
+  cancel-in-progress: false
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: main
+      - name: Check out the log branch
+        run: |
+          git clone --quiet --single-branch --branch traffic-log \
+            "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" log
+      - name: Log the signs
+        env:
+          GA511_KEY: ${{ secrets.GA511_KEY }}
+        run: |
+          if [ -z "$GA511_KEY" ]; then echo "No GA511_KEY secret yet: nothing to log."; exit 0; fi
+          python3 main/scripts/log_511.py log
+      - name: Save
+        run: |
+          cd log
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit --quiet -m "511 log $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do git pull --quiet --rebase && git push --quiet && exit 0; sleep 5; done
+          exit 1
