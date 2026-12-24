@@ -463,7 +463,7 @@ function draw(){score();const mn=VS?0:+$("minscore").value;T.forEach(t=>{if(mn>0
   if(DRV.ready&&$('dt-hide').checked&&MODE==='score'){const mx=+$('dt-max').value;T.forEach(t=>{const m=dtMin(t);if(m==null||m>mx)t.hidden=true})}
   T.forEach(t=>{const L=t.layer;if(t.hidden){L.setStyle({fillOpacity:.05,color:'transparent',weight:0,fillColor:'#999'});return}
     if(MODE==='drive'){L.setStyle({fillOpacity:DRV.ready?0:.04,fillColor:'#999',color:'#fff',weight:.3});return}
-    const op=+$('op').value/100,fc=VS?vcolor(t):stepC(t.s,SBR);
+    const op=OP(),fc=VS?vcolor(t):stepC(t.s,SBR);
     L.setStyle(fc==null?{fillColor:'#b9bec6',fillOpacity:op*.53,color:'#fff',weight:.4}:{fillColor:fc,fillOpacity:op,color:'#fff',weight:.4})});
   if(sel&&!sel.hidden){sel.layer.setStyle({weight:2.5,color:'#1c2430'});sel.layer.bringToFront()}
   const top=T.filter(t=>!t.hidden&&t.s!=null).sort((a,b)=>b.s-a.s).slice(0,15);
@@ -504,13 +504,18 @@ function deselect(){
   userAct=0;saveSoon();if(PHONE.matches)setSheet('peek')}
 $('card').addEventListener('click',e=>{if(e.target.closest('.cx'))deselect()});
 $('card').addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.k)d.open?OPEN.add(d.dataset.k):OPEN.delete(d.dataset.k)},true);
+// Colors fade as you zoom in, so streets and buildings show through at street level.
+const OP=()=>{const z=map?map.getZoom():10;return +$('op').value/100*(z<=11?1:z>=15?.5:1-(z-11)*.125)};
 function init(data){T=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,minZoom:8});
   const E='https://server.arcgisonline.com/ArcGIS/rest/services/',tl=(n,a,o)=>L.tileLayer(E+n+'/MapServer/tile/{z}/{y}/{x}',Object.assign({maxZoom:19,attribution:'Tiles &copy; Esri &mdash; '+a},o));
   map.createPane('labels').style.cssText='z-index:450;pointer-events:none';
-  BG={street:tl('World_Street_Map','Source: Esri, HERE, Garmin, USGS, NGA, EPA, USDA, NPS'),
+  // Street map: zoomed out, a plain gray base with city names above the colors; zoomed in, the full street map with roads and street names above the colors.
+  BG={street:L.layerGroup([tl('Canvas/World_Light_Gray_Base','Source: Esri, HERE, Garmin, USGS, NGA, EPA, USDA, NPS',{maxZoom:12.49}),tl('Canvas/World_Light_Gray_Reference','',{pane:'labels',maxZoom:12.49}),
+      tl('World_Street_Map','',{minZoom:12.5}),tl('Reference/World_Transportation','',{pane:'labels',opacity:.55,minZoom:12.5})]),
       sat:L.layerGroup([tl('World_Imagery','Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'),tl('Reference/World_Boundaries_and_Places','',{pane:'labels'})]),
       hyb:L.layerGroup([tl('World_Imagery','Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'),tl('Reference/World_Transportation','',{pane:'labels'}),tl('Reference/World_Boundaries_and_Places','',{pane:'labels'})])};
   setBG();
+  map.on('zoomend',()=>{if(!T.length||!T[0].layer)return;draw();if(sLayer)sLayer.eachLayer(l=>l.setStyle({fillOpacity:OP()}))});
   const LC=L.Control.extend({onAdd(){const el=$('layers');el.hidden=false;L.DomEvent.disableClickPropagation(el);L.DomEvent.disableScrollPropagation(el);return el}});
   new LC({position:'topleft'}).addTo(map);
   const lb=document.querySelector('#layers .lbtn'),lp=$('lpanel'),lset=o=>{lp.hidden=!o;lb.setAttribute('aria-expanded',o)};
@@ -608,7 +613,7 @@ function cSelect(c,fit){if(sSel&&sSel._pg)sSel._pg.setStyle(cBase(sSel));
   $('card').innerHTML=`${pinBox(null)}<button type="button" class="cx" aria-label="Deselect this area" title="Deselect (Esc)">✕</button><h3>${shortName(c.S[2].n)} feeder area</h3><div class="c" style="margin:0">Homes in the highlighted area are zoned for all three of these schools (2026–27 zones).</div><div class="hero"><i style="background:${sColor(c.avg)}"></i><b>${c.avg==null?'—':c.avg}</b><span>average of the three<br>2025 CCRPI scores</span></div><table>${row('Elementary',c.S[0])}${row('Middle',c.S[1])}${row('High',c.S[2])}</table>${zoneHomes(c,'area')}${dlBox('area')}<div class="c" style="margin-top:8px">Zone edges can be approximate. Confirm the zone for any address with the district.</div>`;
   document.querySelectorAll('#stop li').forEach(li=>li.classList.toggle('sel',li.dataset.i==String(c._i)))}
 function cDraw(){$('stoph').textContent='School combinations';$('stop').innerHTML='';$('stopn').textContent='(loading…)';
-  return cData().then(F=>{if(MODE!=='schools'||sLevel!=='c')return;sClear();const t=+$('cmin').value,op=+$('op').value/100;
+  return cData().then(F=>{if(MODE!=='schools'||sLevel!=='c')return;sClear();const t=+$('cmin').value,op=OP();
     sLayer=L.featureGroup();sLab=L.layerGroup();
     const shown=F._C.filter(c=>c.avg!=null&&c.avg>=t);
     shown.forEach(c=>{c._pg=L.featureGroup(c.parts.map(p=>L.polygon(zLL(p),{...cBase(c),fillColor:sColor(c.avg),fillOpacity:op})));
@@ -626,7 +631,7 @@ function cDraw(){$('stoph').textContent='School combinations';$('stop').innerHTM
 function sDraw(){sClear();if(MODE!=='schools')return Promise.resolve();const k=sLevel;
   if(k==='c')return cDraw();$('stoph').textContent='Highest-scoring schools';
   if(!ZC[k]){$('stop').innerHTML='';$('stopn').textContent='(loading…)'}
-  const go=Z=>{if(MODE!=='schools'||sLevel!==k)return;sClear();const min=+$('smin').value,op=+$('op').value/100;
+  const go=Z=>{if(MODE!=='schools'||sLevel!==k)return;sClear();const min=+$('smin').value,op=OP();
     sLayer=L.featureGroup();sLab=L.layerGroup();const shown=[];
     Z.forEach((z,i)=>{z._i=i;z.el=null;if(min>0&&(z.s==null||z.s<min))return;shown.push(z);
       z._pg=L.polygon(zLL(z),{color:'#fff',weight:1,fillColor:sColor(z.s),fillOpacity:op}).addTo(sLayer);
@@ -643,7 +648,7 @@ $('stop').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)re
 $('cmin').addEventListener('input',()=>{$('o-cmin').textContent=$('cmin').value;if(sLevel==='c')sDraw()});
 document.querySelectorAll('#slv button').forEach(b=>b.addEventListener('click',()=>{sLevel=b.dataset.k;document.querySelectorAll('#slv button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});lvClass();setView();sDraw()}));
 $('smin').addEventListener('input',()=>{$('o-smin').textContent=$('smin').value;sDraw()});
-$('op').addEventListener('input',()=>{if(sLayer)sLayer.eachLayer(l=>l.setStyle({fillOpacity:+$('op').value/100}))});
+$('op').addEventListener('input',()=>{if(sLayer)sLayer.eachLayer(l=>l.setStyle({fillOpacity:OP()}))});
 $('bg').addEventListener('change',()=>{if(map)setBG()});
 $('fl').addEventListener('change',()=>{if(map)setFlood()});
 $('op').addEventListener('input',()=>{$('o-op').textContent=$('op').value+'%';if(T.length&&T[0].layer)draw();if(MODE==='drive')dtPaint()});
