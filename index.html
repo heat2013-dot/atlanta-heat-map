@@ -198,10 +198,11 @@ dialog .x{border:0;background:var(--fill);border-radius:999px;padding:4px 12px;f
 .leaflet-container:focus,.leaflet-container:focus-visible{outline:none}
 
 .tx-s{display:none}
+.tabs button{flex:auto;padding:6px 3px;white-space:nowrap;letter-spacing:-.1px}
 .dtg{display:flex;flex-direction:column;gap:8px}.dtfrom{font-size:13px;color:var(--mute)}.dtfrom b{color:var(--ink,#1d1d1f);font-weight:600}
 .dtbtns{display:flex;flex-wrap:wrap;gap:6px}.dtg .pill{border:0;border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc);cursor:pointer}
 .dtg .pill[aria-pressed=true]{background:var(--acc);color:#fff}.dtg .pill:disabled{opacity:.45;cursor:default}
-.wkm span{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#1d1d1f;color:#fff;font:600 11px/1 -apple-system,system-ui,sans-serif;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}.wk{margin-top:8px}.wkl{font-size:13px;color:var(--mute)}.wkl div{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--ink,#1d1d1f);padding:2px 0}.wkl button{border:0;background:none;color:var(--mute);font-size:15px;cursor:pointer;padding:0 4px}
+.wkm span{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#1d1d1f;color:#fff;font:600 11px/1 -apple-system,system-ui,sans-serif;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}.am{margin:10px 0 4px;font-size:13px}.am>span{color:var(--mute)}.am div{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:5px}.am i{font-style:normal;background:var(--fill);border-radius:7px;padding:3px 8px;color:var(--mute)}.am i b{color:var(--ink,#1d1d1f);font-weight:600}.wk{margin-top:8px}.wkl{font-size:13px;color:var(--mute)}.wkl div{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--ink,#1d1d1f);padding:2px 0}.wkl button{border:0;background:none;color:var(--mute);font-size:15px;cursor:pointer;padding:0 4px}
 .chk{display:flex;gap:8px;align-items:center;font-size:13px}.dtl{margin:6px 0 0;font-size:13px;color:var(--ink,#1d1d1f)}.dtl b{font-weight:600}
 body.dt-picking .leaflet-container{cursor:crosshair}
 .card table+.homes{margin-top:14px}
@@ -230,6 +231,7 @@ body.dt-picking .leaflet-container{cursor:crosshair}
   .side.drag{transition:none}.side.peek{overflow:hidden}
   .side>.top{position:sticky;top:0;z-index:3;margin:0 -16px 6px;padding:6px 16px 10px;background:var(--bg);touch-action:none;cursor:grab;border-radius:18px 18px 0 0}
   .side>.top .tabs{margin:0}.tabs button{padding:8px 4px;font-size:14px}
+  @media (max-width:400px){.tabs button{font-size:12.5px;padding:8px 2px;letter-spacing:-.2px}}
   .grab{display:block;width:40px;height:5px;border-radius:3px;background:#c7c7cc;margin:2px auto 9px}
   .peekhint{display:block;text-align:center;font-size:12px;color:var(--mute);margin:8px 0 0}
   .side:not(.peek) .peekhint{display:none}
@@ -312,6 +314,8 @@ body.dt-picking .leaflet-container{cursor:crosshair}
       <input type="range" id="w-sch" min="0" max="10" value="6"><div class="hint">Average Georgia CCRPI score (2025) of the area's zoned elementary, middle and high schools (2026–27 attendance zones).</div></div>
     <div class="f"><div class="row"><label for="w-cr">Low crime</label><output id="o-cr">4</output></div>
       <input type="range" id="w-cr" min="0" max="10" value="4"><div class="hint">Major crimes per 1,000 residents reported to the police that cover the area: city police inside city limits, county police or sheriff elsewhere (FBI, 2025). One rate per city, so it can't separate neighborhoods within a city.</div></div>
+    <div class="f"><div class="row"><label for="w-cv">Conveniences</label><output id="o-cv">0</output></div>
+      <input type="range" id="w-cv" min="0" max="10" value="0"><div class="hint">Off-peak drive time from the area's center to the nearest full-service grocery store, the nearest park, and the nearer of a hospital or urgent care clinic, averaged. Shorter is better. Each area's card also lists the time to the nearest MARTA rail station.</div></div>
     <div class="f"><div class="row"><label for="w-cm">Commute</label><output id="o-cm">0</output></div>
       <input type="range" id="w-cm" min="0" max="10" value="0"><div class="hint">Estimated drive time from each area to your work location (or the two commutes added together, for two jobs). Uses the same road estimates as the Drive tab.</div>
       <div class="dtg wk"><div id="wk-list" class="wkl">Add a work location to use this.</div>
@@ -336,7 +340,7 @@ body.dt-picking .leaflet-container{cursor:crosshair}
     <ol id="top"></ol>
     </div>
 
-    <p class="note">Sources: Census, Georgia GOSA, FBI via Georgia Civic Data, NCES, Atlanta Regional Commission, OpenStreetMap, Esri. <button type="button" class="link" id="about-open2">How the numbers work and their limits</button>.</p>
+    <p class="note">Sources: Census, Georgia GOSA, FBI via Georgia Civic Data, NCES, CMS, Atlanta Regional Commission, OpenStreetMap, Overture Maps, Esri. <button type="button" class="link" id="about-open2">How the numbers work and their limits</button>.</p>
   </aside>
   <div class="mapwrap"><div id="map"></div><div id="msg">Loading tracts…</div>
     <div id="layers" class="layers" hidden><button type="button" class="lbtn" aria-expanded="false" aria-controls="lpanel">Layers</button>
@@ -381,7 +385,7 @@ body.dt-picking .leaflet-container{cursor:crosshair}
 <li>"See homes for sale here" links open a search for the area's ZIP codes (2020 Census ZIP code areas covering at least 20% of the area) on Zillow, Redfin and Realtor.com. This map does not show or store listings; those sites are not affiliated with it.</li>
 <li>Address search uses Esri's World Geocoding Service. The pin's zoned schools come from the zone maps above and can be wrong near a zone edge.</li></ul>
 <h3>Map</h3>
-<ul><li>Commute: add one or two work locations under the Commute slider. Each area's commute is the estimated drive time from its center to each workplace (two commutes are added together), using the drive-time estimates described below; areas more than 2 hours away count as 150 minutes.</li><li>Drive times: estimated from the OpenStreetMap road network (via Overture Maps, December 2026). Off-peak speeds use posted speed limits from OpenStreetMap, filled in from the federal Highway Performance Monitoring System data Georgia DOT reports to FHWA (2018) where OpenStreetMap has none; roads with no known limit take the typical posted limit for their road type and distance from downtown. Speeds are then reduced for lights and turns. Rush-hour times use the Atlanta Regional Commission's measured peak-period Travel Time Index (from INRIX speed data, about 2024) for 344 interstate, expressway and main-road corridors; roads on a corridor take its own slowdown, and other main roads take ARC's typical slowdown for their road type and distance from downtown (for example, main roads about 50–70% slower at rush hour, interstates about 25–55%). Local streets get an assumed 5–10%. ARC data: <a href="https://opendata.atlantaregional.com/" target="_blank" rel="noopener">Atlanta Regional Commission</a>, CC BY 4.0. One value covers both rush hours and both directions. Times are from the starting point to the center of each area. Real trips vary with crashes, weather, school traffic and direction of travel, so treat these as a rough guide, not live traffic.</li><li>Background maps: Esri, HERE, Garmin, USGS, NGA, EPA, USDA, NPS, Maxar, Earthstar Geographics. Map library: Leaflet.</li><li>Flood zones (Layers menu): FEMA National Flood Hazard Layer, drawn live from FEMA's map server. Pink is the high-risk "100-year" floodplain (a 1% chance of flooding each year, where lenders require flood insurance). Orange is the moderate "500-year" zone (0.2% a year). Dark hatching marks the floodway, the stream channel itself. Flood zones show once you zoom in to neighborhood level. Maps can be years old and miss local drainage flooding. Confirm with FEMA's Flood Map Service Center and an insurer.</li></ul>
+<ul><li>Conveniences: off-peak drive time (same road estimates as the Drive tab) from each area's center to the nearest full-service grocery store (supermarket chains and large international markets) and park (Overture Maps places), urgent care clinic (Overture Maps), and hospital (Medicare-certified general, critical-access and children's hospitals from CMS, via the Atlanta Regional Commission). The score uses the average of grocery, park, and the nearer of hospital or urgent care. MARTA rail stations (ARC) are shown on cards only. Place listings can miss or misfile a store.</li><li>Commute: add one or two work locations under the Commute slider. Each area's commute is the estimated drive time from its center to each workplace (two commutes are added together), using the drive-time estimates described below; areas more than 2 hours away count as 150 minutes.</li><li>Drive times: estimated from the OpenStreetMap road network (via Overture Maps, December 2026). Off-peak speeds use posted speed limits from OpenStreetMap, filled in from the federal Highway Performance Monitoring System data Georgia DOT reports to FHWA (2018) where OpenStreetMap has none; roads with no known limit take the typical posted limit for their road type and distance from downtown. Speeds are then reduced for lights and turns. Rush-hour times use the Atlanta Regional Commission's measured peak-period Travel Time Index (from INRIX speed data, about 2024) for 344 interstate, expressway and main-road corridors; roads on a corridor take its own slowdown, and other main roads take ARC's typical slowdown for their road type and distance from downtown (for example, main roads about 50–70% slower at rush hour, interstates about 25–55%). Local streets get an assumed 5–10%. ARC data: <a href="https://opendata.atlantaregional.com/" target="_blank" rel="noopener">Atlanta Regional Commission</a>, CC BY 4.0. One value covers both rush hours and both directions. Times are from the starting point to the center of each area. Real trips vary with crashes, weather, school traffic and direction of travel, so treat these as a rough guide, not live traffic.</li><li>Background maps: Esri, HERE, Garmin, USGS, NGA, EPA, USDA, NPS, Maxar, Earthstar Geographics. Map library: Leaflet.</li><li>Flood zones (Layers menu): FEMA National Flood Hazard Layer, drawn live from FEMA's map server. Pink is the high-risk "100-year" floodplain (a 1% chance of flooding each year, where lenders require flood insurance). Orange is the moderate "500-year" zone (0.2% a year). Dark hatching marks the floodway, the stream channel itself. Flood zones show once you zoom in to neighborhood level. Maps can be years old and miss local drainage flooding. Confirm with FEMA's Flood Map Service Center and an insurer.</li></ul>
 </dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -393,6 +397,7 @@ const FACT=[
  {k:'own',w:'w-own',label:'Owner-occupied',fmt:v=>v.toFixed(0)+'%',dir:()=>1},
  {k:'sch',w:'w-sch',label:'Zoned school score',fmt:v=>v.toFixed(0)+' / 100',dir:()=>1},
  {k:'cr',w:'w-cr',label:'Crime / 1,000',fmt:v=>v.toFixed(1),dir:()=>-1},
+ {k:'cv',w:'w-cv',label:'Conveniences',fmt:v=>v.toFixed(1)+' min avg',dir:()=>-1},
  {k:'cm',w:'w-cm',label:'Commute',fmt:v=>v>=150?'2+ hours':Math.round(v)+' min',dir:()=>-1}
 ];
 const RAMP=['#ffffd9','#c7e9b4','#7fcdbb','#41b6c4','#1d91c0','#225ea8','#0c2c84'];
@@ -467,6 +472,8 @@ const OPEN=new Set();
 const SITES=[['Zillow',z=>`https://www.zillow.com/homes/for_sale/${z}_rb/`],['Redfin',z=>`https://www.redfin.com/zipcode/${z}`],['Realtor.com',z=>`https://www.realtor.com/realestateandhomes-search/${z}`]];
 const homes=(zips,note)=>zips&&zips.length?`<div class="homes"><b>See homes for sale here</b>${zips.map(z=>`<div class="hz"><span>ZIP ${z}</span>${SITES.map(([n,u])=>`<a href="${u(z)}" target="_blank" rel="noopener" aria-label="${n}: homes for sale in ZIP ${z} (opens in a new tab)">${n} ↗</a>`).join('')}</div>`).join('')}<div class="c">${note}</div></div>`:'';
 const sec=(k,title,body)=>body?`<details data-k="${k}"${OPEN.has(k)?' open':''}><summary>${title}</summary>${body}</details>`:'';
+const amLine=t=>{const a=t.am;if(!a)return '';const f=v=>v==null?'2h+':Math.max(1,Math.round(v))+' min',it=[['Grocery',a.g],['Park',a.p],['Urgent care',a.u],['Hospital',a.h],['MARTA rail',a.m]];
+  return `<div class="am"><b>Nearest by car</b> <span>(off-peak)</span><div>${it.map(([n,v])=>`<i>${n} <b>${f(v)}</b></i>`).join('')}</div></div>`};
 const tile=(lab,val,sub)=>`<div class="tile"><span>${lab}</span><b>${val}</b>${sub?`<em>${sub}</em>`:''}</div>`;
 function card(t){sel=t;const c=$('card');c.hidden=false;
   const zlink=k=>t.zv!=='2015–16'||k==='h';
@@ -480,7 +487,7 @@ function card(t){sel=t;const c=$('card');c.hidden=false;
   const crime=t.cs?`<div class="c">${t.cs.map(x=>`${x[0]}: ${x[2].toFixed(1)} per 1,000 (${x[1]})${t.cs.length>1?' · '+x[3]+'% of area':''}`).join('<br>')}</div>`:'';
   const res=`<div class="c">${t.kid==null?'':`${Math.round(t.kid)}% under 18 · ${Math.round(t.sen)}% 65+ · `}${t.den==null?'':`${t.den.toLocaleString()} people per sq mi`}${t.dm&&t.dm.r?`<br>${RN.map((n,i)=>`${n} ${Math.round(t.dm.r[i])}%`).join(' · ')}${t.dm.fb==null?'':` · foreign-born ${Math.round(t.dm.fb)}%`}`:''}</div>`;
   const schools=`<div class="c">${t.zv||'2015–16'} zones · 2025 CCRPI score</div>${zs('e','Elementary')}${zs('m','Middle')}${zs('h','High')}`;
-  c.innerHTML=`${pinBox(t)}<button type="button" class="cx" aria-label="Deselect this area" title="Deselect (Esc)">✕</button><h3>${nameOf(t)}</h3><div class="c" style="margin:0">${t.c} County · ${t.p.toLocaleString()} residents</div>${dtLine(t)}${workLine(t)}${hero}${tiles}${homes(t.zp,t.zp&&t.zp.length>1?'This area spans more than one ZIP code. Each link opens that ZIP on the site, which can reach beyond this area.':'Opens a search of this ZIP code on that site. The ZIP can reach beyond this area.')}${sec('sch','Zoned schools',schools)}${sec('all','All numbers',`<table>${rows}</table>`)}${sec('cr','Crime source',crime)}${sec('res','Who lives here',res)}<a class="aerial" href="https://www.google.com/maps/@${t.la},${t.lo},16z/data=!3m1!1e3" target="_blank" rel="noopener">View aerial imagery ↗</a>`}
+  c.innerHTML=`${pinBox(t)}<button type="button" class="cx" aria-label="Deselect this area" title="Deselect (Esc)">✕</button><h3>${nameOf(t)}</h3><div class="c" style="margin:0">${t.c} County · ${t.p.toLocaleString()} residents</div>${dtLine(t)}${workLine(t)}${hero}${tiles}${amLine(t)}${homes(t.zp,t.zp&&t.zp.length>1?'This area spans more than one ZIP code. Each link opens that ZIP on the site, which can reach beyond this area.':'Opens a search of this ZIP code on that site. The ZIP can reach beyond this area.')}${sec('sch','Zoned schools',schools)}${sec('all','All numbers',`<table>${rows}</table>`)}${sec('cr','Crime source',crime)}${sec('res','Who lives here',res)}<a class="aerial" href="https://www.google.com/maps/@${t.la},${t.lo},16z/data=!3m1!1e3" target="_blank" rel="noopener">View aerial imagery ↗</a>`}
 function deselect(){
   if(MODE==='schools'){if(!sSel)return;if(sSel._pg)sSel._pg.setStyle(sSel.parts?cBase(sSel):{color:'#fff',weight:1});if(sSel.el)sSel.el.classList.remove('on');sSel=null;
     document.querySelectorAll('#stop li.sel').forEach(li=>li.classList.remove('sel'));
@@ -704,7 +711,7 @@ $('sform').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value
     $('sres').onclick=e=>{const li=e.target.closest('li');if(li)go(C[+li.dataset.i])}})
   .catch(()=>{$('smsg').textContent='Search is unavailable right now.'})});
 // --- shareable links: the view lives in the URL after #
-const CTRL=['w-inc','w-hv','d-hv','w-pov','w-ba','w-own','w-sch','w-cr','w-cm','bg','fl','op','zl','dt-max','cty','minscore','view','smin','cmin'];
+const CTRL=['w-inc','w-hv','d-hv','w-pov','w-ba','w-own','w-sch','w-cr','w-cv','w-cm','bg','fl','op','zl','dt-max','cty','minscore','view','smin','cmin'];
 const DEF={};CTRL.forEach(i=>DEF[i]=$(i).value);
 const ST=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
 let READY=false,SP=Promise.resolve(),saveT=null;
