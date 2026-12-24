@@ -82,7 +82,7 @@ button.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc
 .legend .slab{display:grid;grid-template-columns:repeat(5,40px);gap:2px;color:var(--mute);font-size:11px;text-align:center}
 .legend .lab{display:flex;justify-content:space-between;color:var(--mute)}
 .only-schools:not(.lv-c) .combo-only,.only-schools.lv-c .single-only{display:none}
-body:not(.m-score) .only-score,body:not(.m-schools) .only-schools,body:not(.m-demo) .only-demo,body.m-schools .not-schools{display:none}
+body:not(.m-score) .only-score,body:not(.m-schools) .only-schools,body:not(.m-demo) .only-demo,body:not(.m-drive) .only-drive,body.m-schools .not-schools{display:none}
 .tabs{display:flex;gap:2px;margin:4px 0 8px;border-bottom:1px solid var(--line)}
 .tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:6px 8px;color:var(--mute);font-weight:600}
 .tabs button.on{color:var(--ink);border-bottom-color:var(--acc)}
@@ -254,9 +254,22 @@ body.dt-picking .leaflet-container{cursor:crosshair}
     <div class="top">
     <div class="grab" aria-hidden="true"></div>
     <div class="tabs" role="tablist" aria-label="Map type">
-      <button data-mode="score" class="on" role="tab" aria-selected="true">Neighborhoods</button><button data-mode="schools" role="tab" aria-selected="false" tabindex="-1">Schools</button><button data-mode="demo" role="tab" aria-selected="false" tabindex="-1">Demographics</button>
+      <button data-mode="score" class="on" role="tab" aria-selected="true">Neighborhoods</button><button data-mode="schools" role="tab" aria-selected="false" tabindex="-1">Schools</button><button data-mode="demo" role="tab" aria-selected="false" tabindex="-1">Demographics</button><button data-mode="drive" role="tab" aria-selected="false" tabindex="-1">Drive</button>
     </div>
     <div class="peekhint">Tap an area for details · swipe up for options</div>
+    </div>
+
+    <div class="only-drive">
+    <h2>Drive time</h2>
+    <div class="group dtg">
+      <div class="dtfrom"><span>From</span> <b id="dt-from">no starting point yet</b></div>
+      <div class="dtbtns"><button type="button" class="pill" id="dt-pin">Use searched address</button><button type="button" class="pill" id="dt-pick" aria-pressed="false">Pick on map</button><button type="button" class="pill" id="dt-clear" hidden>Clear</button></div>
+      <div class="seg" id="dt-when" role="group" aria-label="Time of day"><button data-p="0" class="on" aria-pressed="true">Off-peak</button><button data-p="1" aria-pressed="false">Rush hour</button></div>
+      <div class="f"><div class="row"><label for="dt-max">Within</label><output id="o-dt">30 min</output></div>
+        <input type="range" id="dt-max" min="10" max="90" step="5" value="30"></div>
+      <label class="chk"><input type="checkbox" id="dt-hide"> Also hide farther areas on the Neighborhoods tab</label>
+      <div class="hint" id="dt-msg">Search an address or pick a spot on the map. Areas are colored by drive time; those beyond your limit are grayed out. These are estimates from OpenStreetMap roads, not live traffic. Rush hour means weekday 7–9 AM and 4:30–6:30 PM.</div>
+    </div>
     </div>
 
     <div class="only-schools">
@@ -311,17 +324,6 @@ body.dt-picking .leaflet-container{cursor:crosshair}
     </div>
 
     </div>
-    <h2>Drive time</h2>
-    <div class="group dtg">
-      <div class="dtfrom"><span>From</span> <b id="dt-from">no starting point yet</b></div>
-      <div class="dtbtns"><button type="button" class="pill" id="dt-pin">Use searched address</button><button type="button" class="pill" id="dt-pick" aria-pressed="false">Pick on map</button><button type="button" class="pill" id="dt-clear" hidden>Clear</button></div>
-      <div class="seg" id="dt-when" role="group" aria-label="Time of day"><button data-p="0" class="on" aria-pressed="true">Off-peak</button><button data-p="1" aria-pressed="false">Rush hour</button></div>
-      <div class="f"><div class="row"><label for="dt-max">Within</label><output id="o-dt">30 min</output></div>
-        <input type="range" id="dt-max" min="10" max="90" step="5" value="30"></div>
-      <label class="chk not-schools"><input type="checkbox" id="dt-hide"> Hide areas farther than this</label>
-      <div class="hint" id="dt-msg">Search an address or pick a spot on the map. Areas beyond the drive time are grayed out. These are estimates from OpenStreetMap roads, not live traffic. Rush hour means weekday 7–9 AM and 4:30–6:30 PM.</div>
-    </div>
-
     <div class="only-schools"><h2><span id="stoph">Highest-scoring schools</span> <span id="stopn" style="text-transform:none;letter-spacing:0"></span></h2><ol id="stop" class="toplist"></ol></div>
     <div class="only-score">
     <h2>Top areas <span id="topn" style="text-transform:none;letter-spacing:0"></span></h2>
@@ -399,6 +401,8 @@ RN.forEach((n,i)=>VIEWS['r'+i]={n:n+' residents',get:t=>t.dm&&t.dm.r?t.dm.r[i]:n
 const HOVER=matchMedia('(hover:hover)').matches;
 let VS=null,MODE='score'; // current view scale and tab
 function setView(){const V=MODE==='demo'?VIEWS[$('view').value]:null;
+  if(MODE==='drive'){const mx=+$('dt-max').value;VS={V:{n:'Drive time',get:t=>DRV.ready?dtMin(t):null,f:v=>Math.round(v)+' min'},lo:0,hi:mx,rev:true};
+    $('legend').innerHTML=DRV.ready?`<b>Drive time, ${dtWhen()} (estimate)</b><div class="bar" style="background:linear-gradient(90deg,${[...VRAMP].reverse().join(',')})"></div><div class="lab"><span>0 min</span><span>${mx} min</span></div>`:'<b>Drive time</b><div class="lab"><span>Pick a starting point in the panel</span></div>';return}
   if(MODE==='schools'){VS=null;$('legend').innerHTML=legendSteps(sLevel==='c'?'Average of the three school scores':'2025 CCRPI school score',['<60','60s','70s','80s','90+']);return}
   if(!V){VS=null;$('legend').innerHTML=legendSteps('Combined score (0–100)',['0–20','20–40','40–60','60–80','80+']);return}
   const vals=T.map(V.get).filter(v=>v!=null).sort((a,b)=>a-b),q=p=>vals[Math.min(vals.length-1,Math.floor(p*vals.length))];
@@ -406,7 +410,7 @@ function setView(){const V=MODE==='demo'?VIEWS[$('view').value]:null;
   const lab=x=>V.f(VS.log?10**x:x);
   $('legend').innerHTML=`<b>${V.n}</b><div class="bar" style="background:linear-gradient(90deg,${VRAMP.join(',')})"></div><div class="lab"><span>${lab(VS.lo)}${VS.log?' or less':''}</span><span>${lab(VS.hi)}+</span></div>`}
 function vcolor(t){const v=VS.V.get(t);if(v==null)return null;const x=VS.log?Math.log10(Math.max(1,v)):v;
-  const u=Math.max(0,Math.min(1,(x-VS.lo)/(VS.hi-VS.lo||1)))*(VRAMP.length-1),i=Math.min(VRAMP.length-2,Math.floor(u)),f=u-i,a=hex(VRAMP[i]),b=hex(VRAMP[i+1]);
+  const u0=Math.max(0,Math.min(1,(x-VS.lo)/(VS.hi-VS.lo||1))),u=(VS.rev?1-u0:u0)*(VRAMP.length-1),i=Math.min(VRAMP.length-2,Math.floor(u)),f=u-i,a=hex(VRAMP[i]),b=hex(VRAMP[i+1]);
   return 'rgb('+a.map((c,j)=>Math.round(c+(b[j]-c)*f)).join(',')+')'}
 let T=[],layers=[],sel=null,map,group,BG={};
 // FEMA National Flood Hazard Layer, drawn by FEMA's map server one tile at a time
@@ -441,8 +445,9 @@ function score(){const ws=FACT.map(F=>({F,w:+$(F.w).value,d:F.dir()})).filter(x=
     let sum=0,tw=0,ok=true;for(const x of ws){const r=t['r_'+x.F.k];if(r==null){ok=false;break}sum+=x.w*(x.d>0?r:100-r);tw+=x.w}
     t.s=ok?sum/tw:null})}
 function draw(){score();const mn=VS?0:+$("minscore").value;T.forEach(t=>{if(mn>0&&(t.s==null||t.s<mn))t.hidden=true});
-  if(DRV.ready&&$('dt-hide').checked){const mx=+$('dt-max').value;T.forEach(t=>{const m=dtMin(t);if(m==null||m>mx)t.hidden=true})}
+  if(DRV.ready&&$('dt-hide').checked&&MODE==='score'){const mx=+$('dt-max').value;T.forEach(t=>{const m=dtMin(t);if(m==null||m>mx)t.hidden=true})}
   T.forEach(t=>{const L=t.layer;if(t.hidden){L.setStyle({fillOpacity:.05,color:'transparent',weight:0,fillColor:'#999'});return}
+    if(MODE==='drive'){const m=DRV.ready?dtMin(t):null;if(m==null||m>+$('dt-max').value){L.setStyle({fillOpacity:0,color:'#fff',weight:.3});return}}
     const op=+$('op').value/100,fc=VS?vcolor(t):stepC(t.s,SBR);
     L.setStyle(fc==null?{fillColor:'#b9bec6',fillOpacity:op*.53,color:'#fff',weight:.4}:{fillColor:fc,fillOpacity:op,color:'#fff',weight:.4})});
   if(sel&&!sel.hidden){sel.layer.setStyle({weight:2.5,color:'#1c2430'});sel.layer.bringToFront()}
@@ -514,7 +519,7 @@ function setMode(m){MODE=m;document.body.className='m-'+m;document.querySelector
   if(!T.length)return;
   if(m==='schools'){map.removeLayer(group);zDraw();SP=sDraw();$('card').innerHTML=pinBox(null)+'<h3>Click any school zone</h3><div class="c">Select a zone or a school\'s name to see its score.</div>'}
   else{if(!map.hasLayer(group))group.addTo(map);sClear();zDraw();if(sel)card(sel);else $('card').innerHTML=pinBox(null)+CARD0}
-  setView();draw();saveSoon();return m==='schools'?SP:Promise.resolve()}
+  setView();draw();dtPaint();saveSoon();return m==='schools'?SP:Promise.resolve()}
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
 document.querySelector('.tabs').addEventListener('keydown',e=>{const B=[...document.querySelectorAll('.tabs button')],i=B.indexOf(document.activeElement);if(i<0)return;
   const j=e.key==='ArrowRight'?(i+1)%B.length:e.key==='ArrowLeft'?(i+B.length-1)%B.length:e.key==='Home'?0:e.key==='End'?B.length-1:-1;if(j<0)return;e.preventDefault();B[j].focus();B[j].click()});
@@ -706,7 +711,7 @@ function restore(){CTRL.forEach(i=>{if(ST[i]!=null&&[...($(i).options||[{value:S
   FACT.forEach(F=>$('o-'+F.k).textContent=$(F.w).value);$('o-op').textContent=$('op').value+'%';$('o-min').textContent=$('minscore').value;$('o-smin').textContent=$('smin').value;
   zLevel=$('zl').value;setBG();setFlood();
   if(ST.sl in LVN){sLevel=ST.sl;document.querySelectorAll('#slv button').forEach(x=>{x.classList.toggle('on',x.dataset.k===sLevel);x.setAttribute('aria-pressed',x.dataset.k===sLevel)});lvClass()}
-  if(['score','schools','demo'].includes(ST.tab))MODE=ST.tab}
+  if(['score','schools','demo','drive'].includes(ST.tab))MODE=ST.tab}
 document.addEventListener('input',saveSoon);document.addEventListener('change',saveSoon);
 const SHARE0=$('share').innerHTML;
 $('share').addEventListener('click',()=>{save();const done=()=>{$('share').textContent='Link copied';setTimeout(()=>$('share').innerHTML=SHARE0,2000)};
@@ -821,7 +826,7 @@ const dtAt=(la,lo)=>{if(!DRV.ready)return null;const x=Math.floor((lo-DT_BOX[0])
 const dtMin=t=>dtAt(t.la,t.lo);
 const dtWhen=()=>DRV.peak?'rush hour':'off-peak';
 const dtLine=t=>{if(!DRV.ready)return '';const m=dtMin(t);return `<div class="dtl">${m==null?'More than 2 hours':`About <b>${m} min</b>`} drive from ${esc(DRV.from.label)} (${dtWhen()}, estimate)</div>`};
-function dtPaint(){if(DRV.layer){map.removeLayer(DRV.layer);DRV.layer=null}if(!DRV.ready)return;
+function dtPaint(){if(DRV.layer){map.removeLayer(DRV.layer);DRV.layer=null}if(DRV.mk&&MODE!=='drive'){map.removeLayer(DRV.mk);DRV.mk=null}if(!DRV.ready||MODE!=='drive')return;
   const mx=+$('dt-max').value*60,cv=document.createElement('canvas');cv.width=DT_W;cv.height=DT_H;const ctx=cv.getContext('2d'),im=ctx.createImageData(DT_W,DT_H),G=DRV.grid;
   for(let y=0;y<DT_H;y++){const row=(DT_H-1-y)*DT_W;for(let x=0;x<DT_W;x++){const v=G[y*DT_W+x],p=(row+x)*4;
     if(v>mx){im.data[p]=60;im.data[p+1]=60;im.data[p+2]=67;im.data[p+3]=150}
@@ -837,14 +842,14 @@ async function dtSet(from){DRV.from=from;DRV.pick=false;dtUI();if(!from){DRV.rea
   $('dt-msg').textContent='Loading roads…';try{await dtLoad()}catch(e){$('dt-msg').textContent='Drive times are unavailable right now.';return}
   $('dt-msg').textContent='Working out drive times…';await new Promise(r=>setTimeout(r,20));dtRun();dtPaint();
   $('dt-msg').textContent=`Grayed-out areas are more than ${$('dt-max').value} minutes away at ${dtWhen()}. Estimates from OpenStreetMap roads and ARC congestion data, not live traffic.`;redraw();saveSoon()}
-function redraw(){if(MODE!=='schools')draw()}
+function redraw(){if(MODE==='drive')setView();if(MODE!=='schools')draw()}
 function dtTake(e){if(!DRV.pick)return false;if(e.originalEvent)L.DomEvent.stop(e);dtSet({la:e.latlng.lat,lo:e.latlng.lng,label:'the spot you picked'});return true}
 $('dt-pin').addEventListener('click',()=>{if(PIN)dtSet({la:PIN.la,lo:PIN.lo,label:PIN.a.split(',')[0]})});
 $('dt-pick').addEventListener('click',()=>{DRV.pick=!DRV.pick;dtUI();if(DRV.pick&&PHONE.matches)setSheet('peek')});
 $('dt-clear').addEventListener('click',()=>dtSet(null));
 $('dt-when').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||+b.dataset.p===DRV.peak)return;DRV.peak=+b.dataset.p;dtUI();if(DRV.from)dtSet(DRV.from)});
-$('dt-max').addEventListener('input',()=>{dtUI();if(DRV.ready){dtPaint();$('dt-msg').textContent=`Grayed-out areas are more than ${$('dt-max').value} minutes away at ${dtWhen()}. Estimates from OpenStreetMap roads and ARC congestion data, not live traffic.`;if($('dt-hide').checked)draw()}});
-$('dt-hide').addEventListener('change',()=>{if(MODE!=='schools')draw();saveSoon()});
+$('dt-max').addEventListener('input',()=>{dtUI();if(MODE==='drive'&&T.length){setView();draw()}if(DRV.ready){dtPaint();$('dt-msg').textContent=`Grayed-out areas are more than ${$('dt-max').value} minutes away at ${dtWhen()}. Estimates from OpenStreetMap roads and ARC congestion data, not live traffic.`;if($('dt-hide').checked&&MODE==='score')draw()}});
+$('dt-hide').addEventListener('change',()=>{if(MODE==='score')draw();saveSoon()});
 // --- about panel
 ['about-open','about-open2'].forEach(i=>$(i).addEventListener('click',()=>$('about').showModal()));
 $('about').addEventListener('click',e=>{if(e.target===$('about'))$('about').close()});
