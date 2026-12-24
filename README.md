@@ -26,7 +26,7 @@ School attendance zones: 2026–27 zones from [Georgia Civic Data](https://georg
 
 ## Drive times
 
-`roads.bin.gz` is the road network the page routes over for the Drive time section: OpenStreetMap roads from Overture Maps (driveways, parking aisles, paths and dead-end residential streets left out). Rebuild it with `pip install pyarrow shapely && python3 scripts/build_roads.py` (downloads about 230 MB from Overture's public S3 bucket). The page runs Dijkstra in the browser; rush-hour times come from the Atlanta Regional Commission's peak Travel Time Index for 362 corridors (INRIX data, CC BY 4.0, downloaded by the script), with ARC's medians by road type and distance from downtown elsewhere (`RUSH` in the script). They are estimates, not live traffic.
+`roads.bin.gz` is the road network the page routes over for the Drive time section: OpenStreetMap roads from Overture Maps (driveways, parking aisles, paths and dead-end residential streets left out). Posted speed limits come from OpenStreetMap, then FHWA's Georgia HPMS data (2018 public release), then the typical posted limit for the road type and distance from downtown. Rebuild it with `pip install pyarrow shapely && python3 scripts/build_roads.py` (downloads about 230 MB from Overture's public S3 bucket). The page runs Dijkstra in the browser; rush-hour times come from the Atlanta Regional Commission's peak Travel Time Index for 362 corridors (INRIX data, CC BY 4.0, downloaded by the script), with ARC's medians by road type and distance from downtown elsewhere (`RUSH` in the script). They are estimates, not live traffic.
 
 ## Refreshing the school zones
 

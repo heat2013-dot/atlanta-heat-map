@@ -80,56 +80,87 @@ def band_factor(ty, lon, lat):
     return v[i] + u * (v[i + 1] - v[i])
 
 
-class Corridors:
-    """ARC corridor lines, split into straight pieces, for matching road edges to them."""
+class Lines:
+    """Reference lines (ARC corridors, HPMS sections) split into straight pieces, for finding
+    the one a road edge runs along: within 35 m of the edge's middle and roughly parallel."""
 
-    def __init__(self):
-        import urllib.request
+    def __init__(self, items):  # items: (lon/lat coordinate lists, info)
         from shapely import STRtree
         from shapely.geometry import LineString
-        gj = json.load(urllib.request.urlopen(ARC_URL, timeout=120))
         self.segs, self.info = [], []
-        used = 0
-        for f in gj["features"]:
-            p, g = f["properties"], f["geometry"]
-            tti = p.get("TTI")
-            if not g or tti is None or not (1.0 <= tti <= 2.5) or "HOV" in (p.get("FACTYPE") or ""):
-                continue  # HOV / express lanes and a few corridors with missing or broken values
-            used += 1
-            parts = g["coordinates"] if g["type"] == "MultiLineString" else [g["coordinates"]]
+        for parts, info in items:
             for part in parts:
                 pts = [local(*c[:2]) for c in part]
                 for a, b in zip(pts, pts[1:]):
                     if a != b:
                         self.segs.append(LineString([a, b]))
-                        self.info.append((tti, p["FACTYPE"], p["Corridor"]))
+                        self.info.append(info)
         self.tree = STRtree(self.segs)
-        print("ARC corridors used:", used, "of", len(gj["features"]))
 
-    def factor(self, ty, p0, p1):
-        """The index of the ARC corridor this edge runs along, or None."""
+    def along(self, p0, p1, ok):
+        """Info of the nearest parallel line that ok(info) accepts, or None."""
         from shapely.geometry import Point
-        if ty not in MATCH:
-            return None
         a, b = local(*p0), local(*p1)
-        mid = Point((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
         L = math.hypot(b[0] - a[0], b[1] - a[1])
         if L < 1:
             return None
+        mid = Point((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
         best = None
         for k in self.tree.query(mid, predicate="dwithin", distance=35):
-            tti, fac, _ = self.info[k]
-            if fac not in MATCH[ty]:
+            if not ok(self.info[k]):
                 continue
             (x0, y0), (x1, y1) = self.segs[k].coords
-            l2 = math.hypot(x1 - x0, y1 - y0)
-            cos = abs((b[0] - a[0]) * (x1 - x0) + (b[1] - a[1]) * (y1 - y0)) / (L * l2)
+            cos = abs((b[0] - a[0]) * (x1 - x0) + (b[1] - a[1]) * (y1 - y0)) / (L * math.hypot(x1 - x0, y1 - y0))
             if cos < 0.85:
-                continue  # crossing street, not this corridor
+                continue  # a crossing street, not this line
             d = self.segs[k].distance(mid)
             if best is None or d < best[0]:
-                best = (d, tti)
+                best = (d, self.info[k])
         return best and best[1]
+
+
+def parts_of(g):
+    return g["coordinates"] if g["type"] == "MultiLineString" else [g["coordinates"]]
+
+
+def arc_corridors():
+    import urllib.request
+    gj = json.load(urllib.request.urlopen(ARC_URL, timeout=120))
+    items = [(parts_of(f["geometry"]), (f["properties"]["TTI"], f["properties"]["FACTYPE"]))
+             for f in gj["features"] if f["geometry"] and f["properties"].get("TTI") is not None
+             and 1.0 <= f["properties"]["TTI"] <= 2.5 and "HOV" not in (f["properties"].get("FACTYPE") or "")]
+    # HOV / express lanes and a few corridors with missing or broken values are left out
+    print("ARC corridors used:", len(items), "of", len(gj["features"]))
+    return Lines(items)
+
+
+# Posted speed limits where OpenStreetMap has none: the Highway Performance Monitoring System
+# data Georgia DOT reports to the Federal Highway Administration (2018 public release; public
+# domain). It has limits on interstates, highways and many arterial and collector sections.
+HPMS_URL = "https://geo.dot.gov/server/rest/services/Hosted/Georgia_2018_PR/FeatureServer/0/query"
+FSYS = {  # which HPMS functional systems a road type may take a limit from
+    "motorway": {1, 2}, "trunk": {1, 2, 3}, "primary": {2, 3, 4}, "secondary": {3, 4, 5},
+    "tertiary": {4, 5, 6}, "unclassified": {5, 6, 7}, "residential": {6, 7},
+}
+
+
+def hpms_limits():
+    import urllib.parse, urllib.request
+    x0, y0, x1, y1 = BOX
+    box = json.dumps({"xmin": x0, "ymin": y0, "xmax": x1, "ymax": y1, "spatialReference": {"wkid": 4326}})
+    feats, off = [], 0
+    while True:
+        q = dict(where="speed_limit>0", geometry=box, geometryType="esriGeometryEnvelope", inSR=4326,
+                 spatialRel="esriSpatialRelIntersects", outFields="speed_limit,f_system", outSR=4326,
+                 f="geojson", resultOffset=off, resultRecordCount=2000, orderByFields="objectid")
+        page = json.load(urllib.request.urlopen(HPMS_URL + "?" + urllib.parse.urlencode(q), timeout=120))["features"]
+        feats += page
+        off += len(page)
+        if len(page) < 2000:
+            break
+    print("HPMS sections with a speed limit:", len(feats))
+    return Lines([(parts_of(f["geometry"]), (f["properties"]["speed_limit"], f["properties"]["f_system"]))
+                  for f in feats if f["geometry"]])
 
 
 CLASSES = {"motorway", "trunk", "primary", "secondary", "tertiary", "unclassified",
@@ -266,9 +297,10 @@ def main(src=None):
             coords.append(xy)
         return nid[cid]
 
-    arc = Corridors()
+    arc, hpms = arc_corridors(), hpms_limits()
+    lim_src, agree = {}, []
     matched, miles_by = {}, {}
-    raw = []  # (a, b, off-peak seconds, type, dir, rush seconds)
+    pending, seen = [], {}
     for r in rows:
         ow = one_way(r["access_restrictions"])
         if ow is None:
@@ -300,19 +332,57 @@ def main(src=None):
             a, b = node(c0["connector_id"], at(c0["at"])), node(c1["connector_id"], at(c1["at"]))
             if a == b:
                 continue
-            mph = (lim or SPEED[ty][0]) * SPEED[ty][1]
             p0, p1 = coords[a], coords[b]
-            f = arc.factor(ty, p0, p1)
+            h = hpms.along(p0, p1, lambda i: i[1] in FSYS.get(ty, ())) if ty in FSYS else None
+            if lim and h:
+                agree.append((lim, h[0]))
+            src = "osm" if lim else "hpms" if h else "default"
+            lim_src.setdefault(ty, {}).setdefault(src, 0)
+            lim_src[ty][src] += d
+            known = lim or (h and h[0]) or None
+            mid = ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2)
+            band = min(3, int(math.hypot(*local(*mid)) / 1609.34 // 10))
+            if known:
+                seen.setdefault((ty, band), []).append((known, d))
+            c = arc.along(p0, p1, lambda i: i[1] in MATCH[ty]) if ty in MATCH else None
+            f = c and c[0]
             if f:
                 matched[ty] = matched.get(ty, 0) + d
             else:
-                f = band_factor(ty, (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2)
+                f = band_factor(ty, *mid)
             miles_by[ty] = miles_by.get(ty, 0) + d
-            sec = d * 3600 / mph
-            raw.append([a, b, sec, TYPES.index(ty), 0, sec * f] if ow == 0 else
-                       [a, b, sec, TYPES.index(ty), 1, sec * f] if ow == 1 else
-                       [b, a, sec, TYPES.index(ty), 1, sec * f])
+            pending.append(([a, b] if ow != -1 else [b, a], d, ty, band, known, f, 0 if ow == 0 else 1))
+    # a road with no posted limit in either source gets the typical (median by miles) posted limit
+    # of its road type at its distance from downtown, or the fixed typical limit if few are known
+    typical = {}
+    for key, v in seen.items():
+        if key[0].endswith("_link"):
+            continue  # ramps tagged with a limit mostly carry the highway's; keep a fixed ramp speed
+        if sum(d for _, d in v) >= 5:
+            v.sort()
+            half, run = sum(d for _, d in v) / 2, 0
+            for lim_, d in v:
+                run += d
+                if run >= half:
+                    typical[key] = lim_
+                    break
+    print("typical posted limit (mph) where none is known, by distance band 0-10/10-20/20-30/30+ mi:")
+    for ty in TYPES:
+        print(f"  {ty}: " + " / ".join(str(round(typical.get((ty, k), SPEED[ty][0]))) for k in range(4)))
+    raw = []
+    for (a, b), d, ty, band, known, f, dr in pending:
+        mph = (known or typical.get((ty, band), SPEED[ty][0])) * SPEED[ty][1]
+        sec = d * 3600 / mph
+        raw.append([a, b, sec, TYPES.index(ty), dr, sec * f])
     print("nodes", len(coords), "edges", len(raw))
+    print("speed limit source (share of miles): OpenStreetMap / HPMS / typical for the road type")
+    for ty in TYPES:
+        m = lim_src.get(ty, {})
+        tot = sum(m.values()) or 1
+        print(f"  {ty}: " + " / ".join(f"{100 * m.get(k, 0) / tot:.0f}%" for k in ("osm", "hpms", "default")))
+    if agree:
+        same = sum(1 for o, h in agree if abs(o - h) < 2.5)
+        print(f"  where both have a limit, they agree on {100 * same / len(agree):.0f}% of {len(agree)} pieces")
     for ty in TYPES:
         if miles_by.get(ty):
             print(f"  {ty}: {miles_by[ty]:.0f} mi, {100 * matched.get(ty, 0) / miles_by[ty]:.0f}% on an ARC corridor")
