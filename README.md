@@ -24,6 +24,10 @@ Data: U.S. Census Bureau ACS 5-year (2019–2023), Georgia GOSA CCRPI (2025), NC
 
 School attendance zones: 2026–27 zones from [Georgia Civic Data](https://georgiacivicdata.org) (CC BY 4.0); Newton County uses 2015–16 NCES SABS boundaries because it publishes no current zones. The Schools measure averages each area's zoned schools (weighted by zone coverage, then across elementary, middle and high; `zoned_score` in `update_zones.py`). Zoned school scores are 2025 CCRPI, computed from the state's component scores with its last official weights.
 
+## Property tax
+
+`python3 scripts/add_tax.py cb_2023_13_place_500k.shp` adds `tx` ([county and school mills, city mills]) and `txj` (main jurisdiction) to `tracts.json`, using `data/millage_2025.json` (Georgia Department of Revenue 2025 digest millage rates, read from the published PDF) and Census city boundaries. The script lists which county service districts apply in cities versus unincorporated areas.
+
 ## Conveniences
 
 `python3 scripts/add_amenities.py` adds `am` (off-peak minutes to the nearest grocery store, park, urgent care, hospital and MARTA rail station) and `cv` (the Conveniences measure) to `tracts.json`, from Overture Maps places, CMS hospitals and ARC's MARTA stations, routed over `roads.bin.gz`. Run it after `build_roads.py`.

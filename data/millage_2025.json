@@ -1,0 +1,1048 @@
+{
+ "source": "Georgia Department of Revenue, 2025 Georgia County Ad Valorem Tax Digest Millage Rates (PTS-R006-OD), read from the published PDF",
+ "units": "mills: [M&O, bond]",
+ "counties": {
+  "Bartow": {
+   "ADAIRSVILLE": [
+    1.955,
+    0.0
+   ],
+   "CARTERSVILLE": [
+    2.662,
+    0.0
+   ],
+   "CARTERSVILLE D/T DEV AUTH": [
+    0.689,
+    0.0
+   ],
+   "COUNTY INCORPORATED": [
+    7.4,
+    0.0
+   ],
+   "COUNTY UNINCORPORATED": [
+    6.87,
+    0.0
+   ],
+   "EMERSON": [
+    5.402,
+    0.0
+   ],
+   "EUHARLEE": [
+    1.466,
+    0.0
+   ],
+   "IND SCHOOL CARTERSVILLE": [
+    14.5,
+    0.0
+   ],
+   "KINGSTON": [
+    0.0,
+    0.0
+   ],
+   "SCHOOL": [
+    17.18,
+    0.0
+   ],
+   "STATE": [
+    0.0,
+    0.0
+   ],
+   "TAYLORSVILLE": [
+    0.0,
+    0.0
+   ],
+   "WHITE": [
+    0.0,
+    0.0
+   ]
+  },
+  "Cherokee": {
+   "BALL GROUND": [
+    4.0,
+    0.0
+   ],
+   "CANTON": [
+    5.25,
+    0.0
+   ],
+   "COUNTY FIRE DIST - INC BALL GR": [
+    2.888,
+    0.0
+   ],
+   "COUNTY FIRE DIST - INC NELSON": [
+    2.888,
+    0.0
+   ],
+   "COUNTY FIRE DIST - UNINC": [
+    2.888,
+    0.0
+   ],
+   "COUNTY INCORPORATED": [
+    5.153,
+    0.26
+   ],
+   "COUNTY UNINCORPORATED": [
+    5.153,
+    0.26
+   ],
+   "COUNTY WIDE RECREATION BOND": [
+    0.26,
+    0.0
+   ],
+   "HOLLY SPRINGS": [
+    4.945,
+    0.0
+   ],
+   "HOLLY SPRINGS FIRE": [
+    2.888,
+    0.0
+   ],
+   "MOUNTAIN PARK": [
+    5.954,
+    0.0
+   ],
+   "NELSON - CHEROKEE": [
+    0.506,
+    0.0
+   ],
+   "SCHOOL": [
+    16.45,
+    1.5
+   ],
+   "STATE": [
+    0.0,
+    0.0
+   ],
+   "WALESKA": [
+    3.0,
+    0.0
+   ],
+   "WALESKA FIRE": [
+    2.888,
+    0.0
+   ],
+   "WOODSTOCK": [
+    5.065,
+    0.5
+   ]
+  },
+  "Clayton": {
+   "AIRPORT SOUTH CID": [
+    5.0,
+    0.0
+   ],
+   "COLLEGE PARK": [
+    11.493,
+    0.0
+   ],
+   "COUNTY FIRE DISTRICT": [
+    4.146,
+    0.0
+   ],
+   "COUNTY INCORPORATED": [
+    14.552,
+    0.0
+   ],
+   "COUNTY UNINCORPORATED": [
+    14.552,
+    0.0
+   ],
+   "FOREST PARK": [
+    16.743,
+    0.0
+   ],
+   "JONESBORO": [
+    9.0,
+    0.0
+   ],
+   "LAKE CITY": [
+    7.5,
+    0.0
+   ],
+   "LOVEJOY": [
+    4.941,
+    0.0
+   ],
+   "MORROW": [
+    7.514,
+    0.0
+   ],
+   "RIVERDALE": [
+    7.34,
+    0.0
+   ],
+   "SCHOOL": [
+    19.6,
+    0.0
+   ],
+   "STATE": [
+    0.0,
+    0.0
+   ]
+  },
+  "Cobb": {
+   "ACWORTH": [
+    8.95,
+    0.0
+   ],
+   "AUSTELL": [
+    8.25,
+    0.0
+   ],
+   "COUNTY FIRE DISTRICT": [
+    2.97,
+    0.0
+   ],
+   "COUNTY INCORPORATED": [
+    8.46,
+    0.0
+   ],
+   "COUNTY SSD CUMBERLAND 02": [
+    2.45,
+    0.0
+   ],
+   "COUNTY UNINCORPORATED": [
+    8.46,
+    0.0
+   ],
+   "IND SCHOOL MARIETTA": [
+    17.97,
+    0.0
+   ],
+   "KENNESAW": [
+    7.75,
+    1.4
+   ],
+   "LOCKHEED": [
+    0.0,
+    0.0
+   ],
+   "MABELTON SSD SIX FLAGS AREA": [
+    3.5,
+    0.0
+   ],
+   "MABLETON": [
+    0.0,
+    0.0
+   ],
+   "MARIETTA": [
+    2.867,
+    1.825
+   ],
+   "MARIETTA D/T DEV AUTHORITY": [
+    1.453,
+    0.0
+   ],
+   "POWDER SPRINGS": [
+    9.5,
+    0.0
+   ],
+   "SCHOOL": [
+    18.7,
+    0.0
+   ],
+   "SMYRNA": [
+    8.99,
+    0.0
+   ],
+   "STATE": [
+    0.0,
+    0.0
+   ]
+  },
+  "Coweta": {
+   "CHATTAHOOCHEE HILLS": [
+    8.2,
+    0.0
+   ],
+   "COUNTY FIRE DISTRICT": [
+    2.5,
+    0.189
+   ],
+   "COUNTY INCORPORATED": [
+    4.817,
+    0.0
+   ],
+   "COUNTY UNINCORPORATED": [
+    4.817,
+    0.0
+   ],
+   "COUNTYWIDE 911": [
+    0.321,
+    0.0
+   ],
+   "COUNTY WIDE EMS": [
+    0.402,
+    0.0
+   ],
+   "COUNTY WIDE PARKS & RECREATION": [
+    0.397,
+    0.0
+   ],
+   "FIRE BOND": [
+    0.0,
+    0.0
+   ],
+   "GRANTVILLE": [
+    5.171,
+    0.0
+   ],
+   "GRANTVILLE ANNEXED": [
+    5.171,
+    0.0
+   ],
+   "HARALSON": [
+    0.0,
+    0.0
+   ],
+   "MORELAND": [
+    2.055,
+    0.0
+   ],
+   "NEWNAN": [
+    3.082,
+    0.0
+   ],
+   "NEWNAN ANNEXED": [
+    3.082,
+    0.0
+   ],
+   "PALMETTO": [
+    7.6,
+    0.0
+   ],
+   "PALMETTO ANNEXED": [
+    7.6,
+    0.0
+   ],
+   "SCHOOL": [
+    15.0,
+    0.0
+   ],
+   "SENOIA": [
+    4.726,
+    0.0
+   ],
+   "SENOIA ANNEXED": [
+    4.726,
+    0.0
+   ],
+   "SHARPSBURG": [
+    1.616,
+    0.0
+   ],
+   "STATE": [
+    0.0,
+    0.0
+   ],
+   "TURIN": [
+    1.17,
+    0.0
+   ]
+  },
+  "DeKalb": {
+   "ATLANTA": [
+    9.52,
+    0.85
+   ],
+   "ATLSSD": [
+    2.0,
+    0.0
+   ],
+   "AVONDALE ESTATES": [
+    9.55,
+    0.0
+   ],
+   "BROOKHAVEN": [
+    2.74,
+    0.47
+   ],
+   "BROOKHAVEN ANNEX": [
+    12.0,
+    0.0
+   ],
+   "BROOKHAVEN ANNEX B": [
+    0.0,
+    0.0
+   ],
+   "BROOKHAVEN SSD": [
+    2.453,
+    0.0
+   ],
+   "CHAMBLEE": [
+    6.25,
+    0.81
+   ],
+   "CHAMBLEE DOWNTOWN SSD": [
+    2.0,
+    0.0
+   ],
+   "CLARKSTON": [
+    15.8,
+    0.0
+   ],
+   "COUNTY FIRE DISTRICT": [
+    2.453,
+    0.0
+   ],
+   "COUNTY INCORPORATED": [
+    11.638,
+    0.0
+   ],
+   "COUNTY SSD - ATLANTA": [
+    11.638,
+    0.0
+   ],
+   "COUNTY SSD - AVONDALE EST": [
+    2.453,
+    0.0
+   ],
+   "COUNTY SSD - BROOKHAVEN": [
+    2.453,
+    0.0
+   ],
+   "COUNTY SSD - CHAMBLEE": [
+    2.0,
+    0.0
+   ],
+   "COUNTY SSD - CLARKSTON": [
+    2.453,
+    0.0
+   ],
+   "COUNTY SSD - DECATUR": [
+    11.15,
+    1.82
+   ],
+   "COUNTY SSD - DORAVILLE": [
+    2.453,
+    0.0
+   ],
+   "COUNTY SSD - DORAVILLE 2": [
+    2.453,
+    0.0
+   ],
+   "COUNTY SSD - DUNWOODY": [
+    2.453,
+    0.0
+   ],
+   "COUNTY SSD - LITHONIA": [
+    2.453,
+    0.0
+   ],
+   "COUNTY SSD - PINE LAKE": [
+    2.453,
+    0.0
+   ],
+   "COUNTY SSD - STONE MOUNTAIN": [
+    2.453,
+    0.0
+   ],
+   "COUNTY SSD - STONECREST": [
+    2.453,
+    0.0
+   ],
+   "COUNTY SSD - TUCKER": [
+    2.453,
+    0.0
+   ],
+   "COUNTY SSD - UNINC": [
+    2.453,
+    0.0
+   ],
+   "COUNTY UNINCORPORATED": [
+    11.638,
+    0.0
+   ],
+   "DECATUR 50%": [
+    11.15,
+    1.82
+   ],
+   "DORAVILLE": [
+    9.0,
+    0.625
+   ],
+   "DORAVILLE SSD (S13T)": [
+    2.453,
+    0.0
+   ],
+   "DORAVILLE TANK FARM SSD": [
+    20.0,
+    0.0
+   ],
+   "DUNWOODY": [
+    3.04,
+    0.0
+   ],
+   "IND SCHOOL ATLANTA": [
+    20.5,
+    0.0
+   ],
+   "IND SCHOOL DECATUR 50%": [
+    20.3,
+    0.0
+   ],
+   "LENOX PARK": [
+    0.0,
+    0.0
+   ],
+   "LITHONIA": [
+    13.021,
+    0.0
+   ],
+   "LITTLE 5 POINTS BID": [
+    3.0,
+    0.0
+   ],
+   "PEACHTREE BLVD SSD": [
+    0.0,
+    0.0
+   ],
+   "PINE LAKE": [
+    19.4,
+    0.0
+   ],
+   "SCHOOL": [
+    22.78,
+    0.0
+   ],
+   "\u00a7SD- DORAVILLE INVEST": [
+    5.0,
+    0.0
+   ],
+   "SSD- DRESDEN PLASTER": [
+    2.0,
+    0.0
+   ],
+   "STATE": [
+    0.0,
+    0.0
+   ],
+   "STONE MOUNTAIN": [
+    15.827,
+    0.0
+   ],
+   "STONECREST": [
+    1.257,
+    0.0
+   ],
+   "TUCKER": [
+    2.036,
+    0.0
+   ]
+  },
+  "Douglas": {
+   "AUSTELL": [
+    8.25,
+    0.0
+   ],
+   "COUNTY INCORPORATED": [
+    12.063,
+    0.0
+   ],
+   "COUNTY UNINCORPORATED": [
+    12.063,
+    0.0
+   ],
+   "DOUGLASVILLE": [
+    8.749,
+    1.287
+   ],
+   "SCHOOL": [
+    18.85,
+    0.5
+   ],
+   "STATE": [
+    0.0,
+    0.0
+   ],
+   "VILLA RICA": [
+    5.588,
+    0.0
+   ]
+  },
+  "Fayette": {
+   "BROOKS": [
+    1.126,
+    0.0
+   ],
+   "COUNTY EMS": [
+    1.0,
+    0.0
+   ],
+   "COUNTY FIRE DISTRICT": [
+    2.82,
+    0.0
+   ],
+   "COUNTY INC - BROOKS": [
+    3.763,
+    0.0
+   ],
+   "COUNTY INC - FAYETTEVILLE": [
+    3.763,
+    0.0
+   ],
+   "COUNTY INC - PEACHTREE CITY": [
+    3.763,
+    0.0
+   ],
+   "COUNTY INC - TYRONE": [
+    3.763,
+    0.0
+   ],
+   "COUNTY INCORPORATED": [
+    3.763,
+    0.0
+   ],
+   "COUNTY UNINCORPORATED": [
+    3.763,
+    0.0
+   ],
+   "COUNTY WIDE EMERGENCY SVC": [
+    0.21,
+    0.0
+   ],
+   "FAYETTEVILLE": [
+    5.646,
+    0.0
+   ],
+   "PEACHTREE CITY": [
+    5.84,
+    0.0
+   ],
+   "SCHOOL": [
+    19.6,
+    0.0
+   ],
+   "STATE": [
+    0.0,
+    0.0
+   ],
+   "TYRONE": [
+    2.889,
+    0.0
+   ]
+  },
+  "Forsyth": {
+   "COUNTY FIRE DIST - COUNTYWIDE": [
+    2.805,
+    0.0
+   ],
+   "COUNTY INCORPORATED": [
+    4.791,
+    0.3
+   ],
+   "COUNTY UNINCORPORATED": [
+    4.791,
+    0.3
+   ],
+   "CUMMING": [
+    0.0,
+    0.0
+   ],
+   "SCHOOL": [
+    15.208,
+    1.418
+   ],
+   "STATE": [
+    0.0,
+    0.0
+   ]
+  },
+  "Fulton": {
+   "ALPHARETTA": [
+    5.03,
+    0.72
+   ],
+   "ATLANTA": [
+    9.52,
+    0.85
+   ],
+   "BELTLINE SSD": [
+    2.0,
+    0.0
+   ],
+   "CHATTAHOOCHEE HILLS": [
+    8.2,
+    0.0
+   ],
+   "COLLEGE PARK": [
+    11.493,
+    0.0
+   ],
+   "COUNTY INCORPORATED": [
+    8.87,
+    0.169
+   ],
+   "COUNTY SSD FULTON INDUSTRIAL": [
+    9.431,
+    0.0
+   ],
+   "COUNTY UNINCORPORATED": [
+    8.87,
+    0.169
+   ],
+   "EAST POINT": [
+    13.0,
+    0.0
+   ],
+   "FAIRBURN": [
+    8.1,
+    0.0
+   ],
+   "HAPEVILLE": [
+    17.509,
+    0.0
+   ],
+   "IND SCHOOL ATLANTA": [
+    20.5,
+    0.0
+   ],
+   "JOHNS CREEK": [
+    3.492,
+    0.25
+   ],
+   "MILTON": [
+    4.193,
+    0.31
+   ],
+   "MOUNTAIN PARK": [
+    5.954,
+    0.0
+   ],
+   "PALMETTO": [
+    7.6,
+    0.0
+   ],
+   "ROSWELL": [
+    4.049,
+    0.9
+   ],
+   "SANDY SPRINGS": [
+    4.731,
+    0.0
+   ],
+   "SCHOOL": [
+    17.08,
+    0.0
+   ],
+   "SOUTH FULTON": [
+    12.399,
+    0.0
+   ],
+   "STATE": [
+    0.0,
+    0.0
+   ],
+   "UNION CITY": [
+    10.858,
+    0.668
+   ],
+   "WEST END": [
+    5.0,
+    0.0
+   ]
+  },
+  "Gwinnett": {
+   "AUBURN - GWINNETT": [
+    4.931,
+    0.0
+   ],
+   "BERKELEY LAKE": [
+    1.194,
+    0.0
+   ],
+   "BRASELTON": [
+    0.0,
+    0.0
+   ],
+   "BUFORD": [
+    0.0,
+    0.0
+   ],
+   "COUNTY FIRE AND EMS": [
+    3.2,
+    0.0
+   ],
+   "COUNTY INCORPORATED": [
+    6.95,
+    0.0
+   ],
+   "COUNTY POLICE": [
+    2.9,
+    0.0
+   ],
+   "COUNTY SSD - UNINC CODE ENF": [
+    0.36,
+    0.0
+   ],
+   "COUNTY UNINCORPORATED": [
+    6.95,
+    0.0
+   ],
+   "COUNTY WIDE RECREATION": [
+    1.0,
+    0.0
+   ],
+   "DACULA": [
+    4.475,
+    0.0
+   ],
+   "DULUTH": [
+    6.551,
+    0.0
+   ],
+   "ECONOMIC DEVELOPMENT": [
+    0.3,
+    0.0
+   ],
+   "GRAYSON": [
+    1.985,
+    0.0
+   ],
+   "IND SCHOOL BUFORD": [
+    14.5,
+    0.0
+   ],
+   "LAWRENCEVILLE": [
+    3.26,
+    0.0
+   ],
+   "LILBURN": [
+    4.43,
+    0.0
+   ],
+   "LOGANVILLE": [
+    7.702,
+    0.0
+   ],
+   "MULBERRY": [
+    0.0,
+    0.0
+   ],
+   "NORCROSS": [
+    6.249,
+    0.0
+   ],
+   "PEACHTREE CORNERS": [
+    0.0,
+    0.0
+   ],
+   "REST HAVEN": [
+    0.0,
+    0.0
+   ],
+   "SCHOOL": [
+    18.7,
+    1.45
+   ],
+   "SNELLVILLE": [
+    4.0,
+    0.0
+   ],
+   "SSD LOGANVILLE EMS": [
+    0.0,
+    0.0
+   ],
+   "STATE": [
+    0.0,
+    0.0
+   ],
+   "SUGAR HILL": [
+    3.5,
+    0.0
+   ],
+   "SUWANEE": [
+    4.07,
+    0.86
+   ]
+  },
+  "Henry": {
+   "COUNTY INC - HAMPTON": [
+    0.0,
+    0.0
+   ],
+   "COUNTY INC - LOCUST GROVE": [
+    0.0,
+    0.0
+   ],
+   "COUNTY INC - MCDONOUGH": [
+    0.0,
+    0.0
+   ],
+   "COUNTY INC - STOCKBRIDGE": [
+    0.0,
+    0.0
+   ],
+   "COUNTY INCORPORATED": [
+    7.042,
+    0.0
+   ],
+   "COUNTY UNINCORPORATED": [
+    7.042,
+    0.0
+   ],
+   "COUNTY WIDE WATER BOND": [
+    0.0,
+    2.0
+   ],
+   "COUNTY- MCDONOUGH FIRE": [
+    1.327,
+    0.0
+   ],
+   "HAMPTON": [
+    4.995,
+    0.0
+   ],
+   "LOCUST GROVE": [
+    4.087,
+    0.0
+   ],
+   "MCDONOUGH": [
+    3.033,
+    0.0
+   ],
+   "SCHOOL": [
+    19.8,
+    2.0
+   ],
+   "SSD FIRE": [
+    2.949,
+    0.0
+   ],
+   "SSD MCD FIRE": [
+    0.384,
+    0.0
+   ],
+   "SSD MCD POLICE": [
+    0.616,
+    0.0
+   ],
+   "SSD POLICE": [
+    4.707,
+    0.0
+   ],
+   "SSD RECREATION": [
+    0.742,
+    0.0
+   ],
+   "SSD UNINCORPORATED": [
+    0.293,
+    0.0
+   ],
+   "STATE": [
+    0.0,
+    0.0
+   ],
+   "STOCKBRIDGE": [
+    3.77,
+    0.0
+   ]
+  },
+  "Newton": {
+   "COUNTY FIRE DISTRICT": [
+    0.892,
+    0.0
+   ],
+   "COUNTY INCORPORATED": [
+    8.567,
+    0.0
+   ],
+   "COUNTY UNINCORPORATED": [
+    8.567,
+    0.0
+   ],
+   "COVINGTON": [
+    6.406,
+    0.0
+   ],
+   "IND SCHOOL SOCIAL CIRCLE": [
+    16.89,
+    0.0
+   ],
+   "MANSFIELD": [
+    2.105,
+    0.0
+   ],
+   "NEWBORN": [
+    0.694,
+    0.0
+   ],
+   "OXFORD": [
+    5.444,
+    0.0
+   ],
+   "PORTERDALE": [
+    13.899,
+    0.0
+   ],
+   "SCHOOL": [
+    15.5,
+    0.0
+   ],
+   "SOCIAL CIRCLE": [
+    7.756,
+    0.0
+   ],
+   "STATE": [
+    0.0,
+    0.0
+   ]
+  },
+  "Paulding": {
+   "BRASWELL": [
+    5.0,
+    0.0
+   ],
+   "COUNTY FIRE - COUNTY WIDE": [
+    2.1,
+    0.0
+   ],
+   "COUNTY INCORPORATED": [
+    4.3,
+    0.8
+   ],
+   "COUNTY UNINCORPORATED": [
+    4.3,
+    0.8
+   ],
+   "DALLAS": [
+    6.5,
+    0.0
+   ],
+   "HIRAM": [
+    0.0,
+    0.0
+   ],
+   "SCHOOL": [
+    17.675,
+    0.0
+   ],
+   "STATE": [
+    0.0,
+    0.0
+   ]
+  },
+  "Rockdale": {
+   "CONYERS": [
+    13.5,
+    1.1
+   ],
+   "COUNTY INCORPORATED": [
+    18.282,
+    0.0
+   ],
+   "COUNTY UNINCORPORATED": [
+    18.282,
+    0.0
+   ],
+   "SCHOOL": [
+    20.0,
+    0.0
+   ],
+   "STATE": [
+    0.0,
+    0.0
+   ]
+  }
+ }
+}
