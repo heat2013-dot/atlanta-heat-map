@@ -24,6 +24,10 @@ Data: U.S. Census Bureau ACS 5-year (2019–2023), Georgia GOSA CCRPI (2025), NC
 
 School attendance zones: 2026–27 zones from [Georgia Civic Data](https://georgiacivicdata.org) (CC BY 4.0); Newton County uses 2015–16 NCES SABS boundaries because it publishes no current zones. The Schools measure averages each area's zoned schools (weighted by zone coverage, then across elementary, middle and high; `zoned_score` in `update_zones.py`). Zoned school scores are 2025 CCRPI, computed from the state's component scores with its last official weights.
 
+## Drive times
+
+`roads.bin.gz` is the road network the page routes over for the Drive time section: OpenStreetMap roads from Overture Maps (driveways, parking aisles, paths and dead-end residential streets left out). Rebuild it with `pip install pyarrow shapely && python3 scripts/build_roads.py` (downloads about 230 MB from Overture's public S3 bucket). The page runs Dijkstra in the browser; rush-hour slowdown factors by road type and distance from downtown are in `rushFactor` in `index.html`. They are estimates, not traffic records.
+
 ## Refreshing the school zones
 
 When districts adopt new zones (Fulton, DeKalb and Atlanta Public Schools are redrawing theirs), rebuild `tracts.json` and the zone overlays:
