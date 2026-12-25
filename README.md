@@ -32,7 +32,7 @@ The Neighborhoods tab draws `hex.json`, a grid of hexagons about half a mile acr
 python3 scripts/build_hex.py tl_2020_13_tabblock20.shp cb_2023_13_place_500k.shp cb_2020_us_zcta520_500k.shp acs_dir [atl_places.parquet]
 ```
 
-where `acs_dir` holds the ACS 2019–2023 table-based summary files `b19013 b25077 c17002 b15003 b25003` cut to Georgia block groups. Residents come from 2020 Census blocks; Census figures from block groups where reliable, else tracts; school zones, crime agency, property tax, ZIP code and drive minutes are looked up at each hexagon's center (see the script's docstring). Rebuild it after `tracts.json`, the zone files or the road network change. Geometry is not stored: the page rebuilds each hexagon from its grid position.
+where `acs_dir` holds the ACS 2019–2023 table-based summary files `b19013 b25077 c17002 b15003 b25003` cut to Georgia block groups. Residents come from 2020 Census blocks; Census figures from block groups where reliable, else tracts; hexagons crossed by a school zone line are cut along it so each piece has one zone per level; school zones, crime agency, property tax, ZIP code and drive minutes are looked up inside each hexagon or piece (see the script's docstring). Rebuild it after `tracts.json`, the zone files or the road network change. Whole hexagons store no geometry (the page rebuilds them from their grid position); cut pieces store their outline, simplified to about 10 m.
 
 ## Map lines
 

@@ -132,6 +132,84 @@ def block_group_values(acs_dir):
     return out
 
 
+SLIVER = 0.03  # a piece under 3% of a hexagon joins its largest neighbor (zone maps rarely line up exactly)
+
+
+def _polys(g):
+    if g.is_empty:
+        return []
+    if g.geom_type == "Polygon":
+        return [g]
+    return [p for x in getattr(g, "geoms", []) for p in _polys(x)]
+
+
+def split_by_zones(rows):
+    """Replace each hexagon crossed by an elementary, middle or high zone line with one row per piece."""
+    cut = []
+    for fn in ("es.json", "ms.json", "hs.json"):
+        Z = json.loads((ROOT / fn).read_text())
+        geoms = []
+        for z in Z:
+            g = None
+            for ring in z["geo"]:
+                if len(ring) >= 4:
+                    p = make_valid(Polygon(ring))
+                    g = p if g is None else g.symmetric_difference(p)  # even-odd: holes cancel
+            if g is not None and not g.is_empty:
+                geoms.append(g)
+        cut.append((STRtree(geoms), geoms))
+    out, nsplit = [], 0
+    for row in rows:
+        lon = [to_ll(x, y)[0] for x, y in hexagon(row["q"], row["r"]).exterior.coords]
+        lat = [to_ll(x, y)[1] for x, y in hexagon(row["q"], row["r"]).exterior.coords]
+        hx = Polygon(zip(lon, lat))
+        A = hx.area
+        pieces = [hx]
+        for tree, geoms in cut:
+            cand = [geoms[i] for i in tree.query(hx) if geoms[i].intersects(hx)]
+            if len(cand) < 1:
+                continue
+            nxt = []
+            for pc in pieces:
+                rest = pc
+                for g in cand:
+                    part = rest.intersection(g)
+                    nxt += [p for p in _polys(part) if p.area > 0]
+                    rest = rest.difference(g)
+                    if rest.is_empty:
+                        break
+                nxt += [p for p in _polys(rest) if p.area > 0]
+            pieces = nxt
+        big = [p for p in pieces if p.area >= SLIVER * A]
+        if not big:
+            big = [max(pieces, key=lambda p: p.area)]
+        for p in pieces:
+            if p.area >= SLIVER * A or any(p is b for b in big):
+                continue
+            touch = [i for i, b in enumerate(big) if b.distance(p) < 1e-9]
+            i = max(touch or range(len(big)), key=lambda i: big[i].area)
+            big[i] = big[i].union(p)
+        if len(big) == 1:
+            out.append(dict(row, k=0, geo=None))
+            continue
+        nsplit += 1
+        for k, p in enumerate(sorted(big, key=lambda p: -p.area)):
+            ip = p.representative_point()
+            # zone lines simplified to about 10 m; coordinates as integer steps of 0.00001 degrees, each after the first
+            # stored as the change from the one before
+            geo = []
+            for q in _polys(p.simplify(0.0001).buffer(0)):
+                pts = [(round(x * 1e5), round(y * 1e5)) for x, y in q.exterior.coords]
+                enc = [pts[0][0], pts[0][1]]
+                for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+                    if (x1, y1) != (x0, y0):
+                        enc += [x1 - x0, y1 - y0]
+                geo.append(enc)
+            out.append(dict(row, k=k, geo=geo, la=round(ip.y, 5), lo=round(ip.x, 5)))
+    print(f"hexagons split along school zone lines: {nsplit}; areas now {len(out)}")
+    return out
+
+
 def main(blocks_shp, places_shp, zcta_shp, acs_dir, overture=None):
     T = json.loads((ROOT / "tracts.json").read_text())
     TI = {t["g"]: i for i, t in enumerate(T)}
@@ -204,7 +282,10 @@ def main(blocks_shp, places_shp, zcta_shp, acs_dir, overture=None):
         row["cs"] = 0 if src == {0} else 2 if src == {2} else 1
         rows.append(row)
 
-    # 3. school zones at the center
+    # 2b. split hexagons along school zone lines, so each piece has one school per level
+    rows = split_by_zones(rows)
+
+    # 3. school zones at each piece's inside point
     zones, ztab = {}, {}
     for k, fn in (("e", "es.json"), ("m", "ms.json"), ("h", "hs.json")):
         Z = json.loads((ROOT / fn).read_text())
@@ -226,6 +307,10 @@ def main(blocks_shp, places_shp, zcta_shp, acs_dir, overture=None):
                 if rings[i].contains(p):
                     hits[owner[i]] += 1
             inside = [zi for zi, n in hits.items() if n % 2 == 1]  # even-odd: holes cancel
+            if not inside:  # in a gap between zone maps: the nearest zone, if within about 1.5 km
+                j = tree.nearest(p)
+                if rings[j].distance(p) < 0.015:
+                    inside = [owner[j]]
             if inside:
                 z[k] = [[Z[zi]["n"], Z[zi]["s"], round(100 / len(inside))] for zi in inside]
         t = T[row["ti"]]
@@ -293,7 +378,10 @@ def main(blocks_shp, places_shp, zcta_shp, acs_dir, overture=None):
     add_amenities.amenities(rows, overture)
 
     # 7. write column arrays (geometry is rebuilt in the browser from q, r and the grid)
-    keys = ["q", "r", "p", "ti", "inc", "hv", "pov", "ba", "own", "cs", "sch", "ze", "zm", "zh", "ag", "cr", "tx", "tj", "cv", "zp", "pl"]
+    for row in rows:
+        if row["geo"] is None:
+            row["la"] = row["lo"] = None  # the page finds a whole hexagon's center from q and r
+    keys = ["q", "r", "k", "geo", "la", "lo", "p", "ti", "inc", "hv", "pov", "ba", "own", "cs", "sch", "ze", "zm", "zh", "ag", "cr", "tx", "tj", "cv", "zp", "pl"]
     cols = {k: [row[k] for row in rows] for k in keys}
     cols["am"] = [[row["am"][k] for k in "gpuhm"] for row in rows]
     out = {
