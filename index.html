@@ -195,6 +195,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .cnl{transform:translate(-50%,-50%);width:max-content;font:600 11px/1 -apple-system,system-ui,sans-serif;letter-spacing:.14em;opacity:.85;text-transform:uppercase;color:#2b2f36;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff}
 .loc a{display:flex!important;align-items:center;justify-content:center}.loc a.busy{opacity:.5}
 .loc{clear:both}@media (max-width:700px){.cnl{font-size:9.5px;letter-spacing:.08em}}
+.legend .bar.dtb{width:auto;min-width:180px}.lab.dtl2{display:block;position:relative;height:15px;font-variant-numeric:tabular-nums}.dtl2 span{position:absolute;top:0;white-space:nowrap}
 .me{width:16px;height:16px;border-radius:50%;background:#0a84ff;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.15),0 1px 4px rgba(0,0,0,.4);transform:translate(-50%,-50%)}
 .leaflet-tooltip{border:0;border-radius:10px;box-shadow:var(--shadow);font-size:12.5px;padding:6px 10px;color:#1d1d1f}
 .leaflet-control-attribution{background:rgba(255,255,255,.6)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:8px 0 0 0}
@@ -426,7 +427,7 @@ const HOVER=matchMedia('(hover:hover)').matches;
 let VS=null,MODE='score'; // current view scale and tab
 function setView(){const V=MODE==='demo'?VIEWS[$('view').value]:null;
   if(MODE==='drive'){const mx=+$('dt-max').value;VS={V:{n:'Drive time',get:t=>DRV.ready?dtMin(t):null,f:v=>Math.round(v)+' min'},lo:0,hi:mx,rev:true};
-    $('legend').innerHTML=DRV.ready?`<b>Drive time, ${dtWhen()} (estimate)</b><div class="bar" style="background:linear-gradient(90deg,${[...VRAMP].reverse().join(',')})"></div><div class="lab"><span>0 min</span><span>${mx} min</span></div>`:'<b>Drive time</b><div class="lab"><span>Pick a starting point in the panel</span></div>';return}
+    $('legend').innerHTML=DRV.ready?`<b>Drive time, ${dtWhen()} (minutes, estimate)</b><div class="bar dtb" style="background:linear-gradient(90deg,${DT_RAMP.join(',')})"></div><div class="lab dtl2">${dtTicks(mx)}</div><div class="lab"><span style="opacity:.75">lines every ${dtStep(mx)} min</span></div>`:'<b>Drive time</b><div class="lab"><span>Pick a starting point in the panel</span></div>';return}
   if(MODE==='schools'){VS=null;$('legend').innerHTML=legendSteps(sLevel==='c'?'Average of the three school scores':'2025 CCRPI school score',['<60','60s','70s','80s','90+']);return}
   if(!V){VS=null;$('legend').innerHTML=legendSteps('Combined score (0–100)',['0–20','20–40','40–60','60–80','80+']);return}
   const vals=T.map(V.get).filter(v=>v!=null).sort((a,b)=>a-b),q=p=>vals[Math.min(vals.length-1,Math.floor(p*vals.length))];
@@ -903,15 +904,23 @@ const dtAt=(la,lo)=>{if(!DRV.ready)return null;const x=Math.floor((lo-DT_BOX[0])
 const dtMin=t=>dtAt(t.la,t.lo);
 const dtWhen=()=>DRV.peak?'rush hour':'off-peak';
 const dtLine=t=>{if(!DRV.ready)return '';const m=dtMin(t);return `<div class="dtl">${m==null?'More than 2 hours':`About <b>${m} min</b>`} drive from ${esc(DRV.from.label)} (${dtWhen()}, estimate)</div>`};
+// drive-time colors: distinct hues so time bands stand apart (green = close, purple = at the limit)
+const DT_RAMP=['#1a9641','#a6d96a','#ffe45c','#fdae61','#e8412c','#8e1d8f'];
+const dtTicks=mx=>{const st=dtStep(mx),t=[];for(let m=0;m<mx-st/2;m+=st)t.push(m);t.push(mx);const k=t.length>7?t.filter((m,i)=>i%2===0||m===mx):t;
+  return k.map(m=>`<span style="left:${m/mx*100}%;transform:translateX(${m===0?0:m===mx?-100:-50}%)">${m}</span>`).join('')};
+const dtStep=mx=>mx<=30?5:mx<=60?10:15; // minutes between contour lines
 function dtPaint(){if(DRV.layer){map.removeLayer(DRV.layer);DRV.layer=null}if(DRV.mk&&MODE!=='drive'){map.removeLayer(DRV.mk);DRV.mk=null}if(!DRV.ready||MODE!=='drive')return;
   // a smooth gradient straight from the ~230 m drive-time grid: yellow near the start, purple at the limit
-  const RV=[...VRAMP].reverse().map(hex),PAL=Array.from({length:256},(_,i)=>{const u=i/255*(RV.length-1),k=Math.min(RV.length-2,Math.floor(u)),f=u-k;return RV[k].map((c,j)=>Math.round(c+(RV[k+1][j]-c)*f))}),A=Math.round(255*Math.min(.9,+$('op').value/100+.1));
+  const RV=DT_RAMP.map(hex),PAL=Array.from({length:256},(_,i)=>{const u=i/255*(RV.length-1),k=Math.min(RV.length-2,Math.floor(u)),f=u-k;return RV[k].map((c,j)=>Math.round(c+(RV[k+1][j]-c)*f))}),A=Math.round(255*Math.min(.92,+$('op').value/100+.15)),ST=dtStep(+$('dt-max').value)*60;
   const mx=+$('dt-max').value*60,cv=document.createElement('canvas');cv.width=DT_W;cv.height=DT_H;const ctx=cv.getContext('2d'),im=ctx.createImageData(DT_W,DT_H),G=DRV.grid;
   for(let y=0;y<DT_H;y++){const row=(DT_H-1-y)*DT_W;for(let x=0;x<DT_W;x++){const v=G[y*DT_W+x],p=(row+x)*4;
     if(v>mx){im.data[p]=60;im.data[p+1]=60;im.data[p+2]=67;im.data[p+3]=150}
     else{const edge=(x>0&&G[y*DT_W+x-1]>mx)||(x<DT_W-1&&G[y*DT_W+x+1]>mx)||(y>0&&G[(y-1)*DT_W+x]>mx)||(y<DT_H-1&&G[(y+1)*DT_W+x]>mx);
       if(edge){im.data[p]=10;im.data[p+1]=132;im.data[p+2]=255;im.data[p+3]=255}
-      else{const c=PAL[Math.min(255,Math.round(v/mx*255))];im.data[p]=c[0];im.data[p+1]=c[1];im.data[p+2]=c[2];im.data[p+3]=A}}}}
+      else{const c=PAL[Math.min(255,Math.round(v/mx*255))],b=Math.floor(v/ST),
+          ct=(x<DT_W-1&&G[y*DT_W+x+1]<=mx&&Math.floor(G[y*DT_W+x+1]/ST)!==b)||(y<DT_H-1&&G[(y+1)*DT_W+x]<=mx&&Math.floor(G[(y+1)*DT_W+x]/ST)!==b);
+        if(ct){im.data[p]=c[0]*.45;im.data[p+1]=c[1]*.45;im.data[p+2]=c[2]*.45;im.data[p+3]=Math.max(A,200)}
+        else{im.data[p]=c[0];im.data[p+1]=c[1];im.data[p+2]=c[2];im.data[p+3]=A}}}}}
   ctx.putImageData(im,0,0);if(!map.getPane('drive'))map.createPane('drive').style.cssText='z-index:425;pointer-events:none';
   DRV.layer=L.imageOverlay(cv.toDataURL(),[[DT_BOX[1],DT_BOX[0]],[DT_BOX[1]+DT_H*DT_DY,DT_BOX[0]+DT_W*DT_DX]],{pane:'drive',interactive:false}).addTo(map);
   if(!DRV.mk)DRV.mk=L.circleMarker([DRV.from.la,DRV.from.lo],{pane:'drive',radius:7,color:'#fff',weight:3,fillColor:'#0a84ff',fillOpacity:1}).addTo(map);else DRV.mk.setLatLng([DRV.from.la,DRV.from.lo])}
