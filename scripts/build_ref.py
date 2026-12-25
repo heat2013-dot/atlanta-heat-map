@@ -9,6 +9,8 @@ system 1) plus the other freeways GA 400, US 78 (Stone Mountain Freeway) and
 GA 316, one direction of travel each. Output:
   hw: [{n: route number, s: 2 interstate / 3 US / 4 state, c: [line, ...]}]
   sh: [[lat, lon, n, s], ...] shield positions, about every 20 km per route
+  ar: [{n, s, c}] US and state routes that are principal arterials (e.g. GA 92)
+  as: [[lat, lon, n, s], ...] their shield positions, about every 12 km
   co: [{n: county name, c: [ring, ...], la, lo}] for the 15 metro counties
 Coordinates are [lat, lon] rounded to 4 decimals, lines simplified to ~50 m.
 """
@@ -26,6 +28,8 @@ ROOT = __file__.rsplit("/scripts/", 1)[0]
 BOX = (-85.25, 33.15, -83.6, 34.5)
 HPMS = "https://geo.dot.gov/server/rest/services/Hosted/Georgia_2018_PR/FeatureServer/0/query"
 FREEWAYS = {400: 4, 78: 3, 316: 4}  # route number: signing (the HPMS signing code is not reliable here)
+HIDDEN = {1, 3}  # unsigned state numbers carried by US 27 and US 41
+US_ROUTES = {19, 23, 27, 29, 41, 78, 129, 278, 411, 441}  # US highways in and near the metro
 COUNTIES = {"Bartow", "Cherokee", "Clayton", "Cobb", "Coweta", "DeKalb", "Douglas", "Fayette", "Forsyth",
             "Fulton", "Gwinnett", "Henry", "Newton", "Paulding", "Rockdale"}
 
@@ -36,7 +40,7 @@ def fetch(where):
     feats, off = [], 0
     while True:
         q = dict(where=where, geometry=box, geometryType="esriGeometryEnvelope", inSR=4326, spatialRel="esriSpatialRelIntersects",
-                 outFields="route_number,route_id", outSR=4326, f="geojson", resultOffset=off, resultRecordCount=2000, orderByFields="objectid")
+                 outFields="route_number,route_id,route_signing", outSR=4326, f="geojson", resultOffset=off, resultRecordCount=2000, orderByFields="objectid")
         page = json.load(urllib.request.urlopen(HPMS + "?" + urllib.parse.urlencode(q), timeout=120))["features"]
         feats += page
         off += len(page)
@@ -83,6 +87,35 @@ def main(shp):
                 if all(km(q, o) > 12 for o in placed):
                     placed.append(q)
                     sh.append(q + [str(n), s])
+    ar, ash = [], []
+    fw = {h["n"] for h in hw}
+    by = {}
+    for f in fetch("f_system=3 AND route_signing IN (3,4) AND route_id LIKE '%INC'"):
+        pr = f["properties"]
+        n, s, g = pr["route_number"], pr["route_signing"], f["geometry"]
+        if not n or not g or n > 999:
+            continue
+        s = 3 if n in US_ROUTES else 4  # HPMS route_signing mixes these up
+        if s == 4 and n in HIDDEN:
+            continue
+        parts = [g["coordinates"]] if g["type"] == "LineString" else g["coordinates"]
+        by.setdefault((n, s), []).extend(LineString(p) for p in parts if len(p) > 1)
+    for (n, s), lines in sorted(by.items()):
+        m = linemerge(MultiLineString(lines)).intersection(clip).simplify(.0004)
+        segs = [m] if m.geom_type == "LineString" else [g for g in getattr(m, "geoms", []) if g.geom_type == "LineString"]
+        segs = [g for g in segs if g.length > .004]
+        if not segs:
+            continue
+        ar.append({"n": str(n), "s": s, "c": [ll(g.coords) for g in segs]})
+        placed = [q[:2] for q in sh if q[2] == str(n)]
+        for seg in segs:
+            k = max(1, round(seg.length * 100 / 12))
+            for i in range(k):
+                p = seg.interpolate((i + .5) / k, normalized=True)
+                q = [round(p.y, 4), round(p.x, 4)]
+                if all(km(q, o) > 8 for o in placed):
+                    placed.append(q)
+                    ash.append(q + [str(n), s])
     co = []
     r = shapefile.Reader(shp)
     for g, rec in zip(r.shapes(), r.records()):
@@ -92,9 +125,10 @@ def main(shp):
         polys = [p] if p.geom_type == "Polygon" else list(p.geoms)
         c = p.representative_point()
         co.append({"n": rec["NAME"], "c": [ll(q.exterior.coords) for q in polys], "la": round(c.y, 4), "lo": round(c.x, 4)})
-    out = {"hw": hw, "sh": sh, "co": sorted(co, key=lambda x: x["n"])}
+    out = {"hw": hw, "sh": sh, "ar": ar, "as": ash, "co": sorted(co, key=lambda x: x["n"])}
     json.dump(out, open(f"{ROOT}/ref.json", "w"), separators=(",", ":"))
     print({h["n"]: len(h["c"]) for h in hw}, "shields", len(sh), "counties", len(co))
+    print("arterial routes", sorted((a["s"], int(a["n"])) for a in ar), "shields", len(ash))
 
 
 if __name__ == "__main__":

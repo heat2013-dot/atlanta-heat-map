@@ -26,7 +26,7 @@ School attendance zones: 2026–27 zones from [Georgia Civic Data](https://georg
 
 ## Map lines
 
-`python3 scripts/build_ref.py cb_2023_us_county_500k.shp` writes `ref.json`: interstates and freeways from FHWA HPMS (Georgia 2018) with shield positions, and the 15 county outlines from Census, drawn above the colored areas.
+`python3 scripts/build_ref.py cb_2023_us_county_500k.shp` writes `ref.json`: interstates, freeways and principal-arterial US and state routes (e.g. GA 92) from FHWA HPMS (Georgia 2018) with shield positions, and the 15 county outlines from Census, drawn above the colored areas.
 
 ## Property tax
 
