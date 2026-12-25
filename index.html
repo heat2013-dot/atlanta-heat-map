@@ -278,8 +278,9 @@ body.dt-picking .leaflet-container{cursor:crosshair}
       <div class="seg" id="dt-when" role="group" aria-label="Time of day"><button data-p="0" class="on" aria-pressed="true">Off-peak</button><button data-p="1" aria-pressed="false">Rush hour</button></div>
       <div class="f"><div class="row"><label for="dt-max">Within</label><output id="o-dt">60 min</output></div>
         <input type="range" id="dt-max" min="10" max="90" step="5" value="60"></div>
+      <div class="sel"><label for="dt-scale">Colors</label><select id="dt-scale"><option value="fit" selected>stretch to what's in view</option><option value="fixed">fixed, 0 to the limit</option></select></div>
       <label class="chk"><input type="checkbox" id="dt-hide"> Also hide farther areas on the Neighborhoods tab</label>
-      <div class="hint" id="dt-msg">Search an address or pick a spot on the map. The map shades drive time from yellow (close) to purple (at your limit); places farther away are grayed out. These are estimates from OpenStreetMap roads, not live traffic. Rush hour means weekday 7–9 AM and 4:30–6:30 PM.</div>
+      <div class="hint" id="dt-msg">Search an address or pick a spot on the map. The map shades drive time from green (closest) to purple (farthest). By default the colors stretch to the drive times in view, so zooming in shows finer differences; places farther away are grayed out. These are estimates from OpenStreetMap roads, not live traffic. Rush hour means weekday 7–9 AM and 4:30–6:30 PM.</div>
     </div>
     </div>
 
@@ -427,7 +428,7 @@ const HOVER=matchMedia('(hover:hover)').matches;
 let VS=null,MODE='score'; // current view scale and tab
 function setView(){const V=MODE==='demo'?VIEWS[$('view').value]:null;
   if(MODE==='drive'){const mx=+$('dt-max').value;VS={V:{n:'Drive time',get:t=>DRV.ready?dtMin(t):null,f:v=>Math.round(v)+' min'},lo:0,hi:mx,rev:true};
-    $('legend').innerHTML=DRV.ready?`<b>Drive time, ${dtWhen()} (minutes, estimate)</b><div class="bar dtb" style="background:linear-gradient(90deg,${DT_RAMP.join(',')})"></div><div class="lab dtl2">${dtTicks(mx)}</div><div class="lab"><span style="opacity:.75">lines every ${dtStep(mx)} min</span></div>`:'<b>Drive time</b><div class="lab"><span>Pick a starting point in the panel</span></div>';return}
+    $('legend').innerHTML=DRV.ready?`<b>Drive time, ${dtWhen()} (minutes, estimate)</b><div class="bar dtb" style="background:linear-gradient(90deg,${DT_RAMP.join(',')})"></div>${dtLegend()}`:'<b>Drive time</b><div class="lab"><span>Pick a starting point in the panel</span></div>';return}
   if(MODE==='schools'){VS=null;$('legend').innerHTML=legendSteps(sLevel==='c'?'Average of the three school scores':'2025 CCRPI school score',['<60','60s','70s','80s','90+']);return}
   if(!V){VS=null;$('legend').innerHTML=legendSteps('Combined score (0–100)',['0–20','20–40','40–60','60–80','80+']);return}
   const vals=T.map(V.get).filter(v=>v!=null).sort((a,b)=>a-b),q=p=>vals[Math.min(vals.length-1,Math.floor(p*vals.length))];
@@ -558,6 +559,7 @@ function init(data){T=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,minZo
       sat:L.layerGroup([tl('World_Imagery','Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'),tl('Reference/World_Boundaries_and_Places','',{pane:'labels'})]),
       hyb:L.layerGroup([tl('World_Imagery','Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'),tl('Reference/World_Transportation','',{pane:'labels'}),tl('Reference/World_Boundaries_and_Places','',{pane:'labels'})])};
   setBG();
+  map.on('moveend',dtMoved);
   refLoad();
   map.on('zoomend',()=>{if(!T.length||!T[0].layer)return;draw();if(sLayer)sLayer.eachLayer(l=>l.setStyle({fillOpacity:OP()}))});
   const LC=L.Control.extend({onAdd(){const el=$('layers');el.hidden=false;L.DomEvent.disableClickPropagation(el);L.DomEvent.disableScrollPropagation(el);return el}});
@@ -769,7 +771,7 @@ $('sform').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value
     $('sres').onclick=e=>{const li=e.target.closest('li');if(li)go(C[+li.dataset.i])}})
   .catch(()=>{$('smsg').textContent='Search is unavailable right now.'})});
 // --- shareable links: the view lives in the URL after #
-const CTRL=['w-inc','w-hv','d-hv','w-pov','w-ba','w-own','w-sch','w-cr','w-tx','w-cv','w-cm','bg','rf','fl','op','zl','dt-max','cty','minscore','view','smin','cmin'];
+const CTRL=['w-inc','w-hv','d-hv','w-pov','w-ba','w-own','w-sch','w-cr','w-tx','w-cv','w-cm','bg','rf','fl','op','zl','dt-max','dt-scale','cty','minscore','view','smin','cmin'];
 const DEF={};CTRL.forEach(i=>DEF[i]=$(i).value);
 const ST=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
 let READY=false,SP=Promise.resolve(),saveT=null;
@@ -906,23 +908,41 @@ const dtWhen=()=>DRV.peak?'rush hour':'off-peak';
 const dtLine=t=>{if(!DRV.ready)return '';const m=dtMin(t);return `<div class="dtl">${m==null?'More than 2 hours':`About <b>${m} min</b>`} drive from ${esc(DRV.from.label)} (${dtWhen()}, estimate)</div>`};
 // drive-time colors: distinct hues so time bands stand apart (green = close, purple = at the limit)
 const DT_RAMP=['#1a9641','#a6d96a','#ffe45c','#fdae61','#e8412c','#8e1d8f'];
-const dtTicks=mx=>{const st=dtStep(mx),t=[];for(let m=0;m<mx-st/2;m+=st)t.push(m);t.push(mx);const k=t.length>7?t.filter((m,i)=>i%2===0||m===mx):t;
-  return k.map(m=>`<span style="left:${m/mx*100}%;transform:translateX(${m===0?0:m===mx?-100:-50}%)">${m}</span>`).join('')};
+// color range [lo, hi, step] in minutes: fixed 0..limit, or stretched to the drive times inside the current view
+function dtRange(){const mx=+$('dt-max').value;if($('dt-scale').value!=='fit'||!DRV.ready||!map)return [0,mx,dtStep(mx)];
+  const b=map.getBounds(),G=DRV.grid,x0=Math.max(0,Math.floor((b.getWest()-DT_BOX[0])/DT_DX)),x1=Math.min(DT_W-1,Math.ceil((b.getEast()-DT_BOX[0])/DT_DX)),
+    y0=Math.max(0,Math.floor((b.getSouth()-DT_BOX[1])/DT_DY)),y1=Math.min(DT_H-1,Math.ceil((b.getNorth()-DT_BOX[1])/DT_DY)),L=mx*60;let lo=Infinity,hi=-Infinity;
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const v=G[y*DT_W+x];if(v<=L){if(v<lo)lo=v;if(v>hi)hi=v}}
+  if(!(hi>lo))return [0,mx,dtStep(mx)];lo/=60;hi/=60;const st=[1,2,5,10,15,20].find(k=>(hi-lo)/k<=7)||20;
+  lo=Math.floor(lo/st)*st;hi=Math.min(Math.max(lo+st,Math.ceil(hi/st)*st),Math.ceil(mx/st)*st);return [lo,hi,st]}
+function dtLegend(){const [lo,hi,st]=DRV.rng||dtRange(),t=[];for(let m=lo;m<hi-st/2;m+=st)t.push(m);t.push(hi);const k=t.length>8?t.filter((m,i)=>i%2===0||m===hi):t;
+  const pos=m=>(m-lo)/(hi-lo)*100;
+  return `<div class="lab dtl2">${k.map(m=>`<span style="left:${pos(m)}%;transform:translateX(${m===lo?0:m===hi?-100:-50}%)">${m}</span>`).join('')}</div><div class="lab"><span style="opacity:.75">lines every ${st} min${$('dt-scale').value==='fit'?' · colors fit to this view':''}</span></div>`}
 const dtStep=mx=>mx<=30?5:mx<=60?10:15; // minutes between contour lines
 function dtPaint(){if(DRV.layer){map.removeLayer(DRV.layer);DRV.layer=null}if(DRV.mk&&MODE!=='drive'){map.removeLayer(DRV.mk);DRV.mk=null}if(!DRV.ready||MODE!=='drive')return;
-  // a smooth gradient straight from the ~230 m drive-time grid: yellow near the start, purple at the limit
-  const RV=DT_RAMP.map(hex),PAL=Array.from({length:256},(_,i)=>{const u=i/255*(RV.length-1),k=Math.min(RV.length-2,Math.floor(u)),f=u-k;return RV[k].map((c,j)=>Math.round(c+(RV[k+1][j]-c)*f))}),A=Math.round(255*Math.min(.92,+$('op').value/100+.15)),ST=dtStep(+$('dt-max').value)*60;
-  const mx=+$('dt-max').value*60,cv=document.createElement('canvas');cv.width=DT_W;cv.height=DT_H;const ctx=cv.getContext('2d'),im=ctx.createImageData(DT_W,DT_H),G=DRV.grid;
-  for(let y=0;y<DT_H;y++){const row=(DT_H-1-y)*DT_W;for(let x=0;x<DT_W;x++){const v=G[y*DT_W+x],p=(row+x)*4;
-    if(v>mx){im.data[p]=60;im.data[p+1]=60;im.data[p+2]=67;im.data[p+3]=150}
-    else{const edge=(x>0&&G[y*DT_W+x-1]>mx)||(x<DT_W-1&&G[y*DT_W+x+1]>mx)||(y>0&&G[(y-1)*DT_W+x]>mx)||(y<DT_H-1&&G[(y+1)*DT_W+x]>mx);
-      if(edge){im.data[p]=10;im.data[p+1]=132;im.data[p+2]=255;im.data[p+3]=255}
-      else{const c=PAL[Math.min(255,Math.round(v/mx*255))],b=Math.floor(v/ST),
-          ct=(x<DT_W-1&&G[y*DT_W+x+1]<=mx&&Math.floor(G[y*DT_W+x+1]/ST)!==b)||(y<DT_H-1&&G[(y+1)*DT_W+x]<=mx&&Math.floor(G[(y+1)*DT_W+x]/ST)!==b);
-        if(ct){im.data[p]=c[0]*.45;im.data[p+1]=c[1]*.45;im.data[p+2]=c[2]*.45;im.data[p+3]=Math.max(A,200)}
-        else{im.data[p]=c[0];im.data[p+1]=c[1];im.data[p+2]=c[2];im.data[p+3]=A}}}}}
-  ctx.putImageData(im,0,0);if(!map.getPane('drive'))map.createPane('drive').style.cssText='z-index:425;pointer-events:none';
-  DRV.layer=L.imageOverlay(cv.toDataURL(),[[DT_BOX[1],DT_BOX[0]],[DT_BOX[1]+DT_H*DT_DY,DT_BOX[0]+DT_W*DT_DX]],{pane:'drive',interactive:false}).addTo(map);
+  // Drawn for the current view at half screen resolution, blending smoothly between the ~230 m drive-time grid points,
+  // so colors and contour lines stay smooth when zoomed in. Repainted after the map moves (dtMoved).
+  const RV=DT_RAMP.map(hex),PAL=Array.from({length:256},(_,i)=>{const u=i/255*(RV.length-1),k=Math.min(RV.length-2,Math.floor(u)),f=u-k;return RV[k].map((c,j)=>Math.round(c+(RV[k+1][j]-c)*f))}),A=Math.round(255*Math.min(.92,+$('op').value/100+.15)),RG=DRV.rng=dtRange(),R0=RG[0]*60,RS=Math.max(60,(RG[1]-RG[0])*60),ST=RG[2]*60;
+  const mx=+$('dt-max').value*60,G=DRV.grid,bd=map.getBounds().pad(.25),tl=map.latLngToContainerPoint(bd.getNorthWest()),br=map.latLngToContainerPoint(bd.getSouthEast());
+  let K=2;while(((br.x-tl.x)/K)*((br.y-tl.y)/K)>700000)K++;
+  const W=Math.max(1,Math.round((br.x-tl.x)/K)),H=Math.max(1,Math.round((br.y-tl.y)/K)),cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const ctx=cv.getContext('2d'),im=ctx.createImageData(W,H),D=im.data,V=new Float32Array(W*H),GX=new Float32Array(W),GY=new Float32Array(H);
+  for(let x=0;x<W;x++)GX[x]=(map.containerPointToLatLng([tl.x+(x+.5)*K,tl.y]).lng-DT_BOX[0])/DT_DX-.5;
+  for(let y=0;y<H;y++)GY[y]=(map.containerPointToLatLng([tl.x,tl.y+(y+.5)*K]).lat-DT_BOX[1])/DT_DY-.5;
+  const g=(i,j)=>i<0||j<0||i>=DT_W||j>=DT_H?NaN:G[j*DT_W+i];
+  for(let y=0;y<H;y++){const gy=GY[y],j=Math.floor(gy),fy=gy-j;for(let x=0;x<W;x++){const gx=GX[x],i=Math.floor(gx),fx=gx-i;
+    const a=g(i,j),b=g(i+1,j),c=g(i,j+1),d=g(i+1,j+1);let v;
+    if(a<=mx&&b<=mx&&c<=mx&&d<=mx)v=(a*(1-fx)+b*fx)*(1-fy)+(c*(1-fx)+d*fx)*fy;else v=g(Math.round(gx),Math.round(gy));
+    V[y*W+x]=v}}
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=y*W+x,v=V[k],p=k*4;if(v!==v)continue;
+    if(v>mx){D[p]=60;D[p+1]=60;D[p+2]=67;D[p+3]=150;continue}
+    const r=x<W-1?V[k+1]:v,dn=y<H-1?V[k+W]:v;
+    if(r>mx||dn>mx||(x>0&&V[k-1]>mx)||(y>0&&V[k-W]>mx)){D[p]=10;D[p+1]=132;D[p+2]=255;D[p+3]=255;continue}
+    const c=PAL[Math.max(0,Math.min(255,Math.round((v-R0)/RS*255)))],bnd=Math.floor(v/ST);
+    if(Math.floor(r/ST)!==bnd||Math.floor(dn/ST)!==bnd){D[p]=c[0]*.45;D[p+1]=c[1]*.45;D[p+2]=c[2]*.45;D[p+3]=Math.max(A,210)}
+    else{D[p]=c[0];D[p+1]=c[1];D[p+2]=c[2];D[p+3]=A}}
+  ctx.putImageData(im,0,0);if($('legend').querySelector('.dtb'))setView();if(!map.getPane('drive'))map.createPane('drive').style.cssText='z-index:425;pointer-events:none';
+  DRV.layer=L.imageOverlay(cv.toDataURL(),[map.containerPointToLatLng([tl.x,br.y]),map.containerPointToLatLng([tl.x+W*K,tl.y])],{pane:'drive',interactive:false}).addTo(map);
   if(!DRV.mk)DRV.mk=L.circleMarker([DRV.from.la,DRV.from.lo],{pane:'drive',radius:7,color:'#fff',weight:3,fillColor:'#0a84ff',fillOpacity:1}).addTo(map);else DRV.mk.setLatLng([DRV.from.la,DRV.from.lo])}
 function dtUI(){$('dt-from').textContent=DRV.from?DRV.from.label:'no starting point yet';$('dt-clear').hidden=!DRV.from;$('dt-pin').disabled=!PIN;
   $('dt-pick').setAttribute('aria-pressed',DRV.pick==='drive');$('dt-pick').textContent=DRV.pick==='drive'?'Tap the map…':'Pick on map';
@@ -939,6 +959,9 @@ $('dt-pin').addEventListener('click',()=>{if(PIN)dtSet({la:PIN.la,lo:PIN.lo,labe
 $('dt-pick').addEventListener('click',()=>{DRV.pick=DRV.pick==='drive'?false:'drive';dtUI();if(DRV.pick&&PHONE.matches)setSheet('peek')});
 $('dt-clear').addEventListener('click',()=>dtSet(null));
 $('dt-when').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||+b.dataset.p===DRV.peak)return;DRV.peak=+b.dataset.p;dtUI();if(DRV.from)dtSet(DRV.from)});
+$('dt-scale').addEventListener('change',()=>{if(DRV.ready&&MODE==='drive')dtPaint()});
+// the drive-time layer covers only the view, so redraw it after the map moves
+let dtMoveT=null;function dtMoved(){if(MODE!=='drive'||!DRV.ready)return;clearTimeout(dtMoveT);dtMoveT=setTimeout(dtPaint,100)}
 $('dt-max').addEventListener('input',()=>{dtUI();if(MODE==='drive'&&T.length){setView();draw()}if(DRV.ready){dtPaint();$('dt-msg').textContent=`Grayed-out areas are more than ${$('dt-max').value} minutes away at ${dtWhen()}. Estimates from OpenStreetMap roads and ARC congestion data, not live traffic.`;if($('dt-hide').checked&&MODE==='score')draw()}});
 $('dt-hide').addEventListener('change',()=>{if(MODE==='score')draw();saveSoon()});
 // --- commute: drive time from each area to up to two work locations, as a score factor
