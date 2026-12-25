@@ -189,6 +189,12 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .leaflet-touch .leaflet-bar,.leaflet-bar{border:.5px solid var(--line)!important;border-radius:12px!important;box-shadow:var(--shadow)!important;overflow:hidden;background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
 .leaflet-bar a{background:transparent!important;color:var(--ink)!important;border-bottom:.5px solid var(--line)!important;width:34px!important;height:34px!important;line-height:34px!important;font-weight:400}
 .leaflet-bar a:hover{background:var(--fill)!important}
+.shd{display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);width:max-content;font:700 10.5px/1 -apple-system,system-ui,sans-serif;padding:3px 5px;border-radius:5px;background:#fff;color:#1d1d1f;border:1.5px solid #1d1d1f;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.shd.i{background:#1f4e9c;color:#fff;border-color:#fff;border-radius:6px 6px 9px 9px}
+.cnl{transform:translate(-50%,-50%);width:max-content;font:600 11px/1 -apple-system,system-ui,sans-serif;letter-spacing:.14em;opacity:.85;text-transform:uppercase;color:#2b2f36;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff}
+.loc a{display:flex!important;align-items:center;justify-content:center}.loc a.busy{opacity:.5}
+.loc{clear:both}@media (max-width:700px){.cnl{font-size:9.5px;letter-spacing:.08em}}
+.me{width:16px;height:16px;border-radius:50%;background:#0a84ff;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.15),0 1px 4px rgba(0,0,0,.4);transform:translate(-50%,-50%)}
 .leaflet-tooltip{border:0;border-radius:10px;box-shadow:var(--shadow);font-size:12.5px;padding:6px 10px;color:#1d1d1f}
 .leaflet-control-attribution{background:rgba(255,255,255,.6)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:8px 0 0 0}
 .busy{background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:.5px solid var(--line);box-shadow:var(--shadow)}
@@ -342,13 +348,15 @@ body.dt-picking .leaflet-container{cursor:crosshair}
     <ol id="top"></ol>
     </div>
 
-    <p class="note">Sources: Census, Georgia GOSA, FBI via Georgia Civic Data, NCES, CMS, Georgia Dept. of Revenue, Atlanta Regional Commission, OpenStreetMap, Overture Maps, Esri. <button type="button" class="link" id="about-open2">How the numbers work and their limits</button>.</p>
+    <p class="note">Sources: Census, Georgia GOSA, FBI via Georgia Civic Data, NCES, CMS, FHWA, Georgia Dept. of Revenue, Atlanta Regional Commission, OpenStreetMap, Overture Maps, Esri. <button type="button" class="link" id="about-open2">How the numbers work and their limits</button>.</p>
   </aside>
   <div class="mapwrap"><div id="map"></div><div id="msg">Loading tracts…</div>
     <div id="layers" class="layers" hidden><button type="button" class="lbtn" aria-expanded="false" aria-controls="lpanel">Layers</button>
       <div id="lpanel" class="lpanel" hidden>
         <div class="sel"><label for="bg">Background</label>
           <select id="bg"><option value="none">none</option><option value="street" selected>street map</option><option value="sat">satellite only</option><option value="hyb">satellite + roads</option></select></div>
+        <div class="sel"><label for="rf">Freeways, counties</label>
+          <select id="rf"><option value="on" selected>show on top</option><option value="">off</option></select></div>
         <div class="sel"><label for="fl">Flood zones</label>
           <select id="fl"><option value="" selected>off</option><option value="on">FEMA floodplain</option></select></div>
         <div id="flkey" class="hint" hidden><span class="fk" style="background:#d60078"></span>high risk (1% a year, "100-year")<br><span class="fk" style="background:#ff8c00"></span>moderate (0.2% a year, "500-year")<br><span class="fk" style="background:repeating-linear-gradient(135deg,#78003c 0 1.5px,#f3c6dd 1.5px 4px)"></span>floodway (the stream channel)<br><b id="flzoom" hidden>Zoom in closer to see flood zones.</b> FEMA flood maps. Check the official map and talk to an insurer before buying.</div>
@@ -387,7 +395,7 @@ body.dt-picking .leaflet-container{cursor:crosshair}
 <li>"See homes for sale here" links open a search for the area's ZIP codes (2020 Census ZIP code areas covering at least 20% of the area) on Zillow, Redfin and Realtor.com. This map does not show or store listings; those sites are not affiliated with it.</li>
 <li>Address search uses Esri's World Geocoding Service. The pin's zoned schools come from the zone maps above and can be wrong near a zone edge.</li></ul>
 <h3>Map</h3>
-<ul><li>Property tax: 2025 millage rates from the Georgia Department of Revenue tax digest (county, county service districts such as fire and police, school district, and city), weighted by how much of each area lies inside each city (Census city boundaries). Dollar estimates assume a home assessed at 40% of its market value with the statewide $2,000 homestead exemption. Many counties, cities and school districts add their own homestead exemptions or freeze assessed values for owner-occupants, so actual bills are often lower; tax allocation districts and other small special districts are left out. Check the county tax commissioner's estimator for a specific home.</li><li>Conveniences: off-peak drive time (same road estimates as the Drive tab) from each area's center to the nearest full-service grocery store (supermarket chains and large international markets) and park (Overture Maps places), urgent care clinic (Overture Maps), and hospital (Medicare-certified general, critical-access and children's hospitals from CMS, via the Atlanta Regional Commission). The score uses the average of grocery, park, and the nearer of hospital or urgent care. MARTA rail stations (ARC) are shown on cards only. Place listings can miss or misfile a store.</li><li>Commute: add one or two work locations under the Commute slider. Each area's commute is the estimated drive time from its center to each workplace (two commutes are added together), using the drive-time estimates described below; areas more than 2 hours away count as 150 minutes.</li><li>Drive times: estimated from the OpenStreetMap road network (via Overture Maps, December 2026). Off-peak speeds use posted speed limits from OpenStreetMap, filled in from the federal Highway Performance Monitoring System data Georgia DOT reports to FHWA (2018) where OpenStreetMap has none; roads with no known limit take the typical posted limit for their road type and distance from downtown. Speeds are then reduced for lights and turns. Rush-hour times use the Atlanta Regional Commission's measured peak-period Travel Time Index (from INRIX speed data, about 2024) for 344 interstate, expressway and main-road corridors; roads on a corridor take its own slowdown, and other main roads take ARC's typical slowdown for their road type and distance from downtown (for example, main roads about 50–70% slower at rush hour, interstates about 25–55%). Local streets get an assumed 5–10%. ARC data: <a href="https://opendata.atlantaregional.com/" target="_blank" rel="noopener">Atlanta Regional Commission</a>, CC BY 4.0. One value covers both rush hours and both directions. Times are from the starting point to the center of each area. Real trips vary with crashes, weather, school traffic and direction of travel, so treat these as a rough guide, not live traffic.</li><li>Background maps: Esri, HERE, Garmin, USGS, NGA, EPA, USDA, NPS, Maxar, Earthstar Geographics. Map library: Leaflet.</li><li>Flood zones (Layers menu): FEMA National Flood Hazard Layer, drawn live from FEMA's map server. Pink is the high-risk "100-year" floodplain (a 1% chance of flooding each year, where lenders require flood insurance). Orange is the moderate "500-year" zone (0.2% a year). Dark hatching marks the floodway, the stream channel itself. Flood zones show once you zoom in to neighborhood level. Maps can be years old and miss local drainage flooding. Confirm with FEMA's Flood Map Service Center and an insurer.</li></ul>
+<ul><li>Map lines: interstates and freeways (GA 400, US 78, GA 316) from the Federal Highway Administration's highway inventory, and county lines from the Census Bureau, drawn above the colors when zoomed out. Turn them off under Layers.</li><li>Property tax: 2025 millage rates from the Georgia Department of Revenue tax digest (county, county service districts such as fire and police, school district, and city), weighted by how much of each area lies inside each city (Census city boundaries). Dollar estimates assume a home assessed at 40% of its market value with the statewide $2,000 homestead exemption. Many counties, cities and school districts add their own homestead exemptions or freeze assessed values for owner-occupants, so actual bills are often lower; tax allocation districts and other small special districts are left out. Check the county tax commissioner's estimator for a specific home.</li><li>Conveniences: off-peak drive time (same road estimates as the Drive tab) from each area's center to the nearest full-service grocery store (supermarket chains and large international markets) and park (Overture Maps places), urgent care clinic (Overture Maps), and hospital (Medicare-certified general, critical-access and children's hospitals from CMS, via the Atlanta Regional Commission). The score uses the average of grocery, park, and the nearer of hospital or urgent care. MARTA rail stations (ARC) are shown on cards only. Place listings can miss or misfile a store.</li><li>Commute: add one or two work locations under the Commute slider. Each area's commute is the estimated drive time from its center to each workplace (two commutes are added together), using the drive-time estimates described below; areas more than 2 hours away count as 150 minutes.</li><li>Drive times: estimated from the OpenStreetMap road network (via Overture Maps, December 2026). Off-peak speeds use posted speed limits from OpenStreetMap, filled in from the federal Highway Performance Monitoring System data Georgia DOT reports to FHWA (2018) where OpenStreetMap has none; roads with no known limit take the typical posted limit for their road type and distance from downtown. Speeds are then reduced for lights and turns. Rush-hour times use the Atlanta Regional Commission's measured peak-period Travel Time Index (from INRIX speed data, about 2024) for 344 interstate, expressway and main-road corridors; roads on a corridor take its own slowdown, and other main roads take ARC's typical slowdown for their road type and distance from downtown (for example, main roads about 50–70% slower at rush hour, interstates about 25–55%). Local streets get an assumed 5–10%. ARC data: <a href="https://opendata.atlantaregional.com/" target="_blank" rel="noopener">Atlanta Regional Commission</a>, CC BY 4.0. One value covers both rush hours and both directions. Times are from the starting point to the center of each area. Real trips vary with crashes, weather, school traffic and direction of travel, so treat these as a rough guide, not live traffic.</li><li>Background maps: Esri, HERE, Garmin, USGS, NGA, EPA, USDA, NPS, Maxar, Earthstar Geographics. Map library: Leaflet.</li><li>Flood zones (Layers menu): FEMA National Flood Hazard Layer, drawn live from FEMA's map server. Pink is the high-risk "100-year" floodplain (a 1% chance of flooding each year, where lenders require flood insurance). Orange is the moderate "500-year" zone (0.2% a year). Dark hatching marks the floodway, the stream channel itself. Flood zones show once you zoom in to neighborhood level. Maps can be years old and miss local drainage flooding. Confirm with FEMA's Flood Map Service Center and an insurer.</li></ul>
 </dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -506,6 +514,30 @@ $('card').addEventListener('click',e=>{if(e.target.closest('.cx'))deselect()});
 $('card').addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.k)d.open?OPEN.add(d.dataset.k):OPEN.delete(d.dataset.k)},true);
 // Colors fade as you zoom in, so streets and buildings show through at street level.
 const OP=()=>{const z=map?map.getZoom():10;return +$('op').value/100*(z<=11?1:z>=15?.5:1-(z-11)*.125)};
+// --- freeways, shields and county lines drawn above the colors (ref.json, built by scripts/build_ref.py)
+let REF=null;
+function refLoad(){map.createPane('ref').style.cssText='z-index:440;pointer-events:none';map.createPane('refm').style.cssText='z-index:460;pointer-events:none';
+  fetch('ref.json').then(r=>r.json()).then(d=>{const o={pane:'ref',interactive:false},lines=(c,st)=>L.polyline(c,{...o,...st});
+    const co=L.layerGroup(),hw=L.layerGroup(),lab=L.layerGroup(),sh=L.layerGroup();
+    d.co.forEach(c=>{lines(c.c,{color:'#fff',weight:3.5,opacity:.75}).addTo(co);lines(c.c,{color:'#2b2f36',weight:1.3,opacity:.85,dashArray:'6 4'}).addTo(co);
+      L.marker([c.la,c.lo],{pane:'refm',interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<div class="cnl">${c.n}</div>`,iconSize:[0,0]})}).addTo(lab)});
+    d.hw.forEach(h=>{lines(h.c,{color:'#fff',weight:h.s===2?5:4,opacity:.85}).addTo(hw);lines(h.c,{color:'#4b505a',weight:h.s===2?2.4:1.8,opacity:.95}).addTo(hw)});
+    d.sh.forEach(([la,lo,n,s])=>L.marker([la,lo],{pane:'refm',interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<div class="shd${s===2?' i':''}">${s===2?'I-':s===3?'US ':'GA '}${n}</div>`,iconSize:[0,0]})}).addTo(sh));
+    REF={co,hw,lab,sh};map.on('zoomend',refShow);refShow()}).catch(()=>{})}
+function refShow(){if(!REF)return;const on=$('rf').value==='on',z=map.getZoom(),
+    want={co:on,hw:on&&z<12.5,sh:on&&z<12.5&&z>=9,lab:on&&z<10.75};
+  for(const k in want){const has=map.hasLayer(REF[k]);if(want[k]&&!has)REF[k].addTo(map);else if(!want[k]&&has)map.removeLayer(REF[k])}}
+// --- show my location
+function locCtl(){if(!navigator.geolocation)return;let me=null,acc=null;
+  const C=L.Control.extend({onAdd(){const d=L.DomUtil.create('div','leaflet-bar loc'),a=L.DomUtil.create('a','',d);a.href='#';a.setAttribute('role','button');a.title='Show my location';a.setAttribute('aria-label','Show my location');
+    a.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';
+    L.DomEvent.disableClickPropagation(d);L.DomEvent.on(a,'click',e=>{L.DomEvent.preventDefault(e);a.classList.add('busy');
+      navigator.geolocation.getCurrentPosition(p=>{a.classList.remove('busy');const ll=[p.coords.latitude,p.coords.longitude];
+        if(!me){me=L.marker(ll,{interactive:false,keyboard:false,zIndexOffset:1000,icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[0,0]})}).addTo(map);
+          acc=L.circle(ll,{radius:p.coords.accuracy,color:'#0a84ff',weight:1,fillOpacity:.08,interactive:false}).addTo(map)}else{me.setLatLng(ll);acc.setLatLng(ll).setRadius(p.coords.accuracy)}
+        map.flyTo(ll,Math.max(map.getZoom(),13),{duration:.8})},
+        err=>{a.classList.remove('busy');alert(err.code===1?'Location is turned off for this site. Allow it in your browser settings to see where you are.':'Could not find your location.')},{enableHighAccuracy:true,timeout:15000})});return d}});
+  new C({position:'topleft'}).addTo(map)}
 function init(data){T=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,minZoom:8});
   const E='https://server.arcgisonline.com/ArcGIS/rest/services/',tl=(n,a,o)=>L.tileLayer(E+n+'/MapServer/tile/{z}/{y}/{x}',Object.assign({maxZoom:19,attribution:'Tiles &copy; Esri &mdash; '+a},o));
   map.createPane('labels').style.cssText='z-index:450;pointer-events:none';
@@ -515,9 +547,10 @@ function init(data){T=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,minZo
       sat:L.layerGroup([tl('World_Imagery','Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'),tl('Reference/World_Boundaries_and_Places','',{pane:'labels'})]),
       hyb:L.layerGroup([tl('World_Imagery','Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'),tl('Reference/World_Transportation','',{pane:'labels'}),tl('Reference/World_Boundaries_and_Places','',{pane:'labels'})])};
   setBG();
+  refLoad();
   map.on('zoomend',()=>{if(!T.length||!T[0].layer)return;draw();if(sLayer)sLayer.eachLayer(l=>l.setStyle({fillOpacity:OP()}))});
   const LC=L.Control.extend({onAdd(){const el=$('layers');el.hidden=false;L.DomEvent.disableClickPropagation(el);L.DomEvent.disableScrollPropagation(el);return el}});
-  new LC({position:'topleft'}).addTo(map);
+  new LC({position:'topleft'}).addTo(map);locCtl();
   const lb=document.querySelector('#layers .lbtn'),lp=$('lpanel'),lset=o=>{lp.hidden=!o;lb.setAttribute('aria-expanded',o)};
   lb.addEventListener('click',()=>lset(lp.hidden));map.on('click',e=>{lset(false);lastTap=e.latlng;dtTake(e)});document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!lp.hidden){lset(false);return}if(!e.target.closest('input,select,textarea')&&!$('about').open)deselect()});
   const lg=$('legend');map.getContainer().appendChild(lg);L.DomEvent.disableClickPropagation(lg);L.DomEvent.disableScrollPropagation(lg);
@@ -651,6 +684,7 @@ $('smin').addEventListener('input',()=>{$('o-smin').textContent=$('smin').value;
 $('op').addEventListener('input',()=>{if(sLayer)sLayer.eachLayer(l=>l.setStyle({fillOpacity:OP()}))});
 $('bg').addEventListener('change',()=>{if(map)setBG()});
 $('fl').addEventListener('change',()=>{if(map)setFlood()});
+$('rf').addEventListener('change',()=>{if(map)refShow()});
 $('op').addEventListener('input',()=>{$('o-op').textContent=$('op').value+'%';if(T.length&&T[0].layer)draw();if(MODE==='drive')dtPaint()});
 $('minscore').addEventListener('input',()=>{$('o-min').textContent=$('minscore').value;draw()});
 $('top').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const t=T.find(x=>x.g===li.dataset.g);sel=t;map.fitBounds(t.layer.getBounds(),FP(60,13));draw()});
@@ -724,7 +758,7 @@ $('sform').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value
     $('sres').onclick=e=>{const li=e.target.closest('li');if(li)go(C[+li.dataset.i])}})
   .catch(()=>{$('smsg').textContent='Search is unavailable right now.'})});
 // --- shareable links: the view lives in the URL after #
-const CTRL=['w-inc','w-hv','d-hv','w-pov','w-ba','w-own','w-sch','w-cr','w-tx','w-cv','w-cm','bg','fl','op','zl','dt-max','cty','minscore','view','smin','cmin'];
+const CTRL=['w-inc','w-hv','d-hv','w-pov','w-ba','w-own','w-sch','w-cr','w-tx','w-cv','w-cm','bg','rf','fl','op','zl','dt-max','cty','minscore','view','smin','cmin'];
 const DEF={};CTRL.forEach(i=>DEF[i]=$(i).value);
 const ST=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
 let READY=false,SP=Promise.resolve(),saveT=null;
