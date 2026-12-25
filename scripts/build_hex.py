@@ -3,7 +3,7 @@
 Usage:
   python3 scripts/build_hex.py BLOCKS_SHP PLACES_SHP ZCTA_SHP ACS_DIR [OVERTURE_PLACES_PARQUET]
     BLOCKS_SHP  Census 2020 blocks for Georgia (tl_2020_13_tabblock20.shp: POP20)
-    PLACES_SHP  Census cartographic places for Georgia (cb_2023_13_place_500k.shp)
+    PLACES_SHP  Census TIGER places for Georgia, full detail (tl_2023_13_place.shp)
     ZCTA_SHP    Census 2020 ZIP code tabulation areas (cb_2020_us_zcta520_500k.shp)
     ACS_DIR     ACS 5-year 2019-2023 table-based summary files cut to Georgia block groups:
                 b19013 b25077 c17002 b15003 b25003 (.dat), from
@@ -143,8 +143,9 @@ def _polys(g):
     return [p for x in getattr(g, "geoms", []) for p in _polys(x)]
 
 
-def split_by_zones(rows):
-    """Replace each hexagon crossed by an elementary, middle or high zone line with one row per piece."""
+def split_pieces(rows, places_shp):
+    """Cut each hexagon along elementary, middle and high school zone lines and city limits, one row per piece.
+    Each piece keeps the resident points inside it; pieces with nobody living in them are dropped."""
     cut = []
     for fn in ("es.json", "ms.json", "hs.json"):
         Z = json.loads((ROOT / fn).read_text())
@@ -158,7 +159,12 @@ def split_by_zones(rows):
             if g is not None and not g.is_empty:
                 geoms.append(g)
         cut.append((STRtree(geoms), geoms))
-    out, nsplit = [], 0
+    r = shapefile.Reader(places_shp)
+    x0, y0, x1, y1 = to_ll(-150000, -130000) + to_ll(150000, 130000)
+    cities = [make_valid(shape(sh.__geo_interface__)) for sh, rec in zip(r.shapes(), r.records())
+              if rec["LSAD"] != "57" and not (sh.bbox[2] < x0 or sh.bbox[0] > x1 or sh.bbox[3] < y0 or sh.bbox[1] > y1)]
+    cut.append((STRtree(cities), cities))
+    out, nsplit, nempty = [], 0, 0
     for row in rows:
         lon = [to_ll(x, y)[0] for x, y in hexagon(row["q"], row["r"]).exterior.coords]
         lat = [to_ll(x, y)[1] for x, y in hexagon(row["q"], row["r"]).exterior.coords]
@@ -189,11 +195,21 @@ def split_by_zones(rows):
             touch = [i for i, b in enumerate(big) if b.distance(p) < 1e-9]
             i = max(touch or range(len(big)), key=lambda i: big[i].area)
             big[i] = big[i].union(p)
+        P = [[] for _ in big]
+        for pt in row["pts"]:
+            lo, la = to_ll(pt[0], pt[1])
+            q = Point(lo, la)
+            i = next((i for i, b in enumerate(big) if b.contains(q)), None)
+            if i is None:
+                i = min(range(len(big)), key=lambda i: big[i].distance(q))
+            P[i].append(pt)
         if len(big) == 1:
-            out.append(dict(row, k=0, geo=None))
+            out.append(dict(row, k=0, geo=None, la=None, lo=None))
             continue
         nsplit += 1
-        for k, p in enumerate(sorted(big, key=lambda p: -p.area)):
+        live = [(b, pp) for b, pp in zip(big, P) if sum(x[2] for x in pp) >= 0.5]
+        nempty += len(big) - len(live)
+        for k, (p, pp) in enumerate(sorted(live, key=lambda bp: -bp[0].area)):
             ip = p.representative_point()
             # zone lines simplified to about 10 m; coordinates as integer steps of 0.00001 degrees, each after the first
             # stored as the change from the one before
@@ -205,8 +221,8 @@ def split_by_zones(rows):
                     if (x1, y1) != (x0, y0):
                         enc += [x1 - x0, y1 - y0]
                 geo.append(enc)
-            out.append(dict(row, k=k, geo=geo, la=round(ip.y, 5), lo=round(ip.x, 5)))
-    print(f"hexagons split along school zone lines: {nsplit}; areas now {len(out)}")
+            out.append(dict(row, k=k, geo=geo, la=round(ip.y, 5), lo=round(ip.x, 5), pts=pp))
+    print(f"hexagons cut along school zone lines or city limits: {nsplit}; empty pieces left blank: {nempty}; areas now {len(out)}")
     return out
 
 
@@ -219,6 +235,7 @@ def main(blocks_shp, places_shp, zcta_shp, acs_dir, overture=None):
     pop = defaultdict(float)
     bg = defaultdict(lambda: defaultdict(float))
     tr = defaultdict(lambda: defaultdict(float))
+    pts = defaultdict(list)  # (x, y, residents, block group) inside each hexagon, to share among its pieces
     r = shapefile.Reader(blocks_shp)
     f = [x[0] for x in r.fields[1:]]
     iS, iC, iG, iP = f.index("STATEFP20"), f.index("COUNTYFP20"), f.index("GEOID20"), f.index("POP20")
@@ -232,41 +249,47 @@ def main(blocks_shp, places_shp, zcta_shp, acs_dir, overture=None):
         geom = project(make_valid(shape(r.shape(i).__geo_interface__)))
         if geom.area < big:
             c = geom.representative_point()
-            parts = [(hex_of(c.x, c.y), 1.0)]
+            parts = [(hex_of(c.x, c.y), 1.0, c)]
         else:
             x0, y0, x1, y1 = geom.bounds
             parts = []
             for rr in range(math.floor((y0 - S) / (1.5 * S)), math.ceil((y1 + S) / (1.5 * S)) + 1):
                 for qq in range(math.floor((x0 - S) / (S * SQ3) - rr / 2), math.ceil((x1 + S) / (S * SQ3) - rr / 2) + 1):
-                    a = geom.intersection(hexagon(qq, rr)).area
-                    if a > 0:
-                        parts.append(((qq, rr), a))
-            tot = sum(a for _, a in parts) or 1
-            parts = [(h, a / tot) for h, a in parts]
-        for h, w in parts:
+                    part = geom.intersection(hexagon(qq, rr))
+                    if part.area > 0:
+                        parts.append(((qq, rr), part.area, part.representative_point()))
+            tot = sum(a for _, a, _ in parts) or 1
+            parts = [(h, a / tot, c) for h, a, c in parts]
+        for h, w, c in parts:
+            pts[h].append((c.x, c.y, p * w, g[:12]))
             pop[h] += p * w
             bg[h][g[:12]] += p * w
             tr[h][g[:11]] += p * w
     H = sorted(h for h, v in pop.items() if v >= MIN_POP)
     print(f"blocks with residents: {nb}; hexagons with {MIN_POP}+ residents: {len(H)} of {len(pop)}")
 
-    # 2. Census values: block group where reliable, else tract
+    # 2. cut hexagons along school zone lines and city limits; residents go to the piece they live in
+    rows = split_pieces([{"q": q, "r": rr, "pts": pts[q, rr]} for q, rr in H], places_shp)
+
+    # 2b. Census values: block group where reliable, else tract, weighted by each piece's residents
     BG = block_group_values(acs_dir)
-    rows = []
-    for h in H:
-        q, rr = h
-        x, y = center(q, rr)
-        lo, la = to_ll(x, y)
-        tg = max(tr[h].items(), key=lambda kv: kv[1])[0]
-        if tg not in TI:  # a sliver of a tract outside the map's tracts
-            tg = max(((g, w) for g, w in tr[h].items() if g in TI), key=lambda kv: kv[1], default=(None, 0))[0]
-            if tg is None:
-                continue
-        row = {"q": q, "r": rr, "la": round(la, 5), "lo": round(lo, 5), "p": round(pop[h]), "ti": TI[tg]}
+    keep = []
+    for row in rows:
+        bgw, trw = defaultdict(float), defaultdict(float)
+        for _, _, p, g in row.pop("pts"):
+            bgw[g] += p
+            trw[g[:11]] += p
+        if row["la"] is None:
+            x, y = center(row["q"], row["r"])
+            row["lo"], row["la"] = (round(v, 5) for v in to_ll(x, y))
+        tg = max(((g, w) for g, w in trw.items() if g in TI), key=lambda kv: kv[1], default=(None, 0))[0]
+        if tg is None:  # only residents of tracts outside the map
+            continue
+        row["p"], row["ti"] = round(sum(bgw.values())), TI[tg]
         src = set()
         for k in ("inc", "hv", "pov", "ba", "own"):
             num = den = 0.0
-            for g, w in bg[h].items():
+            for g, w in bgw.items():
                 v = BG.get(g, {}).get(k)
                 if v is not None:
                     src.add(0)
@@ -280,10 +303,8 @@ def main(blocks_shp, places_shp, zcta_shp, acs_dir, overture=None):
                     den += w
             row[k] = round(num / den, 1) if den else None
         row["cs"] = 0 if src == {0} else 2 if src == {2} else 1
-        rows.append(row)
-
-    # 2b. split hexagons along school zone lines, so each piece has one school per level
-    rows = split_by_zones(rows)
+        keep.append(row)
+    rows = keep
 
     # 3. school zones at each piece's inside point
     zones, ztab = {}, {}
@@ -357,7 +378,8 @@ def main(blocks_shp, places_shp, zcta_shp, acs_dir, overture=None):
         j = city or f"Unincorporated {t['c']}"
         tjtab.setdefault(j, len(tjtab))
         row["tj"] = tjtab[j]
-        row["pl"] = city or t.get("pl")
+        pl = t.get("pl") or ""
+        row["pl"] = city or (pl if pl.startswith("Uninc.") else f"Uninc. {t['c']}")
 
     # 5. ZIP code at the center
     r = shapefile.Reader(zcta_shp)
