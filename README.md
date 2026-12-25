@@ -8,7 +8,7 @@ Background map and satellite imagery: Esri (World Street Map, World Imagery).
 
 Who lives there: ACS 5-year 2020–2024 age, race and ethnicity and foreign-born share, via Georgia Civic Data (`scripts/update_demographics.py`). These are views in the Demographics tab and appear in each area card; none of them feed the combined score.
 
-Crime: FBI crimes known to police by agency (2025), via Georgia Civic Data, matched to areas with Census TIGER 2025 city limits (`scripts/update_crime.py`).
+Crime: FBI crimes known to police by agency (2025), via Georgia Civic Data, matched to areas with Census TIGER 2025 city limits (`scripts/update_crime.py`). Inside the City of Atlanta, each tract gets its own rate from Atlanta Police reports by tract, scaled to the city's FBI rate (`scripts/add_apd.py`, run after `update_crime.py`).
 School combinations: `feeders.json` overlays the elementary, middle and high school zones so the Schools tab can show where the average of the three schools' scores is above a cutoff (`scripts/update_feeders.py`).
 ZIP codes for the "See homes for sale here" links: Census 2020 ZCTA-to-tract relationship file (`scripts/update_zips.py`). The links open Zillow, Redfin and Realtor.com searches; no listing data is stored.
 

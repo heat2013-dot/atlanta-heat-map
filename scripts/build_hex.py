@@ -132,6 +132,7 @@ def block_group_values(acs_dir):
     return out
 
 
+U = 2e-5  # coordinate step for piece outlines and centers, degrees
 SLIVER = 0.03  # a piece under 3% of a hexagon joins its largest neighbor (zone maps rarely line up exactly)
 
 
@@ -211,16 +212,18 @@ def split_pieces(rows, places_shp):
         nempty += len(big) - len(live)
         for k, (p, pp) in enumerate(sorted(live, key=lambda bp: -bp[0].area)):
             ip = p.representative_point()
-            # zone lines simplified to about 10 m; coordinates as integer steps of 0.00001 degrees, each after the first
-            # stored as the change from the one before
+            # lines simplified to about 10 m; points in steps of U degrees (about 2 m) from the hexagon's center,
+            # each after the first stored as the change from the one before
             geo = []
+            clo, cla = to_ll(*center(row["q"], row["r"]))
             for q in _polys(p.simplify(0.0001).buffer(0)):
-                pts = [(round(x * 1e5), round(y * 1e5)) for x, y in q.exterior.coords]
+                pts = [(round((x - clo) / U), round((y - cla) / U)) for x, y in q.exterior.coords]
                 enc = [pts[0][0], pts[0][1]]
                 for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
                     if (x1, y1) != (x0, y0):
                         enc += [x1 - x0, y1 - y0]
-                geo.append(enc)
+                if len(enc) >= 8:  # at least 4 points once rounded
+                    geo.append(enc)
             out.append(dict(row, k=k, geo=geo, la=round(ip.y, 5), lo=round(ip.x, 5), pts=pp))
     print(f"hexagons cut along school zone lines or city limits: {nsplit}; empty pieces left blank: {nempty}; areas now {len(out)}")
     return out
@@ -403,11 +406,16 @@ def main(blocks_shp, places_shp, zcta_shp, acs_dir, overture=None):
     for row in rows:
         if row["geo"] is None:
             row["la"] = row["lo"] = None  # the page finds a whole hexagon's center from q and r
+        else:  # a piece's inside point, in steps of U from the hexagon's center
+            clo, cla = to_ll(*center(row["q"], row["r"]))
+            row["la"], row["lo"] = round((row["la"] - cla) / U), round((row["lo"] - clo) / U)
+        for k in ("inc", "hv"):  # in hundreds of dollars
+            row[k] = None if row[k] is None else round(row[k] / 100)
     keys = ["q", "r", "k", "geo", "la", "lo", "p", "ti", "inc", "hv", "pov", "ba", "own", "cs", "sch", "ze", "zm", "zh", "ag", "cr", "tx", "tj", "cv", "zp", "pl"]
     cols = {k: [row[k] for row in rows] for k in keys}
-    cols["am"] = [[row["am"][k] for k in "gpuhm"] for row in rows]
+    cols["am"] = [[None if row["am"][k] is None else round(row["am"][k]) for k in "gpuhm"] for row in rows]
     out = {
-        "grid": {"lat0": LAT0, "lon0": LON0, "mx": MX, "my": MY, "s": S},
+        "grid": {"lat0": LAT0, "lon0": LON0, "mx": MX, "my": MY, "s": S, "u": U},
         "tracts": [t["g"] for t in T],
         "zones": {k: [list(key) for key, _ in sorted(v.items(), key=lambda kv: kv[1])] for k, v in ztab.items()},
         "agencies": [list(key) for key, _ in sorted(agtab.items(), key=lambda kv: kv[1])],
