@@ -189,7 +189,8 @@ def nearest_minutes(pts, snap, radj):
     return D
 
 
-def main(src=None):
+def amenities(rows, src=None):
+    """Set am and cv on each row (anything with la and lo): tracts here, hexagons in build_hex.py."""
     import pyarrow.parquet as pq
     table = pq.read_table(src) if src else overture_places()
     P = classify(table)
@@ -203,10 +204,6 @@ def main(src=None):
     lon, lat, radj = load_roads()
     snap = Snap(lon, lat)
     D = {k: nearest_minutes(v, snap, radj) for k, v in P.items()}
-
-    tp = ROOT / "tracts.json"
-    T = json.loads(tp.read_text())
-    rows = T if isinstance(T, list) else T["tracts"]
     for t in rows:
         am = {}
         for k in P:
@@ -220,12 +217,18 @@ def main(src=None):
         med = [v for v in (am["h"], am["u"]) if v is not None]
         parts = [am["g"], am["p"], min(med) if med else None]
         t["cv"] = round(sum(parts) / 3, 1) if all(v is not None for v in parts) else None
-    tp.write_text(json.dumps(T, separators=(",", ":")))
     import statistics as st
     for k in list(P) + ["cv"]:
         vals = [t["am"][k] if k != "cv" else t["cv"] for t in rows]
         vals = [v for v in vals if v is not None]
         print(k, "median", st.median(vals), "90th pct", sorted(vals)[int(.9 * len(vals))], "max", max(vals), "missing", len(rows) - len(vals))
+
+
+def main(src=None):
+    tp = ROOT / "tracts.json"
+    T = json.loads(tp.read_text())
+    amenities(T if isinstance(T, list) else T["tracts"], src)
+    tp.write_text(json.dumps(T, separators=(",", ":")))
 
 
 if __name__ == "__main__":

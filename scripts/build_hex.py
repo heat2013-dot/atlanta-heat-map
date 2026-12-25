@@ -1,0 +1,313 @@
+"""Build hex.json: the Neighborhoods tab's hexagon grid (about 0.75 km² per hexagon).
+
+Usage:
+  python3 scripts/build_hex.py BLOCKS_SHP PLACES_SHP ZCTA_SHP ACS_DIR [OVERTURE_PLACES_PARQUET]
+    BLOCKS_SHP  Census 2020 blocks for Georgia (tl_2020_13_tabblock20.shp: POP20)
+    PLACES_SHP  Census cartographic places for Georgia (cb_2023_13_place_500k.shp)
+    ZCTA_SHP    Census 2020 ZIP code tabulation areas (cb_2020_us_zcta520_500k.shp)
+    ACS_DIR     ACS 5-year 2019-2023 table-based summary files cut to Georgia block groups:
+                b19013 b25077 c17002 b15003 b25003 (.dat), from
+                www2.census.gov/programs-surveys/acs/summary_file/2023/table-based-SF/data/5YRData/
+    OVERTURE_PLACES_PARQUET  optional local copy of the places add_amenities.py downloads
+
+Where people live: each 2020 Census block's population goes to the hexagons it covers
+(by land area for blocks larger than about a fifth of a hexagon, else to the hexagon
+holding its center). Hexagons with fewer than 5 residents are left out, so lakes,
+parks, the airport and industrial land stay uncolored.
+
+What each hexagon gets, and from where:
+  inc hv pov ba own  ACS block groups, weighted by the hexagon's residents in each. A block
+                     group's figure is used when it is reliable enough (coefficient of variation
+                     at most 40% for medians; at least 300 people or 100 homes behind a rate),
+                     else its tract's figure from tracts.json. "cs" says which: 0 all block
+                     group, 1 mixed, 2 all tract.
+  sch, ze zm zh      the elementary, middle and high zones containing the hexagon's center
+                     (es/ms/hs.json), scored like update_zones.zoned_score; the tract's zones
+                     where the center falls outside every zone
+  cr, ag             the crime rate of the agency policing the center: the city's police if the
+                     center is inside a city that has one in the tract's list, else the county's
+  tx, tj             property tax mills at the center (add_tax.mills: county, school, city)
+  am, cv             drive minutes to groceries, parks, care and MARTA (add_amenities)
+  zp                 ZIP code at the center; pl the city at the center, else the tract's place
+  ti                 the tract with most of the hexagon's residents (county, demographics)
+"""
+import json
+import math
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+import shapefile
+import shapely
+from shapely import STRtree
+from shapely.geometry import Point, Polygon, shape
+from shapely.validation import make_valid
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import add_amenities  # noqa: E402
+import add_tax  # noqa: E402
+from update_zones import zoned_score  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+LAT0, LON0 = 33.8, -84.4
+MY = 110574.0
+MX = 111320.0 * math.cos(math.radians(LAT0))
+S = 540.0  # hexagon circumradius in metres: 0.758 km² each
+MIN_POP = 5
+SQ3 = math.sqrt(3)
+
+
+def to_m(lon, lat):
+    return (lon - LON0) * MX, (lat - LAT0) * MY
+
+
+def to_ll(x, y):
+    return LON0 + x / MX, LAT0 + y / MY
+
+
+def hex_of(x, y):
+    q = (SQ3 / 3 * x - y / 3) / S
+    r = (2 / 3 * y) / S
+    cx, cz = q, r
+    cy = -cx - cz
+    rx, ry, rz = round(cx), round(cy), round(cz)
+    dx, dy, dz = abs(rx - cx), abs(ry - cy), abs(rz - cz)
+    if dx > dy and dx > dz:
+        rx = -ry - rz
+    elif dy > dz:
+        ry = -rx - rz
+    else:
+        rz = -rx - ry
+    return int(rx), int(rz)
+
+
+def center(q, r):
+    return S * SQ3 * (q + r / 2), S * 1.5 * r
+
+
+def hexagon(q, r):
+    cx, cy = center(q, r)
+    return Polygon([(cx + S * math.cos(math.radians(60 * k - 30)), cy + S * math.sin(math.radians(60 * k - 30))) for k in range(6)])
+
+
+def project(g):
+    return shapely.transform(g, lambda a: np.column_stack(((a[:, 0] - LON0) * MX, (a[:, 1] - LAT0) * MY)))
+
+
+def acs(path):
+    rows = {}
+    with open(path) as f:
+        head = f.readline().rstrip("\n").split("|")
+        for line in f:
+            p = line.rstrip("\n").split("|")
+            rows[p[0][9:]] = {h: (float(v) if v not in ("", None) else None) for h, v in zip(head[1:], p[1:])}
+    return rows
+
+
+def block_group_values(acs_dir):
+    """{block group GEOID: {inc, hv, pov, ba, own}}, None where too unreliable."""
+    inc, hv, pov, edu, ten = (acs(f"{acs_dir}/{t}.dat") for t in ("b19013", "b25077", "c17002", "b15003", "b25003"))
+    out = {}
+
+    def median(row, e, m):
+        v, moe = row.get(e), row.get(m)
+        if v is None or v < 0 or moe is None or moe < 0:
+            return None
+        return v if (moe / 1.645) / v <= 0.40 else None
+
+    for g in inc:
+        o = {"inc": median(inc[g], "B19013_E001", "B19013_M001"),
+             "hv": median(hv.get(g, {}), "B25077_E001", "B25077_M001")}
+        c = pov.get(g, {})
+        n = c.get("C17002_E001") or 0
+        o["pov"] = round(100 * ((c.get("C17002_E002") or 0) + (c.get("C17002_E003") or 0)) / n, 1) if n >= 300 else None
+        e = edu.get(g, {})
+        n = e.get("B15003_E001") or 0
+        o["ba"] = round(100 * sum(e.get(f"B15003_E0{k}") or 0 for k in (22, 23, 24, 25)) / n, 1) if n >= 300 else None
+        t = ten.get(g, {})
+        n = t.get("B25003_E001") or 0
+        o["own"] = round(100 * (t.get("B25003_E002") or 0) / n, 1) if n >= 100 else None
+        out[g] = o
+    return out
+
+
+def main(blocks_shp, places_shp, zcta_shp, acs_dir, overture=None):
+    T = json.loads((ROOT / "tracts.json").read_text())
+    TI = {t["g"]: i for i, t in enumerate(T)}
+    fips = {t["g"][:5] for t in T}
+
+    # 1. residents per hexagon, per block group and per tract
+    pop = defaultdict(float)
+    bg = defaultdict(lambda: defaultdict(float))
+    tr = defaultdict(lambda: defaultdict(float))
+    r = shapefile.Reader(blocks_shp)
+    f = [x[0] for x in r.fields[1:]]
+    iS, iC, iG, iP = f.index("STATEFP20"), f.index("COUNTYFP20"), f.index("GEOID20"), f.index("POP20")
+    big = 0.2 * 3 * SQ3 / 2 * S * S
+    nb = 0
+    for i, rec in enumerate(r.iterRecords()):
+        if rec[iS] + rec[iC] not in fips or not rec[iP]:
+            continue
+        nb += 1
+        g, p = rec[iG], rec[iP]
+        geom = project(make_valid(shape(r.shape(i).__geo_interface__)))
+        if geom.area < big:
+            c = geom.representative_point()
+            parts = [(hex_of(c.x, c.y), 1.0)]
+        else:
+            x0, y0, x1, y1 = geom.bounds
+            parts = []
+            for rr in range(math.floor((y0 - S) / (1.5 * S)), math.ceil((y1 + S) / (1.5 * S)) + 1):
+                for qq in range(math.floor((x0 - S) / (S * SQ3) - rr / 2), math.ceil((x1 + S) / (S * SQ3) - rr / 2) + 1):
+                    a = geom.intersection(hexagon(qq, rr)).area
+                    if a > 0:
+                        parts.append(((qq, rr), a))
+            tot = sum(a for _, a in parts) or 1
+            parts = [(h, a / tot) for h, a in parts]
+        for h, w in parts:
+            pop[h] += p * w
+            bg[h][g[:12]] += p * w
+            tr[h][g[:11]] += p * w
+    H = sorted(h for h, v in pop.items() if v >= MIN_POP)
+    print(f"blocks with residents: {nb}; hexagons with {MIN_POP}+ residents: {len(H)} of {len(pop)}")
+
+    # 2. Census values: block group where reliable, else tract
+    BG = block_group_values(acs_dir)
+    rows = []
+    for h in H:
+        q, rr = h
+        x, y = center(q, rr)
+        lo, la = to_ll(x, y)
+        tg = max(tr[h].items(), key=lambda kv: kv[1])[0]
+        if tg not in TI:  # a sliver of a tract outside the map's tracts
+            tg = max(((g, w) for g, w in tr[h].items() if g in TI), key=lambda kv: kv[1], default=(None, 0))[0]
+            if tg is None:
+                continue
+        row = {"q": q, "r": rr, "la": round(la, 5), "lo": round(lo, 5), "p": round(pop[h]), "ti": TI[tg]}
+        src = set()
+        for k in ("inc", "hv", "pov", "ba", "own"):
+            num = den = 0.0
+            for g, w in bg[h].items():
+                v = BG.get(g, {}).get(k)
+                if v is not None:
+                    src.add(0)
+                else:
+                    t = T[TI[g[:11]]] if g[:11] in TI else None
+                    v = t.get(k) if t else None
+                    if v is not None:
+                        src.add(2)
+                if v is not None:
+                    num += v * w
+                    den += w
+            row[k] = round(num / den, 1) if den else None
+        row["cs"] = 0 if src == {0} else 2 if src == {2} else 1
+        rows.append(row)
+
+    # 3. school zones at the center
+    zones, ztab = {}, {}
+    for k, fn in (("e", "es.json"), ("m", "ms.json"), ("h", "hs.json")):
+        Z = json.loads((ROOT / fn).read_text())
+        rings, owner = [], []
+        for zi, z in enumerate(Z):
+            for ring in z["geo"]:
+                if len(ring) >= 4:
+                    rings.append(make_valid(Polygon(ring)))
+                    owner.append(zi)
+        zones[k] = (Z, STRtree(rings), rings, owner)
+        ztab[k] = {}
+    fallback = 0
+    for row in rows:
+        p = Point(row["lo"], row["la"])
+        z = {}
+        for k, (Z, tree, rings, owner) in zones.items():
+            hits = defaultdict(int)
+            for i in tree.query(p):
+                if rings[i].contains(p):
+                    hits[owner[i]] += 1
+            inside = [zi for zi, n in hits.items() if n % 2 == 1]  # even-odd: holes cancel
+            if inside:
+                z[k] = [[Z[zi]["n"], Z[zi]["s"], round(100 / len(inside))] for zi in inside]
+        t = T[row["ti"]]
+        for k in "emh":
+            if k not in z and t.get("z", {}).get(k):
+                z[k] = t["z"][k]
+                fallback += 1
+        row["sch"] = zoned_score(z)
+        for k in "emh":
+            ids = []
+            for n, s, w in z.get(k, []):
+                key = (n, s)
+                if key not in ztab[k]:
+                    ztab[k][key] = len(ztab[k])
+                ids.append([ztab[k][key], w])
+            row["z" + k] = ids
+    print("school levels taken from the tract (center outside every zone):", fallback)
+
+    # 4. city at the center: crime agency, property tax, place name
+    r = shapefile.Reader(places_shp)
+    PL = [(rec["NAME"], make_valid(shape(sh.__geo_interface__))) for sh, rec in zip(r.shapes(), r.records()) if rec["LSAD"] != "57"]
+    ptree = STRtree([g for _, g in PL])
+    agtab, tjtab = {}, {}
+    for row in rows:
+        p = Point(row["lo"], row["la"])
+        city = next((PL[i][0] for i in ptree.query(p) if PL[i][1].contains(p)), None)
+        t = T[row["ti"]]
+        cs = t.get("cs") or []
+        pick = None
+        if city:
+            pick = next((x for x in cs if x[0].startswith(city + " ")), None)
+        if pick is None:
+            pick = next((x for x in cs if not any(x[0].startswith(n + " ") for n, _ in PL)), None)
+        if pick is None and cs:
+            pick = max(cs, key=lambda x: x[3])
+        if pick:
+            key = (pick[0], pick[1], pick[2])
+            agtab.setdefault(key, len(agtab))
+            row["ag"], row["cr"] = agtab[key], pick[2]
+        else:
+            row["ag"], row["cr"] = None, t.get("cr")
+        cs_, ci = add_tax.mills(t["c"], city)
+        row["tx"] = [round(cs_, 2), round(ci, 2)]
+        j = city or f"Unincorporated {t['c']}"
+        tjtab.setdefault(j, len(tjtab))
+        row["tj"] = tjtab[j]
+        row["pl"] = city or t.get("pl")
+
+    # 5. ZIP code at the center
+    r = shapefile.Reader(zcta_shp)
+    x0, y0, x1, y1 = add_amenities.BOX
+    ZC = []
+    for sh, rec in zip(r.shapes(), r.records()):
+        bx = sh.bbox
+        if bx[2] < x0 or bx[0] > x1 or bx[3] < y0 or bx[1] > y1:
+            continue
+        ZC.append((rec["ZCTA5CE20"], make_valid(shape(sh.__geo_interface__))))
+    ztree = STRtree([g for _, g in ZC])
+    for row in rows:
+        p = Point(row["lo"], row["la"])
+        hit = next((ZC[i][0] for i in ztree.query(p) if ZC[i][1].contains(p)), None)
+        row["zp"] = hit or ZC[ztree.nearest(p)][0]
+
+    # 6. drive minutes to everyday places
+    add_amenities.amenities(rows, overture)
+
+    # 7. write column arrays (geometry is rebuilt in the browser from q, r and the grid)
+    keys = ["q", "r", "p", "ti", "inc", "hv", "pov", "ba", "own", "cs", "sch", "ze", "zm", "zh", "ag", "cr", "tx", "tj", "cv", "zp", "pl"]
+    cols = {k: [row[k] for row in rows] for k in keys}
+    cols["am"] = [[row["am"][k] for k in "gpuhm"] for row in rows]
+    out = {
+        "grid": {"lat0": LAT0, "lon0": LON0, "mx": MX, "my": MY, "s": S},
+        "tracts": [t["g"] for t in T],
+        "zones": {k: [list(key) for key, _ in sorted(v.items(), key=lambda kv: kv[1])] for k, v in ztab.items()},
+        "agencies": [list(key) for key, _ in sorted(agtab.items(), key=lambda kv: kv[1])],
+        "juris": [k for k, _ in sorted(tjtab.items(), key=lambda kv: kv[1])],
+        "cols": cols,
+    }
+    (ROOT / "hex.json").write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False))
+    print(f"hexagons: {len(rows)}; census from block groups only {sum(r['cs'] == 0 for r in rows)}, "
+          f"mixed {sum(r['cs'] == 1 for r in rows)}, tract only {sum(r['cs'] == 2 for r in rows)}")
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])

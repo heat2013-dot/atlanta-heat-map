@@ -24,6 +24,16 @@ Data: U.S. Census Bureau ACS 5-year (2019–2023), Georgia GOSA CCRPI (2025), NC
 
 School attendance zones: 2026–27 zones from [Georgia Civic Data](https://georgiacivicdata.org) (CC BY 4.0); Newton County uses 2015–16 NCES SABS boundaries because it publishes no current zones. The Schools measure averages each area's zoned schools (weighted by zone coverage, then across elementary, middle and high; `zoned_score` in `update_zones.py`). Zoned school scores are 2025 CCRPI, computed from the state's component scores with its last official weights.
 
+## Hexagons
+
+The Neighborhoods tab draws `hex.json`, a grid of hexagons about half a mile across, instead of tracts (Layers → Areas switches back). Build it with
+
+```bash
+python3 scripts/build_hex.py tl_2020_13_tabblock20.shp cb_2023_13_place_500k.shp cb_2020_us_zcta520_500k.shp acs_dir [atl_places.parquet]
+```
+
+where `acs_dir` holds the ACS 2019–2023 table-based summary files `b19013 b25077 c17002 b15003 b25003` cut to Georgia block groups. Residents come from 2020 Census blocks; Census figures from block groups where reliable, else tracts; school zones, crime agency, property tax, ZIP code and drive minutes are looked up at each hexagon's center (see the script's docstring). Rebuild it after `tracts.json`, the zone files or the road network change. Geometry is not stored: the page rebuilds each hexagon from its grid position.
+
 ## Map lines
 
 `python3 scripts/build_ref.py cb_2023_us_county_500k.shp` writes `ref.json`: interstates, freeways and principal-arterial US and state routes (e.g. GA 92) from FHWA HPMS (Georgia 2018) with shield positions, and the 15 county outlines from Census, drawn above the colored areas.
