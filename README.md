@@ -32,9 +32,19 @@ School attendance zones: 2026–27 zones from [Georgia Civic Data](https://georg
 - **Colors**: cutoffs move so about a fifth of residents fall in each color.
 - **Shortlist** (`FAV`): up to 8 saved spots, kept in the browser and in the page link (`fav=`). They are stored as points, so they carry over between hexagons, block groups and tracts. A list opened from a link doesn't replace the browser's own list.
 
+## School areas
+
+The Neighborhoods tab draws `school.json`: one area per combination of elementary, middle and high school zone. Build it after `hex.json`, whose pieces supply the resident-weighted figures:
+
+```bash
+python3 scripts/build_school.py tl_2020_13_tabblock20.shp
+```
+
+When zones change, update `es.json`, `ms.json` and `hs.json`, rebuild `hex.json`, then run this.
+
 ## Hexagons
 
-The Neighborhoods tab draws `hex.json`, a grid of hexagons about half a mile across, instead of tracts (Layers → Areas switches back). Build it with
+Layers → Areas can switch to `hex.json`, a grid of hexagons about half a mile across. Build it with
 
 ```bash
 python3 scripts/build_hex.py tl_2020_13_tabblock20.shp tl_2023_13_place.shp cb_2020_us_zcta520_500k.shp acs_dir [atl_places.parquet]

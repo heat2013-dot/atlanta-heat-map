@@ -53,6 +53,8 @@ def main(blocks_shp):
     tg = [shapely.union_all([make_valid(Polygon(p[0], p[1:])) for p in t["geo"]]) for t in T]
     shapely.prepare(tg)
     base = shapely.set_precision(shapely.union_all(shapely.set_precision(tg, GRID)).buffer(1e-4).buffer(-1e-4), GRID)
+    # fill the small gaps between tract outlines; the airport, which has no residents or zones, stays blank
+    base = shapely.union_all([Polygon(p.exterior, [h for h in p.interiors if Polygon(h).area > 5 * KM2]) for p in _polys(base)])
     newton = shapely.union_all([g for g, t in zip(tg, T) if t["c"] == "Newton"])
 
     # 1. overlay the three zone maps: cut the metro along every zone line at once, then look up each piece's zones
@@ -84,6 +86,13 @@ def main(blocks_shp):
     for b, i in zip(*(a.tolist() for a in STRtree(shp).query_nearest(pts, all_matches=False))):
         pop[i] += B[b][2]
 
+    H = json.loads((ROOT / "hex.json").read_text())
+    c, U = H["cols"], H["grid"]["u"]
+    n = len(c["q"])
+    ll = []
+    for i in range(n):
+        lo, la = to_ll(*center(c["q"][i], c["r"][i]))
+        ll.append((lo + (c["lo"][i] or 0) * U, la + (c["la"][i] or 0) * U))
     # 3. join leftovers to the neighbor sharing the longest edge, smallest first
     tree = STRtree(shp)
     owner = list(range(len(shp)))
@@ -97,8 +106,12 @@ def main(blocks_shp):
     tot = Counter()
     for k, p in zip(key, pop):
         tot[k] += p
+    held = Counter()
+    for i, a in zip(*(a.tolist() for a in STRtree(shp).query_nearest(shapely.points(ll), all_matches=False))):
+        held[key[a]] += c["p"][i]
+
     def leftover(i):
-        if not whole[i] or tot[key[i]] < MIN_POP:
+        if not whole[i] or tot[key[i]] < MIN_POP or held[key[i]] < MIN_POP:
             return True
         return pop[i] < MIN_POP and shp[i].area < 1.0 * KM2
     todo = sorted((i for i in range(len(shp)) if leftover(i)), key=lambda i: shp[i].area)
@@ -110,7 +123,7 @@ def main(blocks_shp):
             best = defaultdict(float)
             for j in tree.query(shp[i].buffer(GRID * 3)):
                 j = int(j)
-                if j == i or j in left or isn[j] != isn[i]:
+                if j == i or j in left or (isn[j] != isn[i] and pop[i]):
                     continue
                 L = shp[i].buffer(GRID * 3).intersection(shp[j].boundary).length
                 if L > 0:
@@ -125,6 +138,12 @@ def main(blocks_shp):
             todo = again
             break
         todo = again
+    for i in todo:  # empty strips along the outer edge: the nearest area
+        j = min((int(j) for j in tree.query(shp[i].buffer(0.02)) if int(j) not in left), key=lambda j: shp[i].distance(shp[j]), default=None)
+        if j is not None:
+            owner[i] = root(j)
+            left.discard(i)
+    todo = [i for i in todo if i in left]
     print(f"leftover parts joined to a neighbor, holding {round(moved)} residents; not joined: {len(todo)} parts, {round(sum(pop[i] for i in todo))} residents")
     group = defaultdict(list)
     for i in range(len(shp)):
@@ -132,18 +151,13 @@ def main(blocks_shp):
             group[(key[root(i)], isn[root(i)])].append(shp[i])
     keys = sorted(group, key=lambda k: (k[1], k[0]))
     geoms = [shapely.union_all(group[k], grid_size=GRID) for k in keys]
+    hole = [Polygon(h) for p in _polys(shapely.union_all(geoms)) for h in p.interiors]
+    print("holes left in the map (sq km):", sorted((round(h.area / KM2, 3) for h in hole), reverse=True)[:8], len(hole))
     simp = shapely.coverage_simplify(geoms, 0.00025)
     if not shapely.coverage_is_valid(geoms):
         print("warning: areas overlap slightly before simplifying")
 
     # 4. resident-weighted values from the hexagon pieces
-    H = json.loads((ROOT / "hex.json").read_text())
-    c, U = H["cols"], H["grid"]["u"]
-    n = len(c["q"])
-    ll = []
-    for i in range(n):
-        lo, la = to_ll(*center(c["q"][i], c["r"][i]))
-        ll.append((lo + (c["lo"][i] or 0) * U, la + (c["la"][i] or 0) * U))
     mem = defaultdict(list)
     for i, a in zip(*(a.tolist() for a in STRtree(geoms).query_nearest(shapely.points(ll), all_matches=False))):
         mem[a].append(i)
