@@ -1,7 +1,7 @@
 """Build hex.json: the Neighborhoods tab's hexagon grid (about 0.75 km² per hexagon).
 
 Usage:
-  python3 scripts/build_hex.py BLOCKS_SHP PLACES_SHP ZCTA_SHP ACS_DIR [OVERTURE_PLACES_PARQUET]
+  python3 scripts/build_hex.py [--bg] BLOCKS_SHP PLACES_SHP ZCTA_SHP ACS_DIR [OVERTURE_PLACES_PARQUET]
     BLOCKS_SHP  Census 2020 blocks for Georgia (tl_2020_13_tabblock20.shp: POP20)
     PLACES_SHP  Census TIGER places for Georgia, full detail (tl_2023_13_place.shp)
     ZCTA_SHP    Census 2020 ZIP code tabulation areas (cb_2020_us_zcta520_500k.shp)
@@ -9,6 +9,10 @@ Usage:
                 b19013 b25077 c17002 b15003 b25003 (.dat), from
                 www2.census.gov/programs-surveys/acs/summary_file/2023/table-based-SF/data/5YRData/
     OVERTURE_PLACES_PARQUET  optional local copy of the places add_amenities.py downloads
+
+--bg writes bg.json instead: the same thing for Census block groups (each drawn from its
+populated 2020 blocks only, so empty land is blank), cut along the same zone lines and city
+limits, for the Layers > Areas "block groups" choice.
 
 Where people live: each 2020 Census block's population goes to the hexagons it covers
 (by land area for blocks larger than about a fifth of a hexagon, else to the hexagon
@@ -132,6 +136,7 @@ def block_group_values(acs_dir):
     return out
 
 
+TOL_BG = float(__import__('os').environ.get('TOL_BG', '0.0002'))  # block group outlines: simplified to about 20 m
 U = 2e-5  # coordinate step for piece outlines and centers, degrees
 SLIVER = 0.03  # a piece under 3% of a hexagon joins its largest neighbor (zone maps rarely line up exactly)
 
@@ -166,11 +171,13 @@ def split_pieces(rows, places_shp):
               if rec["LSAD"] != "57" and not (sh.bbox[2] < x0 or sh.bbox[0] > x1 or sh.bbox[3] < y0 or sh.bbox[1] > y1)]
     cut.append((STRtree(cities), cities))
     out, nsplit, nempty = [], 0, 0
+    A = 3 * SQ3 / 2 * S * S / (MX * MY)  # a hexagon's area in square degrees: slivers are measured against it
     for row in rows:
-        lon = [to_ll(x, y)[0] for x, y in hexagon(row["q"], row["r"]).exterior.coords]
-        lat = [to_ll(x, y)[1] for x, y in hexagon(row["q"], row["r"]).exterior.coords]
-        hx = Polygon(zip(lon, lat))
-        A = hx.area
+        if "shape" in row:  # a block group: its populated blocks
+            hx = row.pop("shape")
+        else:
+            hx = Polygon([to_ll(x, y) for x, y in hexagon(row["q"], row["r"]).exterior.coords])
+        # each piece is everything in the area that has the same zones and city, whether in one part or several
         pieces = [hx]
         for tree, geoms in cut:
             cand = [geoms[i] for i in tree.query(hx) if geoms[i].intersects(hx)]
@@ -181,11 +188,13 @@ def split_pieces(rows, places_shp):
                 rest = pc
                 for g in cand:
                     part = rest.intersection(g)
-                    nxt += [p for p in _polys(part) if p.area > 0]
+                    if part.area > 0:
+                        nxt.append(shapely.union_all(_polys(part)))
                     rest = rest.difference(g)
                     if rest.is_empty:
                         break
-                nxt += [p for p in _polys(rest) if p.area > 0]
+                if rest.area > 0:
+                    nxt.append(shapely.union_all(_polys(rest)))
             pieces = nxt
         big = [p for p in pieces if p.area >= SLIVER * A]
         if not big:
@@ -204,32 +213,46 @@ def split_pieces(rows, places_shp):
             if i is None:
                 i = min(range(len(big)), key=lambda i: big[i].distance(q))
             P[i].append(pt)
-        if len(big) == 1:
+        if len(big) == 1 and "id" not in row:
             out.append(dict(row, k=0, geo=None, la=None, lo=None))
             continue
-        nsplit += 1
+        nsplit += len(big) > 1
         live = [(b, pp) for b, pp in zip(big, P) if sum(x[2] for x in pp) >= 0.5]
         nempty += len(big) - len(live)
         for k, (p, pp) in enumerate(sorted(live, key=lambda bp: -bp[0].area)):
             ip = p.representative_point()
-            # lines simplified to about 10 m; points in steps of U degrees (about 2 m) from the hexagon's center,
+            # lines simplified to about 10 m; points in steps of U degrees (about 2 m) from the hexagon's center
+            # (for block groups, q = r = 0: from the map's reference point),
             # each after the first stored as the change from the one before
             geo = []
             clo, cla = to_ll(*center(row["q"], row["r"]))
-            for q in _polys(p.simplify(0.0001).buffer(0)):
-                pts = [(round((x - clo) / U), round((y - cla) / U)) for x, y in q.exterior.coords]
-                enc = [pts[0][0], pts[0][1]]
-                for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
-                    if (x1, y1) != (x0, y0):
-                        enc += [x1 - x0, y1 - y0]
-                if len(enc) >= 8:  # at least 4 points once rounded
-                    geo.append(enc)
+            ox = oy = 0
+            parts = _polys(p.simplify(TOL_BG if "id" in row else 0.0001).buffer(0))
+            if "id" in row:
+                # block groups: points measured from the piece's inside point, and islands under about 1 ha
+                # (a house or two cut off by empty blocks) not drawn; their residents still count
+                ox, oy = round((round(ip.x, 5) - clo) / U), round((round(ip.y, 5) - cla) / U)
+                parts = [q for q in parts if q.area > 1e-6] or sorted(parts, key=lambda q: -q.area)[:1]
+            for q in parts:
+                poly = []
+                for ring in [q.exterior, *(h for h in q.interiors if Polygon(h).area > 1e-6)]:
+                    pts = [(round((x - clo) / U) - ox, round((y - cla) / U) - oy) for x, y in ring.coords]
+                    enc = [pts[0][0], pts[0][1]]
+                    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+                        if (x1, y1) != (x0, y0):
+                            enc += [x1 - x0, y1 - y0]
+                    if len(enc) >= 8:  # at least 4 points once rounded
+                        poly.append(enc)
+                    elif not poly:
+                        break
+                if poly:
+                    geo.append(poly)
             out.append(dict(row, k=k, geo=geo, la=round(ip.y, 5), lo=round(ip.x, 5), pts=pp))
-    print(f"hexagons cut along school zone lines or city limits: {nsplit}; empty pieces left blank: {nempty}; areas now {len(out)}")
+    print(f"areas cut along school zone lines or city limits: {nsplit}; empty pieces left blank: {nempty}; areas now {len(out)}")
     return out
 
 
-def main(blocks_shp, places_shp, zcta_shp, acs_dir, overture=None):
+def main(blocks_shp, places_shp, zcta_shp, acs_dir, overture=None, unit="hex"):
     T = json.loads((ROOT / "tracts.json").read_text())
     TI = {t["g"]: i for i, t in enumerate(T)}
     fips = {t["g"][:5] for t in T}
@@ -239,17 +262,30 @@ def main(blocks_shp, places_shp, zcta_shp, acs_dir, overture=None):
     bg = defaultdict(lambda: defaultdict(float))
     tr = defaultdict(lambda: defaultdict(float))
     pts = defaultdict(list)  # (x, y, residents, block group) inside each hexagon, to share among its pieces
+    bgshape = defaultdict(list)  # block group mode: the populated blocks of each block group
+    bgall = defaultdict(list)  # and its empty ones
     r = shapefile.Reader(blocks_shp)
     f = [x[0] for x in r.fields[1:]]
     iS, iC, iG, iP = f.index("STATEFP20"), f.index("COUNTYFP20"), f.index("GEOID20"), f.index("POP20")
     big = 0.2 * 3 * SQ3 / 2 * S * S
     nb = 0
     for i, rec in enumerate(r.iterRecords()):
-        if rec[iS] + rec[iC] not in fips or not rec[iP]:
+        if rec[iS] + rec[iC] not in fips:
+            continue
+        if not rec[iP]:
+            if unit == "bg":
+                bgall[rec[iG][:12]].append(make_valid(shape(r.shape(i).__geo_interface__)))
             continue
         nb += 1
         g, p = rec[iG], rec[iP]
-        geom = project(make_valid(shape(r.shape(i).__geo_interface__)))
+        ll = make_valid(shape(r.shape(i).__geo_interface__))
+        if unit == "bg":
+            c = project(ll).representative_point()
+            bgshape[g[:12]].append(ll)
+            bgall[g[:12]].append(ll)
+            pts[g[:12]].append((c.x, c.y, p, g[:12]))
+            continue
+        geom = project(ll)
         if geom.area < big:
             c = geom.representative_point()
             parts = [(hex_of(c.x, c.y), 1.0, c)]
@@ -268,11 +304,25 @@ def main(blocks_shp, places_shp, zcta_shp, acs_dir, overture=None):
             pop[h] += p * w
             bg[h][g[:12]] += p * w
             tr[h][g[:11]] += p * w
-    H = sorted(h for h, v in pop.items() if v >= MIN_POP)
-    print(f"blocks with residents: {nb}; hexagons with {MIN_POP}+ residents: {len(H)} of {len(pop)}")
+    if unit == "bg":
+        def bg_shape(g):
+            # populated blocks, with gaps under about 30 m closed, kept inside the block group;
+            # empty patches under about 1 ha inside it are filled
+            whole = shapely.union_all(bgall[g])
+            pop_ = shapely.union_all(bgshape[g]).buffer(0.0003, join_style="mitre").buffer(-0.0003, join_style="mitre")
+            out = pop_.intersection(whole)
+            polys = [Polygon(p.exterior, [h for h in p.interiors if Polygon(h).area > 1e-6]) for p in _polys(out)]
+            return shapely.union_all([p for p in polys if p.area > 0])
+        start = [{"q": 0, "r": 0, "id": g, "pts": pts[g], "shape": bg_shape(g)}
+                 for g in sorted(bgshape) if sum(x[2] for x in pts[g]) >= MIN_POP]
+        print(f"blocks with residents: {nb}; block groups with {MIN_POP}+ residents: {len(start)}")
+    else:
+        H = sorted(h for h, v in pop.items() if v >= MIN_POP)
+        print(f"blocks with residents: {nb}; hexagons with {MIN_POP}+ residents: {len(H)} of {len(pop)}")
+        start = [{"q": q, "r": rr, "pts": pts[q, rr]} for q, rr in H]
 
     # 2. cut hexagons along school zone lines and city limits; residents go to the piece they live in
-    rows = split_pieces([{"q": q, "r": rr, "pts": pts[q, rr]} for q, rr in H], places_shp)
+    rows = split_pieces(start, places_shp)
 
     # 2b. Census values: block group where reliable, else tract, weighted by each piece's residents
     BG = block_group_values(acs_dir)
@@ -411,7 +461,7 @@ def main(blocks_shp, places_shp, zcta_shp, acs_dir, overture=None):
             row["la"], row["lo"] = round((row["la"] - cla) / U), round((row["lo"] - clo) / U)
         for k in ("inc", "hv"):  # in hundreds of dollars
             row[k] = None if row[k] is None else round(row[k] / 100)
-    keys = ["q", "r", "k", "geo", "la", "lo", "p", "ti", "inc", "hv", "pov", "ba", "own", "cs", "sch", "ze", "zm", "zh", "ag", "cr", "tx", "tj", "cv", "zp", "pl"]
+    keys = (["id"] if unit == "bg" else []) + ["q", "r", "k", "geo", "la", "lo", "p", "ti", "inc", "hv", "pov", "ba", "own", "cs", "sch", "ze", "zm", "zh", "ag", "cr", "tx", "tj", "cv", "zp", "pl"]
     cols = {k: [row[k] for row in rows] for k in keys}
     cols["am"] = [[None if row["am"][k] is None else round(row["am"][k]) for k in "gpuhm"] for row in rows]
     out = {
@@ -422,10 +472,14 @@ def main(blocks_shp, places_shp, zcta_shp, acs_dir, overture=None):
         "juris": [k for k, _ in sorted(tjtab.items(), key=lambda kv: kv[1])],
         "cols": cols,
     }
-    (ROOT / "hex.json").write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False))
+    (ROOT / ("bg.json" if unit == "bg" else "hex.json")).write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False))
     print(f"hexagons: {len(rows)}; census from block groups only {sum(r['cs'] == 0 for r in rows)}, "
           f"mixed {sum(r['cs'] == 1 for r in rows)}, tract only {sum(r['cs'] == 2 for r in rows)}")
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    a = sys.argv[1:]
+    if a and a[0] == "--bg":
+        main(*a[1:], unit="bg")
+    else:
+        main(*a)
