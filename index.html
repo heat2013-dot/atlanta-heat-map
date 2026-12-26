@@ -249,6 +249,8 @@ select:not([value=""]):disabled{opacity:.5;cursor:default}
 .why>div{white-space:nowrap;display:grid;grid-template-columns:112px 1fr 28px;align-items:center;gap:8px;height:20px}.why i{position:relative;height:8px;background:linear-gradient(var(--track),var(--track)) 50%/1px 100% no-repeat}
 .why u{position:absolute;top:0;height:8px;border-radius:2px}.why .up{left:50%;background:#23699e}.why .dn{right:50%;background:#d8632b}.why em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
 @media (prefers-color-scheme:dark){.why .up{background:#4a9fd8}.why .dn{background:#ee8a55}.cmpw .best{background:rgba(52,199,89,.24)}}
+#top .nm .sv,#favs .nm .sv{display:block;color:var(--ink);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vert{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 0;font-size:13px;line-height:1.3}.vert span{display:block;font-size:11px;color:var(--mute)}.vert b{font-weight:600}
 .why p{margin:4px 0 0;font-size:11.5px;color:var(--mute)}
 .legend .fade{margin-top:5px;font-size:11px;color:var(--mute)}.fade i{display:inline-block;width:10px;height:10px;border-radius:2px;background:#8e8e93;opacity:.35;margin-right:6px;vertical-align:-1px}
 #cmp{max-width:min(1100px,calc(100vw - 32px));width:fit-content}#cmp .hint{width:0;min-width:100%}
@@ -405,7 +407,7 @@ select:not([value=""]):disabled{opacity:.5;cursor:default}
         <div class="sel"><label for="bg">Background</label>
           <select id="bg"><option value="none">none</option><option value="street" selected>street map</option><option value="sat">satellite only</option><option value="hyb">satellite + roads</option></select></div>
         <div class="sel"><label for="unit">Areas</label>
-          <select id="unit"><option value="hex" selected>hexagons (about ½ mile)</option><option value="bg">block groups</option><option value="tract">Census tracts</option></select></div>
+          <select id="unit"><option value="sch" selected>school areas</option><option value="hex">hexagons (about ½ mile)</option><option value="bg">block groups</option><option value="tract">Census tracts</option></select></div>
         <div class="sel"><label for="rf">Freeways, counties</label>
           <select id="rf"><option value="on" selected>show on top</option><option value="">off</option></select></div>
         <div class="sel"><label for="fl">Flood zones</label>
@@ -512,7 +514,7 @@ function setFlood(){const on=$('fl').value==='on';$('flkey').hidden=!on;
 function flHint(){const z=$('flzoom');if(z)z.hidden=!($('fl').value==='on'&&map.getZoom()<12)}
 function setBG(){Object.values(BG).forEach(l=>map.removeLayer(l));const b=BG[$('bg').value];if(b)b.addTo(map)}
 const $=i=>document.getElementById(i);
-const nameOf=t=>(t.pl||t.c+' County')+' · Tract '+t.t+(t.bgu?', block group '+t.bgn:'');
+const nameOf=t=>t.sa?(lvl(t,t.z.e?'e':'h')+' · '+t.pl):(t.pl||t.c+' County')+' · Tract '+t.t+(t.bgu?', block group '+t.bgn:'');
 function hex(h){return [1,3,5].map(i=>parseInt(h.substr(i,2),16))}
 function ramp(t){const n=RAMP.length-1,x=Math.max(0,Math.min(1,t))*n,i=Math.min(n-1,Math.floor(x)),f=x-i,a=hex(RAMP[i]),b=hex(RAMP[i+1]);return 'rgb('+a.map((v,j)=>Math.round(v+(b[j]-v)*f)).join(',')+')'}
 // Percentile of each area's value, weighted by residents: "higher than where 80% of residents live",
@@ -525,12 +527,12 @@ function pctRanks(only){if(only){rankK(only);return}
   FACT.forEach(F=>rankK(F.k))}
 // Must-haves: each is a yes/no test an area has to pass, whatever its score.
 function musts(){const v=i=>+$(i).value||0,M=[],k=x=>x>=1e6?'$'+x/1e6+'M':'$'+Math.round(x/1000)+'k',lo=v('mh-pmin')*1000,hi=v('mh-pmax')*1000;
-  if(lo||hi)M.push({n:'price',ids:['mh-pmin','mh-pmax'],ok:t=>t.hv!=null&&(!lo||t.hv>=lo)&&(!hi||t.hv<=hi),why:t=>t.hv==null?'home price unknown':'typical home '+k(t.hv)+(hi&&t.hv>hi?', over '+k(hi):', under '+k(lo))});
+  if(lo||hi)M.push({n:'price',ids:['mh-pmin','mh-pmax'],ok:t=>t.sa&&t.hr?(!lo||t.hr[1]>=lo)&&(!hi||t.hr[0]<=hi):t.hv!=null&&(!lo||t.hv>=lo)&&(!hi||t.hv<=hi),why:t=>t.hv==null?'home price unknown':t.sa&&t.hr?'homes mostly '+k(t.hr[0])+'–'+k(t.hr[1])+(hi&&t.hr[0]>hi?', over '+k(hi):', under '+k(lo)):'typical home '+k(t.hv)+(hi&&t.hv>hi?', over '+k(hi):', under '+k(lo))});
   const sc=v('mh-sch');if(sc)M.push({n:'schools',ids:['mh-sch'],ok:t=>t.sch!=null&&Math.round(t.sch)>=sc,why:t=>t.sch==null?'no school score':'schools '+Math.round(t.sch)+', below '+sc});
   const cr=v('mh-cr');if(cr)M.push({n:'crime',ids:['mh-cr'],ok:t=>t.cr!=null&&t.cr<=cr,why:t=>t.cr==null?'crime unknown':'crime '+t.cr.toFixed(1)+' per 1,000, above '+cr});
   const cm=v('mh-cm');if(cm&&WORK.ready)M.push({n:'commute',ids:['mh-cm'],ok:t=>!!t.cmp&&t.cmp.every(m=>m!=null&&m<=cm),why:t=>'commute '+(t.cmp||[]).map(m=>m==null?'2+ hours':m+' min').join(' and ')+', over '+cm});
   if(DRV.ready&&$('dt-hide').checked){const mx=+$('dt-max').value;M.push({n:'drive-time limit',ids:['dt-hide'],ok:t=>{const m=dtMin(t);return m!=null&&m<=mx},why:()=>'more than '+mx+' min from '+DRV.from.label})}
-  const c=$('cty').value;if(c)M.push({n:'county',ids:['cty'],ok:t=>t.c===c,why:t=>t.c+' County, not '+c});
+  const c=$('cty').value;if(c)M.push({n:'county',ids:['cty'],ok:t=>t.sa?t.cl.includes(c):t.c===c,why:t=>t.c+' County, not '+c});
   const ms=+$('minscore').value;if(ms)M.push({n:'lowest score',ids:['minscore'],ok:t=>t.s!=null&&t.s>=ms,why:t=>'score '+(t.s==null?'unknown':Math.round(t.s))+', below '+ms});
   return M}
 // The score: each measure's percentile (flipped where lower is better), averaged by weight. The average resident
@@ -552,7 +554,7 @@ function favGo(i){const f=FAV[i];if(!f)return;act();if(MODE!=='score')setMode('s
 function favDraw(){$('favn').textContent=FAV.length?'('+FAV.length+')':'';$('cmp-open').hidden=FAV.length<2;
   $('favnote').hidden=FAV.length>0&&!FAVSHARED;
   $('favnote').innerHTML=FAVSHARED?'This list came with the link. <button type="button" class="link" data-a="add">Add to mine</button> · <button type="button" class="link" data-a="mine">Show mine</button>':'Open an area and tap ☆ to save it here, then compare up to 8 side by side.';
-  if(MODE==='score')$('favs').innerHTML=FAV.map((f,i)=>{const t=favT(f);return `<li data-i="${i}" tabindex="0" role="button" class="${t&&sel===t?'sel':''}"><span class="lt">${LET[i]}</span><div class="nm"><b>${favName(f)}</b><span>${t?(t.hidden?'misses a must-have · ':'')+areaSub(t):''}</span></div><div class="sc">${t&&t.s!=null?Math.round(t.s):'—'}</div><button type="button" class="rm" aria-label="Remove ${favName(f)} from the shortlist" title="Remove">✕</button></li>`}).join('');
+  if(MODE==='score')$('favs').innerHTML=FAV.map((f,i)=>{const t=favT(f);return `<li data-i="${i}" tabindex="0" role="button" class="${t&&sel===t?'sel':''}"><span class="lt">${LET[i]}</span><div class="nm"><b>${favName(f)}</b>${t?saSub(t):''}<span>${t?(t.hidden?'misses a must-have · ':'')+areaSub(t):''}</span></div><div class="sc">${t&&t.s!=null?Math.round(t.s):'—'}</div><button type="button" class="rm" aria-label="Remove ${favName(f)} from the shortlist" title="Remove">✕</button></li>`}).join('');
   const k=FAV.map(f=>f.la+','+f.lo).join();if(favM&&favM._k===k)return;if(favM)map.removeLayer(favM);favM=L.layerGroup();favM._k=k;
   FAV.forEach((f,i)=>L.marker([f.la,f.lo],{icon:L.divIcon({className:'favm',html:'<span>'+LET[i]+'</span>',iconSize:[24,24]}),title:'Shortlist '+LET[i],keyboard:false}).on('click',e=>{if(!dtTake(e))favGo(i)}).addTo(favM));favM.addTo(map)}
 // Side by side: the best value in each row is marked. Tax is on the same home price everywhere, so the rates compare fairly.
@@ -584,7 +586,7 @@ let selM=null;function selMark(){const on=sel&&MODE!=='schools'&&MODE!=='drive'?
   const o=(color,weight)=>L.polygon(on.layer.getLatLngs(),{renderer:selMark.r,pane:'selp',interactive:false,fill:false,color,weight,opacity:1,lineJoin:'round'});
   selM=L.layerGroup([o('#fff',6),o('#1d1d1f',3)]).addTo(map);selM._t=on}
 function draw(){selMark();score();const SC=MODE==='score';if(SC)scoreLegend();
-  T.forEach(t=>{const L=t.layer;if(t.hidden){L.setStyle({fillOpacity:SC?.2:.05,color:'#8e8e93',opacity:SC&&t.hex?.1:0,weight:1,fillColor:'#8e8e93'});return}
+  T.forEach(t=>{const L=t.layer;if(t.hidden){L.setStyle({fillOpacity:SC?.2:.05,color:'#8e8e93',opacity:SC?t.hex?.1:t.sa?.35:0:0,weight:1,fillColor:'#8e8e93'});return}
     if(MODE==='drive'){L.setStyle({fillOpacity:DRV.ready?0:.04,fillColor:'#999',color:'#fff',weight:.3});return}
     const fc=VS?vcolor(t):stepC(t.s==null?null:Math.round(t.s),SBR);
     if(t.hex){const z=map.getZoom()>=12.5,f=fc||'#b9bec6';L.setStyle({fillColor:f,fillOpacity:fc?1:.55,color:z?'#fff':f,weight:z?.4:1.6,opacity:1});return}
@@ -598,8 +600,9 @@ function draw(){selMark();score();const SC=MODE==='score';if(SC)scoreLegend();
   if(SC)matchLine();favDraw();
   if(sel&&MODE!=='schools')card(sel);saveSoon()}
 const kfmt=v=>v==null?'—':v>=1e6?'$'+(v/1e6).toFixed(1)+'M':'$'+Math.round(v/1000)+'k';
-const areaSub=t=>`${WORK.ready&&t.cmp?t.cmp.map(m=>m==null?'2h+':m+' min').join(' + ')+' · ':''}${kfmt(t.hv)} · schools ${t.sch==null?'—':Math.round(t.sch)} · crime ${t.cr==null?'—':Math.round(t.cr)}`;
-const areaLi=(t,x='')=>`<li data-g="${t.g}" tabindex="0" role="button" class="${sel===t?'sel':''}"><div class="nm"><b title="${nameOf(t)}">${nameOf(t)}</b><span>${areaSub(t)}</span></div><div class="sc">${t.s==null?'—':Math.round(t.s)}</div>${x}</li>`;
+const areaSub=t=>`${WORK.ready&&t.cmp?t.cmp.map(m=>m==null?'2h+':m+' min').join(' + ')+' · ':''}${t.sa&&t.hr&&t.hr[1]>t.hr[0]*1.05?kfmt(t.hr[0])+'–'+kfmt(t.hr[1]).slice(1):kfmt(t.hv)} · schools ${t.sch==null?'—':Math.round(t.sch)} · crime ${t.cr==null?'—':Math.round(t.cr)}`;
+const saSub=t=>t.sa&&t.z.e?`<span class="sv">${lvl(t,'m')} · ${lvl(t,'h')}</span>`:'';
+const areaLi=(t,x='')=>`<li data-g="${t.g}" tabindex="0" role="button" class="${sel===t?'sel':''}"><div class="nm"><b title="${nameOf(t)}">${nameOf(t)}</b>${saSub(t)}<span>${areaSub(t)}</span></div><div class="sc">${t.s==null?'—':Math.round(t.s)}</div>${x}</li>`;
 // How much is left after the must-haves; if nothing is, say which one to loosen.
 function matchLine(){const el=$('match'),tot=T.reduce((a,t)=>a+(t.p||0),0),L=T.filter(t=>!t.hidden),p=L.reduce((a,t)=>a+(t.p||0),0);
   const n=L.length.toLocaleString(),sh=100*p/tot;$('mh-clear').hidden=!ML.length;
@@ -637,13 +640,13 @@ function card(t){sel=t;const c=$('card');c.hidden=false;
   const money=v=>v==null?'n/a':'$'+Math.round(v/1000)+'k';
   const hv=VS?VS.V.get(t):t.s,hc=VS?vcolor(t):stepC(t.s==null?null:Math.round(t.s),SBR);
   const hero=`<div class="hero">${hc?`<i style="background:${hc}"></i>`:''}<b>${hv==null?'—':VS?VS.V.f(hv):Math.round(hv)}</b><span>${VS?VS.V.n.toLowerCase():'score out of 100<br>(metro average 50)'}</span></div>`;
-  const tiles=`<div class="tiles">${tile('Typical home',money(t.hv),rk('hv'))}${tile('Zoned schools',t.sch==null?'n/a':Math.round(t.sch)+' / 100',rk('sch'))}${tile('Crime per 1,000',t.cr==null?'n/a':t.cr.toFixed(1),rk('cr',1))}${tile('Median income',money(t.inc),rk('inc'))}</div>`;
+  const tiles=`<div class="tiles">${tile('Typical home',money(t.hv),t.sa&&t.hr&&t.hr[1]>t.hr[0]*1.05?'mostly '+kfmt(t.hr[0])+'–'+kfmt(t.hr[1]):rk('hv'))}${tile('Zoned schools',t.sch==null?'n/a':Math.round(t.sch)+' / 100',rk('sch'))}${tile('Crime per 1,000',t.cr==null?'n/a':t.cr.toFixed(1),rk('cr',1))}${tile('Median income',money(t.inc),rk('inc'))}</div>`;
   const miss=!VS?ML.filter(m=>!m.ok(t)):[],mh=miss.length?`<div class="miss"><b>Misses ${miss.length===1?'a must-have':miss.length+' must-haves'}</b>${miss.map(m=>`<div>${m.why(t)}</div>`).join('')}</div>`:'';
   const save=MODE==='score'?`<button type="button" class="save${favOf(t)?' on':''}" id="fav-t" aria-pressed="${!!favOf(t)}">${favOf(t)?'★ Saved':'☆ Save to shortlist'}</button>`:'';
   const crime=t.cs?`<div class="c">${t.cs.map(x=>`${x[0]}: ${x[2].toFixed(1)} per 1,000 (${/this tract/.test(x[0])?'2023–25 reports, scaled to the '+x[1]+' city rate':x[1]})${t.cs.length>1?' · '+x[3]+'% of area':''}`).join('<br>')}</div>`:'';
   const res=`<div class="c">${t.kid==null?'':`${Math.round(t.kid)}% under 18 · ${Math.round(t.sen)}% 65+ · `}${t.den==null?'':`${t.den.toLocaleString()} people per sq mi`}${t.dm&&t.dm.r?`<br>${RN.map((n,i)=>`${n} ${Math.round(t.dm.r[i])}%`).join(' · ')}${t.dm.fb==null?'':` · foreign-born ${Math.round(t.dm.fb)}%`}`:''}</div>`;
   const schools=`<div class="c">${t.zv||'2015–16'} zones · 2025 CCRPI score</div>${zs('e','Elementary')}${zs('m','Middle')}${zs('h','High')}`;
-  c.innerHTML=`${pinBox(t)}<button type="button" class="cx" aria-label="Deselect this area" title="Deselect (Esc)">✕</button><h3>${nameOf(t)}</h3><div class="c" style="margin:0">${t.c} County · ${t.p.toLocaleString()} residents</div>${dtLine(t)}${workLine(t)}${hero}${save}${mh}${whyBox(t)}${tiles}${taxLine(t)}${amLine(t)}${homes(t.zp,t.zp&&t.zp.length>1?'This area spans more than one ZIP code. Each link opens that ZIP on the site, which can reach beyond this area.':'Opens a search of this ZIP code on that site. The ZIP can reach beyond this area.')}${sec('sch','Zoned schools',schools)}${sec('all','All numbers',`<table>${rows}</table>`)}${sec('cr','Where these numbers come from','<div>'+crime+`${t.hex?`<div class="hxn">${((t.bgu?['Income, home value and other Census figures are this block group\'s own.','Census figures are this block group\'s own, except where its estimate is too uncertain and the tract\'s figure is used.','Census figures are the tract\'s; this block group\'s estimates are too uncertain.']:0)||['Income, home value and other Census figures are for this area\'s block group.','Census figures blend this area\'s block groups, using tract figures where a block group\'s estimate is too uncertain.','Census figures are for the whole tract; the block-group estimates here are too uncertain.'])[t.src]} Schools, crime agency, taxes and drive times are for this spot.${t.part?` This is part of a ${t.bgu?'block group':'hexagon'} cut along a school zone or city line.`:''}</div>`:''}`+'</div>')}${sec('res',t.hex?'Who lives here (whole tract)':'Who lives here',res)}<a class="aerial" href="https://www.google.com/maps/@${t.la},${t.lo},16z/data=!3m1!1e3" target="_blank" rel="noopener">View aerial imagery ↗</a>`}
+  c.innerHTML=`${pinBox(t)}<button type="button" class="cx" aria-label="Deselect this area" title="Deselect (Esc)">✕</button><h3>${nameOf(t)}</h3><div class="c" style="margin:0">${t.sa?t.cl.join(' and '):t.c} County · ${t.p.toLocaleString()} residents</div>${dtLine(t)}${workLine(t)}${t.sa?`<div class="vert">${[['e','Elementary'],['m','Middle'],['h','High']].filter(([k])=>t.z[k]).map(([k,n])=>`<div><span>${n}</span>${t.z[k].map((x,j)=>`<button type="button" class="zn link" data-k="${k}" data-j="${j}" title="Show this zone on the map">${esc(shortName(x[0]).replace(/ (ES|MS|HS)$/,''))}</button> <b>${x[1]??'—'}</b>`).join('<br>')}</div>`).join('')}</div>`:''}${hero}${save}${mh}${whyBox(t)}${tiles}${taxLine(t)}${amLine(t)}${homes(t.zp,t.zp&&t.zp.length>1?'This area spans more than one ZIP code. Each link opens that ZIP on the site, which can reach beyond this area.':'Opens a search of this ZIP code on that site. The ZIP can reach beyond this area.')}${t.sa?'':sec('sch','Zoned schools',schools)}${sec('all','All numbers',`<table>${rows}</table>`)}${sec('cr','Where these numbers come from','<div>'+crime+`${t.sa?`<div class="hxn">Figures are averages across this area, weighted by where people live. Commute times are from the middle of where people live. ${t.n?'Newton County publishes no current elementary or middle school zones, so this area is one high school zone from 2015–16.':'School zones are 2026–27.'}${t.pls.length>1?' Residents live in '+t.pls.map(x=>x[0]+' ('+x[1]+'%)').join(', ')+'.':''}</div>`:''}${t.hex?`<div class="hxn">${((t.bgu?['Income, home value and other Census figures are this block group\'s own.','Census figures are this block group\'s own, except where its estimate is too uncertain and the tract\'s figure is used.','Census figures are the tract\'s; this block group\'s estimates are too uncertain.']:0)||['Income, home value and other Census figures are for this area\'s block group.','Census figures blend this area\'s block groups, using tract figures where a block group\'s estimate is too uncertain.','Census figures are for the whole tract; the block-group estimates here are too uncertain.'])[t.src]} Schools, crime agency, taxes and drive times are for this spot.${t.part?` This is part of a ${t.bgu?'block group':'hexagon'} cut along a school zone or city line.`:''}</div>`:''}`+'</div>')}${t.sa?'':sec('res',t.hex?'Who lives here (whole tract)':'Who lives here',res)}<a class="aerial" href="https://www.google.com/maps/@${t.la},${t.lo},16z/data=!3m1!1e3" target="_blank" rel="noopener">View aerial imagery ↗</a>`}
 function deselect(){
   if(MODE==='schools'){if(!sSel)return;if(sSel._pg)sSel._pg.setStyle(sSel.parts?cBase(sSel):{color:'#fff',weight:1});if(sSel.el)sSel.el.classList.remove('on');sSel=null;
     document.querySelectorAll('#stop li.sel').forEach(li=>li.classList.remove('sel'));
@@ -690,14 +693,21 @@ function locCtl(){if(!navigator.geolocation)return;let me=null,acc=null;
 // Hexagons get their own canvas layer, drawn opaque with edges in their own color and faded as a whole,
 // so no light seams show where neighbors meet.
 let HXR=null;function hexR(){if(!HXR){map.createPane('hexp').style.zIndex=400;HXR=L.canvas({pane:'hexp',padding:.3})}return HXR}
-function mkLayer(t){const lyr=L.polygon(t.hex?t.geo.map(p=>p.map(r=>r.map(c=>[c[1],c[0]]))):t.geo.map(p=>p[0].map(c=>[c[1],c[0]])),t.hex?{weight:.4,color:'#fff',fillOpacity:1,renderer:hexR()}:{weight:.4,color:'#fff',fillOpacity:.85});
+function mkLayer(t){const lyr=L.polygon(t.hex||t.sa?t.geo.map(p=>p.map(r=>r.map(c=>[c[1],c[0]]))):t.geo.map(p=>p[0].map(c=>[c[1],c[0]])),t.hex?{weight:.4,color:'#fff',fillOpacity:1,renderer:hexR()}:{weight:.4,color:'#fff',fillOpacity:.85});
   t.layer=lyr;lyr.on('mouseover',e=>{if(t.hidden&&MODE!=='score')return;e.target.setStyle({weight:2,color:'#1c2430',opacity:1});e.target.bringToFront()});
   lyr.on('mouseout',e=>{if(!(sel&&sel===t))draw1(t)});lyr.on('click',e=>{if(dtTake(e))return;if(t.hidden&&MODE!=='score')return;if(sel===t){deselect();return}sel=t;draw()});lyr.on('tooltipopen',()=>{if(t.hidden&&MODE!=='score')lyr.closeTooltip()});
-  if(HOVER)lyr.bindTooltip(()=>`<b>${nameOf(t)}</b><br>${VS?`${VS.V.n}: ${VS.V.get(t)==null?'—':VS.V.f(VS.V.get(t))}`:t.hidden?'Misses: '+ML.filter(m=>!m.ok(t)).map(m=>m.why(t)).join('; '):`Score ${t.s==null?'—':Math.round(t.s)} · ${areaSub(t)}`}`,{sticky:true});
+  if(HOVER)lyr.bindTooltip(()=>`<b>${nameOf(t)}</b><br>${t.sa&&t.z.e?lvl(t,'m')+' · '+lvl(t,'h')+'<br>':''}${VS?`${VS.V.n}: ${VS.V.get(t)==null?'—':VS.V.f(VS.V.get(t))}`:t.hidden?'Misses: '+ML.filter(m=>!m.ok(t)).map(m=>m.why(t)).join('; '):`Score ${t.s==null?'—':Math.round(t.s)} · ${areaSub(t)}`}`,{sticky:true});
   return lyr}
 // --- hexagons (hex.json) and block groups (bg.json), both built by scripts/build_hex.py: used on the
 // Neighborhoods tab (Layers > Areas); tracts everywhere else. Block groups load only when chosen.
-let TR=[],HX=null,BGS=null,BGP=null;
+let TR=[],HX=null,BGS=null,BGP=null,HXP=null,SA=null;
+// --- school areas (school.json, scripts/build_school.py): one area per elementary, middle and high school combination
+const lvl=(t,k)=>(t.z[k]||[]).map(x=>shortName(x[0])).join(' + ');
+function saBuild(d){return d.map(o=>({...o,sa:1,g:'s'+o.la+'_'+o.lo,c:o.c[0],cl:o.c,t:'',inc:o.inc==null?null:o.inc*100,hv:o.hv==null?null:o.hv*100,hr:o.hr&&o.hr.map(v=>v*100),
+  pl:o.pl[0]?o.pl[0][0]:'',pls:o.pl,cs:o.ag,txr:o.tx,tx:o.tx[0]+o.tx[1],txj:o.tj.length>1?'average of '+o.tj.slice(0,3).map(x=>x[0]).join(', '):o.tj[0][0],am:{g:o.am[0],p:o.am[1],u:o.am[2],h:o.am[3],m:o.am[4]},
+  zv:o.n?'2015–16':'2026–27',kid:null,sen:null,den:null,dm:null}))}
+function hexLoad(){if(HXP)return HXP;HXP=fetch('hex.json').then(r=>r.json()).then(d=>{HX=hexBuild(d);if(useSet()){setView();draw()}
+    if(ST.t&&ST.t[0]==='h'&&!sel){const t=HX.find(x=>x.g===ST.t);if(t&&T===HX){sel=t;draw()}}}).catch(e=>{HXP=null;console.warn('hexagons not loaded',e)});return HXP}
 function hexBuild(d){const G=d.grid,S=G.s,R3=Math.sqrt(3),c=d.cols,n=c.q.length,TG={},isBG=!!c.id,cnt={};TR.forEach(t=>TG[t.g]=t);
   if(isBG)c.id.forEach(g=>cnt[g]=(cnt[g]||0)+1);
   const ll=(x,y)=>[+(G.lon0+x/G.mx).toFixed(5),+(G.lat0+y/G.my).toFixed(5)],V=[0,1,2,3,4,5].map(k=>[S*Math.cos((60*k-30)*Math.PI/180),S*Math.sin((60*k-30)*Math.PI/180)]);
@@ -714,10 +724,10 @@ function hexBuild(d){const G=d.grid,S=G.s,R3=Math.sqrt(3),c=d.cols,n=c.q.length,
       zp:c.zp[i]?[c.zp[i]]:tr.zp,pl:c.pl[i]||tr.pl,kid:tr.kid,sen:tr.sen,den:tr.den,dm:tr.dm,la:cen[1],lo:cen[0],geo})}
   return out}
 // Switch the map's areas to hexagons or tracts to suit the tab; keeps the selection at the same spot.
-function useSet(){const u=$('unit').value,want=MODE!=='score'?TR:u==='hex'&&HX?HX:u==='bg'&&BGS?BGS:TR;if(T===want)return false;
+function useSet(){const u=$('unit').value,want=MODE!=='score'?TR:u==='sch'&&SA?SA:u==='hex'&&HX?HX:u==='bg'&&BGS?BGS:TR;if(T===want)return false;
   const old=sel;group.clearLayers();T=want;T.forEach(t=>group.addLayer(t.layer||mkLayer(t)));pctRanks();
   if(WORK.ready)T.forEach(t=>{t.cmp=WORK.grids.map(G=>gridAt(G,t.la,t.lo));t.cm=t.cmp.reduce((a,m)=>a+(m==null?150:m),0)});
-  if(HXR)map.getPane('hexp').style.display=T!==TR?'':'none';
+  if(HXR)map.getPane('hexp').style.display=T!==TR&&T!==SA?'':'none';
   sel=old?tractAt(old.la,old.lo)||null:null;return true}
 function init(data){T=TR=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,minZoom:8});
   const E='https://server.arcgisonline.com/ArcGIS/rest/services/',tl=(n,a,o)=>L.tileLayer(E+n+'/MapServer/tile/{z}/{y}/{x}',Object.assign({maxZoom:19,attribution:'Tiles &copy; Esri &mdash; '+a},o));
@@ -750,16 +760,18 @@ function init(data){T=TR=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,mi
   if(ST.w){const parts=ST.w.split(';'),labs=(ST.wl||'').split('|');if(parts[parts.length-1]==='0'){WORK.peak=0;parts.pop()}
     WORK.places=parts.map((x,i)=>{const [la,lo]=x.split(',').map(Number);return {la,lo,label:labs[i]||'Work location'}}).filter(p=>p.la&&p.lo).slice(0,2);if(WORK.places.length)workCompute()}
   workList();dtUI();READY=true;
-  fetch('hex.json').then(r=>r.json()).then(d=>{HX=hexBuild(d);if(useSet()){setView();draw()}
-    if(ST.t&&ST.t[0]==='h'&&!sel){const t=HX.find(x=>x.g===ST.t);if(t&&T===HX){sel=t;draw()}}}).catch(e=>console.warn('hexagons not loaded',e));
+  if(ST.t&&ST.t[0]==='h'&&!ST.unit)$('unit').value='hex'; // links made before school areas
+  fetch('school.json').then(r=>r.json()).then(d=>{SA=saBuild(d);if(useSet()){setView();draw()}
+    if(ST.t&&ST.t[0]==='s'&&!sel){const t=SA.find(x=>x.g===ST.t);if(t&&T===SA){sel=t;draw()}}}).catch(e=>console.warn('school areas not loaded',e));
+  if($('unit').value==='hex')hexLoad();
   if($('unit').value==='bg')bgLoad()}
 // Block groups download the first time they're chosen.
 function bgLoad(){if(BGP)return BGP;
   BGP=fetch('bg.json').then(r=>r.json()).then(d=>{BGS=hexBuild(d);if(useSet()){setView();draw()}
     if(ST.t&&ST.t[0]==='b'&&!sel){const t=BGS.find(x=>x.g===ST.t);if(t&&T===BGS){sel=t;draw()}}}).catch(e=>{BGP=null;console.warn('block groups not loaded',e)});return BGP}
-function draw1(t){if(t.hidden){t.layer.setStyle({color:'#8e8e93',opacity:MODE==='score'&&t.hex?.1:0,weight:1});return}if(t.hex){const z=map.getZoom()>=12.5;t.layer.setStyle({color:z?'#fff':t.layer.options.fillColor,weight:z?.4:1.6});return}t.layer.setStyle({color:'#fff',weight:BW()})}
+function draw1(t){if(t.hidden){t.layer.setStyle({color:'#8e8e93',opacity:MODE==='score'?t.hex?.1:t.sa?.35:0:0,weight:1});return}if(t.hex){const z=map.getZoom()>=12.5;t.layer.setStyle({color:z?'#fff':t.layer.options.fillColor,weight:z?.4:1.6});return}t.layer.setStyle({color:'#fff',weight:BW()})}
 // hexagon borders only show when zoomed in; tract borders always
-const BW=()=>T===TR?.4:map&&map.getZoom()>=12.5?.3:0;
+const BW=()=>T===SA?(map&&map.getZoom()>=11?1.6:.9):T===TR?.4:map&&map.getZoom()>=12.5?.3:0;
 FACT.forEach(F=>$(F.w).addEventListener('input',()=>{$('o-'+F.k).textContent=$(F.w).value;draw()}));
 ['d-hv','cty'].forEach(i=>$(i).addEventListener('change',draw));
 $('view').addEventListener('change',()=>{if(!T.length)return;setView();draw()});
@@ -872,7 +884,7 @@ $('op').addEventListener('input',()=>{if(sLayer)sLayer.eachLayer(l=>l.setStyle({
 $('bg').addEventListener('change',()=>{if(map)setBG()});
 $('fl').addEventListener('change',()=>{if(map)setFlood()});
 $('rf').addEventListener('change',()=>{if(map)refShow()});
-$('unit').addEventListener('change',()=>{if(!T.length)return;if($('unit').value==='bg'&&!BGS)bgLoad();if(useSet()){setView();draw()}saveSoon()});
+$('unit').addEventListener('change',()=>{if(!T.length)return;if($('unit').value==='bg'&&!BGS)bgLoad();if($('unit').value==='hex'&&!HX)hexLoad();if(useSet()){setView();draw()}saveSoon()});
 $('op').addEventListener('input',()=>{$('o-op').textContent=$('op').value+'%';if(T.length&&T[0].layer)draw();if(MODE==='drive')dtPaint()});
 $('minscore').addEventListener('input',()=>{$('o-min').textContent=$('minscore').value;draw()});
 $('top').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const t=T.find(x=>x.g===li.dataset.g);sel=t;map.fitBounds(t.layer.getBounds(),FP(60,13));draw()});
