@@ -55,6 +55,16 @@ def main(path):
     if W < 0.95 * sum(pop.values()):
         sys.exit("the index covers under 95% of residents: check the file")
     metro = [round(sum(o[i] * pop[z] for z, o in out.items() if o[i] is not None) / sum(pop[z] for z, o in out.items() if o[i] is not None), 4) for i in range(3)]
+    # refuse a file that looks wrong rather than publish it: older than what's here, or a jump no month makes
+    old = json.loads((ROOT / "prices.json").read_text()) if (ROOT / "prices.json").exists() else None
+    if old:
+        if months[-1][:7] < old["asof"]:
+            sys.exit(f"the file ends in {months[-1][:7]}, before the current {old['asof']}")
+        gap = (int(months[-1][:4]) - int(old["asof"][:4])) * 12 + int(months[-1][5:7]) - int(old["asof"][5:7])
+        if abs(metro[0] / old["metro"][0] - 1) > 0.03 * max(1, gap):
+            sys.exit(f"metro prices moved from {old['metro'][0]} to {metro[0]} in {gap} month(s): check the file")
+        if len(out) < 0.95 * len(old["zips"]):
+            sys.exit(f"only {len(out)} ZIPs, was {len(old['zips'])}: check the file")
     (ROOT / "prices.json").write_text(json.dumps({"asof": months[-1][:7], "metro": metro, "zips": dict(sorted(out.items()))}, separators=(",", ":")))
     F = sorted(o[0] for z, o in out.items() if pop[z] > 1000)
     print(f"{len(out)} ZIPs as of {months[-1]}, {W / sum(pop.values()):.1%} of residents; metro {metro}; factors {F[0]} to {F[-1]}; "

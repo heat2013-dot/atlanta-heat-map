@@ -1,0 +1,33 @@
+# Each month, update home prices (prices.json) from the Zillow Home Value Index by ZIP code.
+# Zillow publishes around the 16th; the run on the 25th catches a late release and otherwise changes nothing.
+name: Update home prices
+on:
+  schedule:
+    - cron: "23 14 18,25 * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: update-prices
+  cancel-in-progress: false
+jobs:
+  prices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the index
+        run: |
+          curl --fail --silent --show-error --location --retry 3 --retry-delay 20 --output "$RUNNER_TEMP/zhvi.csv" \
+            "https://files.zillowstatic.com/research/public_csvs/zhvi/Zip_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv"
+      - name: Update prices.json
+        run: python3 scripts/update_prices.py "$RUNNER_TEMP/zhvi.csv"
+      - name: Publish if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add prices.json
+          git diff --cached --quiet && { echo "No new prices."; exit 0; }
+          git commit --quiet -m "Update home prices to $(python3 -c 'import json; print(json.load(open("prices.json"))["asof"])')"
+          for i in 1 2 3; do git pull --quiet --rebase && git push --quiet && exit 0; sleep 5; done
+          exit 1

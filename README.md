@@ -34,7 +34,7 @@ School attendance zones: 2026–27 zones from [Georgia Civic Data](https://georg
 
 ## Home prices
 
-`prices.json` moves the Census home values (ACS 2019–2023) to the current month with the Zillow Home Value Index for each ZIP code, and holds the one- and five-year changes shown on cards. Refresh it any month (Zillow updates around the 16th):
+`prices.json` moves the Census home values (ACS 2019–2023) to the current month with the Zillow Home Value Index for each ZIP code, and holds the one- and five-year changes shown on cards. `.github/workflows/update-prices.yml` refreshes it on the 18th of each month, and again on the 25th in case Zillow is late (it updates around the 16th). `update_prices.py` stops without changing anything if the file looks wrong. By hand:
 
 ```bash
 curl -O https://files.zillowstatic.com/research/public_csvs/zhvi/Zip_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv
