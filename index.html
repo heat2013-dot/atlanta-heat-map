@@ -144,8 +144,8 @@ h2 span{color:var(--mute);font-weight:400}
 .sel label{font-size:14.5px}.sel.pref{margin:8px 0 0}.sel.pref label{font-size:13px}
 .group .sel{justify-content:space-between}
 select{-webkit-appearance:none;appearance:none;border:0;border-radius:8px;background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14'%3E%3Cpath d='M2 5l3-3 3 3M2 9l3 3 3-3' fill='none' stroke='%238e8e93' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 9px center/8px no-repeat;padding:5px 26px 5px 10px;font-size:13.5px;color:var(--ink)}
-.presets{gap:7px;margin:0 2px 10px}
-.presets button{border:0;border-radius:999px;background:var(--panel);box-shadow:inset 0 0 0 .5px var(--line);padding:6px 13px;font-size:13px;font-weight:500}
+.presets{gap:6px;margin:0 0 10px;flex-wrap:nowrap}
+.presets button{border:0;border-radius:999px;background:var(--panel);box-shadow:inset 0 0 0 .5px var(--line);padding:6px 0;flex:auto;font-size:13px;font-weight:500}
 .presets button.on{background:var(--acc);color:#fff;box-shadow:none}
 button.i{width:17px;height:17px;border:0;background:none;color:var(--acc);font:600 11px/15px -apple-system,system-ui;font-style:normal;box-shadow:inset 0 0 0 1.3px currentColor;opacity:.85}
 button.i:hover,.f.open button.i{background:var(--acc);color:#fff;box-shadow:none;opacity:1}
@@ -219,6 +219,45 @@ body.dt-picking .leaflet-container{cursor:crosshair}
 .card .pill,.cdl .pill{border:0;border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc);cursor:pointer}.card .pill:hover,.cdl .pill:hover{background:color-mix(in srgb,var(--acc) 20%,transparent)}
 .fk{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;opacity:.8}
 .card .cx{float:right;margin:-4px -6px 4px 8px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(120,120,128,.16);color:var(--mute);font-size:13px;line-height:30px;padding:0;cursor:pointer}.card .cx:hover{background:rgba(120,120,128,.26);color:var(--ink,#1c1c1e)}
+[hidden]{display:none!important}
+body.m-score .not-score{display:none}
+.hrow{display:flex;justify-content:space-between;align-items:baseline}.hrow .link{font-size:13px;font-weight:500}
+.side .group>.sel{padding:9px 0}.two{display:flex;gap:6px}.side select:not([id=view]){max-width:170px}.two select{max-width:104px}
+select:not([value=""]):disabled{opacity:.5;cursor:default}
+.cmf .sel{margin:0 0 8px}.cmf .sel label{font-weight:400}.cmf .dtg{gap:6px}.cmf .seg{margin:0}
+#wk-form{display:flex;gap:6px;align-items:center}#wk-form .pill{white-space:nowrap;flex:none}#wk-pin{align-self:flex-start}
+#wk-q{flex:1;min-width:0;border:0;border-radius:9px;background:var(--fill);color:var(--ink);font:inherit;font-size:13.5px;padding:6px 11px;margin:0}#wk-q:focus{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}
+.wkl:empty{display:none}
+.mhn{margin:6px 14px 0}
+.match{margin:8px 14px 0;font-size:13.5px}.match:empty{display:none}
+.fine{padding:0 14px}.fine summary{list-style:none;cursor:pointer;padding:12px 0;font-size:14.5px;font-weight:500;display:flex;justify-content:space-between;align-items:center}
+.fine summary::-webkit-details-marker{display:none}.fine summary::after{content:"";width:7px;height:7px;border-right:2px solid #aeaeb2;border-bottom:2px solid #aeaeb2;transform:rotate(-45deg);margin-right:4px}.fine[open] summary::after{transform:rotate(45deg)}
+.fine[open] summary{border-bottom:.5px solid var(--line)}
+#favs{list-style:none;margin:0;padding:0;background:var(--panel);border-radius:12px;overflow:hidden}
+#favs li{display:flex;align-items:center;gap:10px;padding:9px 8px 9px 12px;cursor:pointer}#favs li+li{border-top:.5px solid var(--line)}#favs li:hover{background:var(--fill)}#favs li.sel{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+#favs .nm{flex:1;min-width:0}#favs .nm b{display:block;font-weight:500;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#favs .nm span{font-size:12.5px;color:var(--mute)}
+#favs .sc{font-weight:600;font-size:14px;color:var(--acc)}
+.rm{border:0;background:none;color:var(--mute);padding:6px 7px;font-size:12px}.rm:hover{color:var(--ink)}
+#favnote{margin:0 14px 7px}#favnote .link{font-size:12px}
+.lt,.favm span{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#1d1d1f;color:#fff;font:600 11.5px/1 -apple-system,system-ui,sans-serif;flex:none}
+.favm span{width:24px;height:24px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+@media (prefers-color-scheme:dark){.lt{background:#f5f5f7;color:#1d1d1f}}
+#top li.none{cursor:default;color:var(--mute);padding:12px}#top li.none::before{content:none}
+.card .save{display:block;width:100%;border:0;border-radius:10px;padding:8px;font-size:14px;font-weight:600;background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc);margin:0 0 12px}.card .save.on{background:var(--acc);color:#fff}
+.miss{background:color-mix(in srgb,#d8632b 14%,transparent);border-radius:12px;padding:9px 11px;font-size:12.5px;margin:0 0 12px}.miss b{font-weight:600}
+.why{margin:0 0 14px;font-size:12.5px}.why>b{display:block;font-size:13px;font-weight:600;margin:0 0 5px}
+.why>div{white-space:nowrap;display:grid;grid-template-columns:112px 1fr 28px;align-items:center;gap:8px;height:20px}.why i{position:relative;height:8px;background:linear-gradient(var(--track),var(--track)) 50%/1px 100% no-repeat}
+.why u{position:absolute;top:0;height:8px;border-radius:2px}.why .up{left:50%;background:#23699e}.why .dn{right:50%;background:#d8632b}.why em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+@media (prefers-color-scheme:dark){.why .up{background:#4a9fd8}.why .dn{background:#ee8a55}.cmpw .best{background:rgba(52,199,89,.24)}}
+.why p{margin:4px 0 0;font-size:11.5px;color:var(--mute)}
+.legend .fade{margin-top:5px;font-size:11px;color:var(--mute)}.fade i{display:inline-block;width:10px;height:10px;border-radius:2px;background:#8e8e93;opacity:.35;margin-right:6px;vertical-align:-1px}
+#cmp{max-width:min(1100px,calc(100vw - 32px));width:fit-content}#cmp .hint{width:0;min-width:100%}
+.cmpw{overflow:auto;max-height:calc(85vh - 150px);margin:10px -6px}
+.cmpw table{border-collapse:separate;border-spacing:0;font-size:13.5px}.cmpw th,.cmpw td{padding:7px 12px;text-align:left;vertical-align:top;border-bottom:.5px solid var(--line);min-width:128px;max-width:190px}
+.cmpw td{font-variant-numeric:tabular-nums}.cmpw small{display:block;font-size:11.5px;font-weight:400;color:var(--mute);line-height:1.3}
+.cmpw tbody th,.cmpw thead th:first-child{position:sticky;left:0;background:var(--panel);font-weight:500;color:var(--mute);min-width:112px;z-index:1}
+.cmpw thead th{position:sticky;top:0;background:var(--panel);z-index:2}.cmpw thead th:first-child{z-index:3}.cmpw thead b{display:block;margin:5px 0 2px;font-weight:600;line-height:1.25}.cmpw thead div{font-weight:400;color:var(--mute)}.cmpw thead .link{font-size:12.5px}
+.cmpw .best{font-weight:600;background:rgba(52,168,83,.16)}
 /* phones: full-screen map with a slide-up sheet for the controls and the selected area */
 @media (max-width:820px){
   html,body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -247,6 +286,8 @@ body.dt-picking .leaflet-container{cursor:crosshair}
   .side .card{position:static;width:auto;max-height:none;overflow:visible;margin:0 0 12px;padding:14px 16px;border-radius:16px;box-shadow:none;
     background:var(--panel);-webkit-backdrop-filter:none;backdrop-filter:none;border:.5px solid var(--line)}
   .side h2{margin-top:18px}
+  #wk-q{font-size:16px}.side select{font-size:15px}
+  dialog{padding:16px}.cmpw th,.cmpw td{padding:7px 9px;min-width:112px}.cmpw tbody th,.cmpw thead th:first-child{min-width:88px;max-width:96px}
   .lpanel{max-height:60vh;overflow-y:auto}
   #sres,#smsg{z-index:1300}
 }
@@ -256,7 +297,7 @@ body.dt-picking .leaflet-container{cursor:crosshair}
 <body class="m-score">
 <div class="page">
 <header class="hdr">
-  <div class="brand"><h1>Atlanta neighborhood heat map</h1><div class="sub">15 metro counties · 1,350+ Census tracts</div></div>
+  <div class="brand"><h1>Atlanta neighborhood heat map</h1><div class="sub">15 metro counties · prices, schools, safety, commute</div></div>
   <div class="sbox"><form class="search" id="sform" role="search"><input id="q" type="search" placeholder="Search an address or place" aria-label="Search an address or place" autocomplete="street-address"><button class="primary">Go</button></form>
     <div id="smsg" hidden></div><ul id="sres" hidden></ul></div>
   <div class="links"><button type="button" class="link" id="share"><span class="tx-l">Copy link to this view</span><span class="tx-s">Share</span></button><button type="button" class="link" id="about-open"><span class="tx-l">About the data</span><span class="tx-s">About</span></button></div>
@@ -268,7 +309,7 @@ body.dt-picking .leaflet-container{cursor:crosshair}
     <div class="tabs" role="tablist" aria-label="Map type">
       <button data-mode="score" class="on" role="tab" aria-selected="true">Neighborhoods</button><button data-mode="schools" role="tab" aria-selected="false" tabindex="-1">Schools</button><button data-mode="demo" role="tab" aria-selected="false" tabindex="-1">Demographics</button><button data-mode="drive" role="tab" aria-selected="false" tabindex="-1">Drive</button>
     </div>
-    <div class="peekhint">Tap an area for details · swipe up for options</div>
+    <div class="peekhint" id="peekhint">Tap an area for details · swipe up for options</div>
     </div>
 
     <div class="only-drive">
@@ -304,53 +345,57 @@ body.dt-picking .leaflet-container{cursor:crosshair}
       <div class="hint" style="margin:6px 4px">For information only; never part of the score.</div>
     </div>
 
-    <div class="only-score">
-    <h2>What matters to you</h2>
-    <div class="presets" id="presets" role="group" aria-label="Starting points"><button data-p="bal">Balanced</button><button data-p="sch">Schools first</button><button data-p="aff">Affordable</button><button data-p="safe">Safety first</button></div>
-    <div class="group">
-    <div class="f"><div class="row"><label for="w-inc">Household income</label><output id="o-inc">8</output></div>
-      <input type="range" id="w-inc" min="0" max="10" value="8"><div class="hint">Median household income. Higher scores better.</div></div>
-    <div class="f"><div class="row"><label for="w-hv">Home values</label><output id="o-hv">0</output></div>
-      <input type="range" id="w-hv" min="0" max="10" value="0">
-      <div class="sel pref"><label for="d-hv" class="hint">Prefer</label>
-        <select id="d-hv"><option value="low">lower prices (affordable)</option><option value="high">higher prices (pricier areas)</option></select></div></div>
-    <div class="f"><div class="row"><label for="w-pov">Low poverty</label><output id="o-pov">5</output></div>
-      <input type="range" id="w-pov" min="0" max="10" value="5"><div class="hint">Share of residents below the poverty line. Lower scores better.</div></div>
-    <div class="f"><div class="row"><label for="w-ba">College-educated</label><output id="o-ba">5</output></div>
-      <input type="range" id="w-ba" min="0" max="10" value="5"><div class="hint">Adults 25+ with a bachelor's degree or higher.</div></div>
-    <div class="f"><div class="row"><label for="w-own">Homeownership</label><output id="o-own">3</output></div>
-      <input type="range" id="w-own" min="0" max="10" value="3"><div class="hint">Share of homes that are owner-occupied.</div></div>
-    <div class="f"><div class="row"><label for="w-sch">Schools</label><output id="o-sch">6</output></div>
-      <input type="range" id="w-sch" min="0" max="10" value="6"><div class="hint">Average Georgia CCRPI score (2025) of the area's zoned elementary, middle and high schools (2026–27 attendance zones).</div></div>
-    <div class="f"><div class="row"><label for="w-cr">Low crime</label><output id="o-cr">4</output></div>
-      <input type="range" id="w-cr" min="0" max="10" value="4"><div class="hint">Major crimes per 1,000 residents reported to the police that cover the area: city police inside city limits, county police or sheriff elsewhere (FBI, 2025). One rate per city, so it can't separate neighborhoods within a city.</div></div>
-    <div class="f"><div class="row"><label for="w-tx">Low property tax</label><output id="o-tx">0</output></div>
-      <input type="range" id="w-tx" min="0" max="10" value="0"><div class="hint">2025 tax rate (county, school district and city) for a home with the standard homestead exemption. Lower is better. Each area's card shows the yearly tax on its median home value.</div></div>
-    <div class="f"><div class="row"><label for="w-cv">Conveniences</label><output id="o-cv">0</output></div>
-      <input type="range" id="w-cv" min="0" max="10" value="0"><div class="hint">Off-peak drive time from the area's center to the nearest full-service grocery store, the nearest park, and the nearer of a hospital or urgent care clinic, averaged. Shorter is better. Each area's card also lists the time to the nearest MARTA rail station.</div></div>
-    <div class="f"><div class="row"><label for="w-cm">Commute</label><output id="o-cm">0</output></div>
-      <input type="range" id="w-cm" min="0" max="10" value="0"><div class="hint">Estimated drive time from each area to your work location (or the two commutes added together, for two jobs). Uses the same road estimates as the Drive tab.</div>
-      <div class="dtg wk"><div id="wk-list" class="wkl">Add a work location to use this.</div>
-        <div class="dtbtns"><button type="button" class="pill" id="wk-pin">Add searched address</button><button type="button" class="pill" id="wk-pick" aria-pressed="false">Pick on map</button></div>
-        <div class="seg" id="wk-when" role="group" aria-label="Commute time of day"><button data-p="1" class="on" aria-pressed="true">Rush hour</button><button data-p="0" aria-pressed="false">Off-peak</button></div></div></div>
-    </div>
-    </div>
-
     <div class="not-schools">
-    <h2>Filter</h2>
+    <h2 class="hrow"><span class="only-score">Must-haves</span><span class="not-score">Filter</span><button type="button" class="link only-score" id="mh-clear" hidden>Clear</button></h2>
     <div class="group">
+    <div class="sel only-score"><label for="mh-pmax">Home price</label><span class="two"><select id="mh-pmin" aria-label="Lowest typical home price"><option value="" selected>no min</option><option value="200">$200k</option><option value="250">$250k</option><option value="300">$300k</option><option value="350">$350k</option><option value="400">$400k</option><option value="450">$450k</option><option value="500">$500k</option><option value="550">$550k</option><option value="600">$600k</option><option value="700">$700k</option><option value="800">$800k</option><option value="900">$900k</option><option value="1000">$1M</option><option value="1250">$1.25M</option></select><select id="mh-pmax" aria-label="Highest typical home price"><option value="" selected>no max</option><option value="200">$200k</option><option value="250">$250k</option><option value="300">$300k</option><option value="350">$350k</option><option value="400">$400k</option><option value="450">$450k</option><option value="500">$500k</option><option value="550">$550k</option><option value="600">$600k</option><option value="700">$700k</option><option value="800">$800k</option><option value="900">$900k</option><option value="1000">$1M</option><option value="1250">$1.25M</option></select></span></div>
+    <div class="sel only-score"><label for="mh-sch">School score</label><select id="mh-sch"><option value="" selected>any</option><option value="60">60 or higher</option><option value="65">65 or higher</option><option value="70">70 or higher</option><option value="75">75 or higher</option><option value="80">80 or higher</option><option value="85">85 or higher</option><option value="90">90 or higher</option><option value="95">95 or higher</option></select></div>
+    <div class="sel only-score"><label for="mh-cr">Crime per 1,000</label><select id="mh-cr"><option value="" selected>any</option><option value="5">5 or lower</option><option value="10">10 or lower</option><option value="15">15 or lower</option><option value="20">20 or lower</option><option value="30">30 or lower</option><option value="40">40 or lower</option></select></div>
+    <div class="f only-score cmf"><div class="sel"><label for="mh-cm">Commute</label><select id="mh-cm" disabled><option value="" selected>any</option><option value="15">15 min or less</option><option value="20">20 min or less</option><option value="25">25 min or less</option><option value="30">30 min or less</option><option value="35">35 min or less</option><option value="40">40 min or less</option><option value="45">45 min or less</option><option value="60">60 min or less</option><option value="75">75 min or less</option></select></div>
+      <div class="dtg wk"><div id="wk-list" class="wkl"></div>
+        <form id="wk-form"><input id="wk-q" type="text" placeholder="Add a work address" aria-label="Add a work address" autocomplete="off"><button type="button" class="pill" id="wk-pick" aria-pressed="false">Pick on map</button></form>
+        <button type="button" class="pill" id="wk-pin">Use searched address</button>
+        <div class="seg" id="wk-when" role="group" aria-label="Commute time of day"><button data-p="1" class="on" aria-pressed="true">Rush hour</button><button data-p="0" aria-pressed="false">Off-peak</button></div></div>
+    </div>
     <div class="sel"><label for="cty">County</label>
       <select id="cty"><option value="">all</option></select></div>
-    <div class="f only-score"><div class="row"><label for="minscore">Only show areas scoring at least</label><output id="o-min">0</output></div>
-      <input type="range" id="minscore" min="0" max="100" value="0"><div class="hint">Raise it to hide everything below your cutoff. 0 shows all areas.</div></div>
+    </div>
+    <div class="match only-score" id="match" aria-live="polite"></div>
+    <div class="hint only-score mhn">Home price is the Census median for 2019–2023; today's listings run higher. Half the metro lives where crime is about 11 or less.</div>
     </div>
 
-    </div>
-    <div class="only-schools"><h2><span id="stoph">Highest-scoring schools</span> <span id="stopn" style="text-transform:none;letter-spacing:0"></span></h2><ol id="stop" class="toplist"></ol></div>
     <div class="only-score">
-    <h2>Top areas <span id="topn" style="text-transform:none;letter-spacing:0"></span></h2>
+    <h2>Rank by</h2>
+    <div class="presets" id="presets" role="group" aria-label="Starting points"><button data-p="bal">Balanced</button><button data-p="sch">Schools</button><button data-p="aff">Affordable</button><button data-p="safe">Safety</button></div>
+    <details class="group fine" id="fine"><summary>Fine-tune the score</summary>
+    <div class="f"><div class="row"><label for="w-sch">Schools</label><output id="o-sch">8</output></div>
+      <input type="range" id="w-sch" min="0" max="10" value="8"><div class="hint">Average Georgia CCRPI score (2025) of the area's zoned elementary, middle and high schools (2026–27 attendance zones).</div></div>
+    <div class="f"><div class="row"><label for="w-hv">Home prices</label><output id="o-hv">5</output></div>
+      <input type="range" id="w-hv" min="0" max="10" value="5">
+      <div class="sel pref"><label for="d-hv" class="hint">Prefer</label>
+        <select id="d-hv"><option value="low">lower prices</option><option value="high">higher prices</option></select></div></div>
+    <div class="f"><div class="row"><label for="w-cr">Low crime</label><output id="o-cr">6</output></div>
+      <input type="range" id="w-cr" min="0" max="10" value="6"><div class="hint">Major crimes per 1,000 residents reported to the police that cover the area: city police inside city limits, county police or sheriff elsewhere (FBI, 2025). One rate per city, so it can't separate neighborhoods within a city.</div></div>
+    <div class="f"><div class="row"><label for="w-cv">Conveniences</label><output id="o-cv">3</output></div>
+      <input type="range" id="w-cv" min="0" max="10" value="3"><div class="hint">Off-peak drive time from the area's center to the nearest full-service grocery store, the nearest park, and the nearer of a hospital or urgent care clinic, averaged. Shorter is better. Each area's card also lists the time to the nearest MARTA rail station.</div></div>
+    <div class="f"><div class="row"><label for="w-ec">Income and education</label><output id="o-ec">3</output></div>
+      <input type="range" id="w-ec" min="0" max="10" value="3"><div class="hint">One combined measure: median household income, poverty, adults with a bachelor's degree and homeownership, each counting equally. They overlap heavily, so they share one slider.</div></div>
+    <div class="f"><div class="row"><label for="w-tx">Low property tax</label><output id="o-tx">1</output></div>
+      <input type="range" id="w-tx" min="0" max="10" value="1"><div class="hint">2025 tax rate (county, school district and city) for a home with the standard homestead exemption. Lower is better. Each area's card shows the yearly tax on its median home value.</div></div>
+    <div class="f"><div class="row"><label for="w-cm">Commute</label><output id="o-cm">0</output></div>
+      <input type="range" id="w-cm" min="0" max="10" value="0"><div class="hint">Shorter is better. Counts only once you add a work address under Must-haves. Two commutes are added together.</div></div>
+    <div class="f"><div class="row"><label for="minscore">Hide areas scoring below</label><output id="o-min">0</output></div>
+      <input type="range" id="minscore" min="0" max="100" value="0"></div>
+    </details>
+
+    <h2 class="hrow"><span>Shortlist <span id="favn"></span></span><button type="button" class="link" id="cmp-open" hidden>Compare</button></h2>
+    <div id="favnote" class="hint" hidden></div>
+    <ol id="favs" class="toplist"></ol>
+
+    <h2><span id="toph">Top areas</span> <span id="topn"></span></h2>
     <ol id="top"></ol>
     </div>
+    <div class="only-schools"><h2><span id="stoph">Highest-scoring schools</span> <span id="stopn"></span></h2><ol id="stop" class="toplist"></ol></div>
 
     <p class="note">Sources: Census, Georgia GOSA, FBI via Georgia Civic Data, NCES, CMS, FHWA, Georgia Dept. of Revenue, Atlanta Regional Commission, OpenStreetMap, Overture Maps, Esri. <button type="button" class="link" id="about-open2">How the numbers work and their limits</button>.</p>
   </aside>
@@ -372,7 +417,7 @@ body.dt-picking .leaflet-container{cursor:crosshair}
           <select id="zl"><option value="" selected>off</option><option value="e">elementary</option><option value="m">middle</option><option value="h">high</option></select></div>
           <div class="hint">Click a school's name on the map to highlight its zone.</div></div>
       </div></div>
-    <div class="card" id="card" aria-live="polite"><h3>Click any area</h3><div class="c">Select an area on the map to see its numbers, zoned schools, and a link to aerial imagery. Tap it again, press Esc or use ✕ to deselect.</div></div>
+    <div class="card" id="card" aria-live="polite"><h3>Click any area</h3><div class="c">See its schools, prices, crime, taxes and what makes up its score. Save the ones you like to compare them.</div></div>
     <div class="legend" id="legend"></div>
   </div>
 </div>
@@ -380,9 +425,12 @@ body.dt-picking .leaflet-container{cursor:crosshair}
 
 <dialog id="about"><form method="dialog"><button class="x" aria-label="Close">Close</button></form>
 <h2>About the data</h2>
-<p>Use this map to shortlist areas, then visit them and check schools and crime for the exact address. Each area is a Census tract, about 4,000 people.</p>
+<p>Set your must-haves, rank what's left, save a shortlist and compare it. Then visit, and check schools and crime for the exact address. This map has no listings or price trends.</p>
 <h3>Neighborhoods tab: combined score</h3>
-<ul><li>Each measure is turned into a percentile rank within this 15-county metro, weighted by residents (an area at the 80th percentile is higher than where 80% of metro residents live), then combined using your slider weights. A score of 80 means the area ranks above about 80% of the metro on what you weighted.</li>
+<ul><li>Must-haves are yes-or-no limits: areas that miss one are faded, whatever their score. Tap a faded area to see what it misses. Areas with no figure for a must-have count as missing it. Typical home price is the Census median value from 2019–2023 surveys, which lags today's asking prices.</li>
+<li>Each measure is turned into a percentile within this 15-county metro, weighted by residents, and flipped where lower is better. The score is their average using your weights. The average resident sits at 50 on every measure, so a score is 50 plus or minus what each measure adds, which is what the bars on each card show. If a measure is missing, the score uses the rest, as long as they carry at least 60% of the weight.</li>
+<li>Income, poverty, education and homeownership rise and fall together, so they are averaged into one measure, "Income and education", instead of counting four times.</li>
+<li>Colors split the metro into fifths by residents: blue is the top fifth for your weights and orange the bottom fifth. The cutoffs move as you change the weights.</li>
 <li>Income, home values, poverty, education and homeownership: U.S. Census Bureau American Community Survey 5-year estimates (2019–2023). Tract figures are medians and averages, so they hide variation inside the tract. Income and education are not the same as school quality or safety.</li>
 <li>Schools slider: the 2025 CCRPI scores of the area's zoned schools. For each level (elementary, middle, high) it averages the schools zoned there, weighted by how much of the area each zone covers, then averages the three levels. Where a system splits a level (Cartersville's K–3 primary and 4–5 elementary), both count. Zones are 2026–27, except Newton County's 2015–16 zones.</li>
 <li>Crime: FBI "offenses known to police" (murder, rape, robbery, aggravated assault, burglary, theft, vehicle theft, arson) per 1,000 residents, for the police agency that covers the area: city police inside city limits (Census 2025 city limits), county police or sheriff elsewhere. 2025 data, or 2024 where an agency did not report all of 2025. Cities that did not report use their county police or sheriff rate; Fulton areas outside a reporting city use the GBI 2024 county rate. Where an area straddles a city line the rates are blended by land area.</li>
@@ -403,24 +451,26 @@ body.dt-picking .leaflet-container{cursor:crosshair}
 <h3>Map</h3>
 <ul><li>Hexagons: on the Neighborhoods tab the map is a grid of hexagons about half a mile across (0.76 km²), so every cell is the same size. Hexagons with fewer than 5 residents (2020 Census blocks) are left blank. Hexagons crossed by an elementary, middle or high school zone line or a city limit (Census full-detail boundaries) are cut along it, so each piece has one zone per level and one city (where a district splits the same area by grade, such as a primary and an elementary school, both are listed); slivers under 3% of a hexagon join their neighbor, and pieces where nobody lives are left blank. Each piece's residents and Census figures come from the blocks inside it. Zoned schools, the police agency for crime, property tax and drive times are looked up inside each hexagon or piece. Newton County has no current elementary or middle zone maps, so its hexagons use the tract's schools for those levels. Income, home value, poverty, education and homeownership come from ACS 2019–2023 block groups, weighted by where the hexagon's residents live; a block group's figure is used only when it is reliable enough (for medians, a coefficient of variation of 40% or less; for rates, at least 300 people or 100 homes behind it), otherwise its tract's figure. Neighboring hexagons in the same block group share those Census figures. Switch back to Census tracts under Layers. The Demographics and Drive tabs always use tracts.</li><li>Block groups (Layers → Areas): the Census's own block groups instead of the grid, so every edge is a real boundary (a road, stream, school zone line or city limit) and Census figures are the block group's own rather than blended (the tract's where its estimate is too uncertain). Each is drawn from its populated 2020 blocks only, so parks and other empty land inside it are blank, and outlines are simplified to about 20 m. Areas vary in size: small in town, large in the country.</li><li>Map lines: interstates and freeways (GA 400, US 78, GA 316) and the US and state highways that are major roads (such as GA 92, GA 9 and US 41) from the Federal Highway Administration's highway inventory, and county lines from the Census Bureau, drawn above the colors when zoomed out. Turn them off under Layers.</li><li>Property tax: 2025 millage rates from the Georgia Department of Revenue tax digest (county, county service districts such as fire and police, school district, and city), weighted by how much of each area lies inside each city (Census city boundaries). Dollar estimates assume a home assessed at 40% of its market value with the statewide $2,000 homestead exemption. Many counties, cities and school districts add their own homestead exemptions or freeze assessed values for owner-occupants, so actual bills are often lower; tax allocation districts and other small special districts are left out. Check the county tax commissioner's estimator for a specific home.</li><li>Conveniences: off-peak drive time (same road estimates as the Drive tab) from each area's center to the nearest full-service grocery store (supermarket chains and large international markets) and park (Overture Maps places), urgent care clinic (Overture Maps), and hospital (Medicare-certified general, critical-access and children's hospitals from CMS, via the Atlanta Regional Commission). The score uses the average of grocery, park, and the nearer of hospital or urgent care. MARTA rail stations (ARC) are shown on cards only. Place listings can miss or misfile a store.</li><li>Commute: add one or two work locations under the Commute slider. Each area's commute is the estimated drive time from its center to each workplace (two commutes are added together), using the drive-time estimates described below; areas more than 2 hours away count as 150 minutes.</li><li>Drive times: estimated from the OpenStreetMap road network (via Overture Maps, December 2026). Off-peak speeds use posted speed limits from OpenStreetMap, filled in from the federal Highway Performance Monitoring System data Georgia DOT reports to FHWA (2018) where OpenStreetMap has none; roads with no known limit take the typical posted limit for their road type and distance from downtown. Speeds are then reduced for lights and turns. Rush-hour times use the Atlanta Regional Commission's measured peak-period Travel Time Index (from INRIX speed data, about 2024) for 344 interstate, expressway and main-road corridors; roads on a corridor take its own slowdown, and other main roads take ARC's typical slowdown for their road type and distance from downtown (for example, main roads about 50–70% slower at rush hour, interstates about 25–55%). Local streets get an assumed 5–10%. ARC data: <a href="https://opendata.atlantaregional.com/" target="_blank" rel="noopener">Atlanta Regional Commission</a>, CC BY 4.0. One value covers both rush hours and both directions. Times are from the starting point to the center of each area. Real trips vary with crashes, weather, school traffic and direction of travel, so treat these as a rough guide, not live traffic.</li><li>Background maps: Esri, HERE, Garmin, USGS, NGA, EPA, USDA, NPS, Maxar, Earthstar Geographics. Map library: Leaflet.</li><li>Flood zones (Layers menu): FEMA National Flood Hazard Layer, drawn live from FEMA's map server. Pink is the high-risk "100-year" floodplain (a 1% chance of flooding each year, where lenders require flood insurance). Orange is the moderate "500-year" zone (0.2% a year). Dark hatching marks the floodway, the stream channel itself. Flood zones show once you zoom in to neighborhood level. Maps can be years old and miss local drainage flooding. Confirm with FEMA's Flood Map Service Center and an insurer.</li></ul>
 </dialog>
+<dialog id="cmp" aria-labelledby="cmp-h"><form method="dialog"><button class="x" aria-label="Close">Close</button></form><h2 id="cmp-h">Compare your shortlist</h2><div id="cmp-b"></div></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 const FACT=[
- {k:'inc',w:'w-inc',label:'Median income',fmt:v=>'$'+Math.round(v/1000)+'k',dir:()=>1},
+ {k:'ec',w:'w-ec',label:'Income and education',fmt:v=>Math.round(v)+' / 100',dir:()=>1},
  {k:'hv',w:'w-hv',label:'Median home value',fmt:v=>'$'+Math.round(v/1000)+'k',dir:()=>document.getElementById('d-hv').value==='low'?-1:1},
- {k:'pov',w:'w-pov',label:'Poverty rate',fmt:v=>v.toFixed(1)+'%',dir:()=>-1},
- {k:'ba',w:'w-ba',label:"Bachelor's or higher",fmt:v=>v.toFixed(0)+'%',dir:()=>1},
- {k:'own',w:'w-own',label:'Owner-occupied',fmt:v=>v.toFixed(0)+'%',dir:()=>1},
  {k:'sch',w:'w-sch',label:'Zoned school score',fmt:v=>v.toFixed(0)+' / 100',dir:()=>1},
  {k:'cr',w:'w-cr',label:'Crime / 1,000',fmt:v=>v.toFixed(1),dir:()=>-1},
  {k:'tx',w:'w-tx',label:'Property tax rate',fmt:v=>v.toFixed(1)+' mills',dir:()=>-1},
  {k:'cv',w:'w-cv',label:'Conveniences',fmt:v=>v.toFixed(1)+' min avg',dir:()=>-1},
  {k:'cm',w:'w-cm',label:'Commute',fmt:v=>v>=150?'2+ hours':Math.round(v)+' min',dir:()=>-1}
 ];
+// the four measures averaged into 'ec'; shown on cards, never weighted on their own
+const PARTS=[{k:'inc',label:'Median income',up:1,fmt:v=>'$'+Math.round(v/1000)+'k'},{k:'pov',label:'Poverty rate',up:0,fmt:v=>v.toFixed(1)+'%'},
+ {k:'ba',label:"Bachelor's or higher",up:1,fmt:v=>v.toFixed(0)+'%'},{k:'own',label:'Owner-occupied',up:1,fmt:v=>v.toFixed(0)+'%'}];
+const SHORT={ec:'Income, education',hv:'Home prices',sch:'Schools',cr:'Crime',tx:'Property tax',cv:'Conveniences',cm:'Commute'};
 const RAMP=['#ffffd9','#c7e9b4','#7fcdbb','#41b6c4','#1d91c0','#225ea8','#0c2c84'];
-const STEP=['#edf8b1','#a1dab4','#41b6c4','#2c7fb8','#253494'];
+const STEP=['#d8632b','#f4a965','#f0dc82','#7cc0c8','#23699e'];
 const stepC=(v,br)=>v==null?null:STEP[br.filter(b=>v>=b).length];
-const SBR=[20,40,60,80],ZBR=[60,70,80,90];
+let SBR=[20,40,60,80];const ZBR=[60,70,80,90];
 const legendSteps=(t,lab)=>`<b>${t}</b><div class="steps">${STEP.map(c=>`<i style="background:${c}"></i>`).join('')}</div><div class="slab">${lab.map(l=>`<span>${l}</span>`).join('')}</div>`;
 const VRAMP=['#440154','#46327e','#365c8d','#277f8e','#1fa187','#4ac16d','#a0da39','#fde725'];
 const pctf=v=>Math.round(v)+'%',RN=['White','Black','Hispanic','Asian','Other or multiracial'];
@@ -433,7 +483,7 @@ function setView(){const V=MODE==='demo'?VIEWS[$('view').value]:null;
   if(MODE==='drive'){const mx=+$('dt-max').value;VS={V:{n:'Drive time',get:t=>DRV.ready?dtMin(t):null,f:v=>Math.round(v)+' min'},lo:0,hi:mx,rev:true};
     $('legend').innerHTML=DRV.ready?`<b>Drive time, ${dtWhen()} (minutes, estimate)</b><div class="bar dtb" style="background:linear-gradient(90deg,${DT_RAMP.join(',')})"></div>${dtLegend()}`:'<b>Drive time</b><div class="lab"><span>Pick a starting point in the panel</span></div>';return}
   if(MODE==='schools'){VS=null;$('legend').innerHTML=legendSteps(sLevel==='c'?'Average of the three school scores':'2025 CCRPI school score',['<60','60s','70s','80s','90+']);return}
-  if(!V){VS=null;$('legend').innerHTML=legendSteps('Combined score (0–100)',['0–20','20–40','40–60','60–80','80+']);return}
+  if(!V){VS=null;scoreLegend();return}
   const vals=T.map(V.get).filter(v=>v!=null).sort((a,b)=>a-b),q=p=>vals[Math.min(vals.length-1,Math.floor(p*vals.length))];
   VS=V.log?{V,lo:Math.log10(Math.max(1,q(.02))),hi:Math.log10(q(.98)),log:true}:{V,lo:0,hi:Math.max(1,q(.95))};
   const lab=x=>V.f(VS.log?10**x:x);
@@ -462,34 +512,106 @@ function setFlood(){const on=$('fl').value==='on';$('flkey').hidden=!on;
 function flHint(){const z=$('flzoom');if(z)z.hidden=!($('fl').value==='on'&&map.getZoom()<12)}
 function setBG(){Object.values(BG).forEach(l=>map.removeLayer(l));const b=BG[$('bg').value];if(b)b.addTo(map)}
 const $=i=>document.getElementById(i);
-const nameOf=t=>(t.pl||t.c+' County')+(t.bgu?' · Block group '+t.bgn+', Tract ':t.hex?' · hexagon in Tract ':' · Tract ')+t.t;
+const nameOf=t=>(t.pl||t.c+' County')+' · Tract '+t.t+(t.bgu?', block group '+t.bgn:'');
 function hex(h){return [1,3,5].map(i=>parseInt(h.substr(i,2),16))}
 function ramp(t){const n=RAMP.length-1,x=Math.max(0,Math.min(1,t))*n,i=Math.min(n-1,Math.floor(x)),f=x-i,a=hex(RAMP[i]),b=hex(RAMP[i+1]);return 'rgb('+a.map((v,j)=>Math.round(v+(b[j]-v)*f)).join(',')+')'}
 // Percentile of each area's value, weighted by residents: "higher than where 80% of residents live",
 // so a sliver of a hexagon counts for its few residents, not as much as a whole neighborhood.
-function pctRanks(only){FACT.filter(F=>!only||F.k===only).forEach(F=>{const A=T.filter(t=>t[F.k]!=null).sort((a,b)=>a[F.k]-b[F.k]);let tot=0;A.forEach(t=>tot+=t.p||0);
-  T.forEach(t=>{if(t[F.k]==null)t['r_'+F.k]=null});let i=0,below=0;
-  while(i<A.length){const v=A[i][F.k];let j=i,w=0;while(j<A.length&&A[j][F.k]===v){w+=A[j].p||0;j++}const r=tot?(below+w/2)/tot*100:50;for(let k=i;k<j;k++)A[k]['r_'+F.k]=r;below+=w;i=j}})}
-function score(){const ws=FACT.map(F=>({F,w:+$(F.w).value,d:F.dir()})).filter(x=>x.w>0&&(x.F.k!=='cm'||WORK.ready));
-  const cty=$('cty').value;
-  T.forEach(t=>{t.hidden=!!(cty&&t.c!==cty);
-    if(!ws.length){t.s=null;return}
-    let sum=0,tw=0,ok=true;for(const x of ws){const r=t['r_'+x.F.k];if(r==null){ok=false;break}sum+=x.w*(x.d>0?r:100-r);tw+=x.w}
-    t.s=ok?sum/tw:null})}
-function draw(){score();const mn=VS?0:+$("minscore").value;T.forEach(t=>{if(mn>0&&(t.s==null||t.s<mn))t.hidden=true});
-  if(DRV.ready&&$('dt-hide').checked&&MODE==='score'){const mx=+$('dt-max').value;T.forEach(t=>{const m=dtMin(t);if(m==null||m>mx)t.hidden=true})}
-  T.forEach(t=>{const L=t.layer;if(t.hidden){L.setStyle({fillOpacity:.05,color:'transparent',weight:0,fillColor:'#999'});return}
+function rankK(k){const A=T.filter(t=>t[k]!=null).sort((a,b)=>a[k]-b[k]);let tot=0;A.forEach(t=>tot+=t.p||0);
+  T.forEach(t=>{if(t[k]==null)t['r_'+k]=null});let i=0,below=0;
+  while(i<A.length){const v=A[i][k];let j=i,w=0;while(j<A.length&&A[j][k]===v){w+=A[j].p||0;j++}const r=tot?(below+w/2)/tot*100:50;for(let q=i;q<j;q++)A[q]['r_'+k]=r;below+=w;i=j}}
+function pctRanks(only){if(only){rankK(only);return}
+  PARTS.forEach(P=>rankK(P.k));T.forEach(t=>{const v=PARTS.filter(P=>t['r_'+P.k]!=null).map(P=>P.up?t['r_'+P.k]:100-t['r_'+P.k]);t.ec=v.length>1?v.reduce((a,b)=>a+b)/v.length:null});
+  FACT.forEach(F=>rankK(F.k))}
+// Must-haves: each is a yes/no test an area has to pass, whatever its score.
+function musts(){const v=i=>+$(i).value||0,M=[],k=x=>x>=1e6?'$'+x/1e6+'M':'$'+Math.round(x/1000)+'k',lo=v('mh-pmin')*1000,hi=v('mh-pmax')*1000;
+  if(lo||hi)M.push({n:'price',ids:['mh-pmin','mh-pmax'],ok:t=>t.hv!=null&&(!lo||t.hv>=lo)&&(!hi||t.hv<=hi),why:t=>t.hv==null?'home price unknown':'typical home '+k(t.hv)+(hi&&t.hv>hi?', over '+k(hi):', under '+k(lo))});
+  const sc=v('mh-sch');if(sc)M.push({n:'schools',ids:['mh-sch'],ok:t=>t.sch!=null&&Math.round(t.sch)>=sc,why:t=>t.sch==null?'no school score':'schools '+Math.round(t.sch)+', below '+sc});
+  const cr=v('mh-cr');if(cr)M.push({n:'crime',ids:['mh-cr'],ok:t=>t.cr!=null&&t.cr<=cr,why:t=>t.cr==null?'crime unknown':'crime '+t.cr.toFixed(1)+' per 1,000, above '+cr});
+  const cm=v('mh-cm');if(cm&&WORK.ready)M.push({n:'commute',ids:['mh-cm'],ok:t=>!!t.cmp&&t.cmp.every(m=>m!=null&&m<=cm),why:t=>'commute '+(t.cmp||[]).map(m=>m==null?'2+ hours':m+' min').join(' and ')+', over '+cm});
+  if(DRV.ready&&$('dt-hide').checked){const mx=+$('dt-max').value;M.push({n:'drive-time limit',ids:['dt-hide'],ok:t=>{const m=dtMin(t);return m!=null&&m<=mx},why:()=>'more than '+mx+' min from '+DRV.from.label})}
+  const c=$('cty').value;if(c)M.push({n:'county',ids:['cty'],ok:t=>t.c===c,why:t=>t.c+' County, not '+c});
+  const ms=+$('minscore').value;if(ms)M.push({n:'lowest score',ids:['minscore'],ok:t=>t.s!=null&&t.s>=ms,why:t=>'score '+(t.s==null?'unknown':Math.round(t.s))+', below '+ms});
+  return M}
+// The score: each measure's percentile (flipped where lower is better), averaged by weight. The average resident
+// sits at 50 on every measure, so a score is 50 plus what each measure adds or takes away (see why()).
+const weights=()=>FACT.map(F=>({F,w:+$(F.w).value,d:F.dir()})).filter(x=>x.w>0&&(x.F.k!=='cm'||WORK.ready));
+const goodness=(t,x)=>{const r=t['r_'+x.F.k];return r==null?null:x.d>0?r:100-r};
+let ML=[];
+const LET='ABCDEFGH',FKEY='ahm-shortlist';let FAV=[],FAVSHARED=false,favM=null;
+const favStr=()=>FAV.map(f=>f.la.toFixed(5)+','+f.lo.toFixed(5)+(f.n?','+f.n.replace(/[;,]/g,' '):'')).join(';');
+const favParse=x=>String(x||'').split(';').map(p=>{const [la,lo,...n]=p.split(',');return {la:+la,lo:+lo,n:n.join(' ').slice(0,60)}}).filter(f=>f.la>32&&f.la<36&&f.lo<-83&&f.lo>-86).slice(0,8);
+const favLocal=()=>{try{return favParse(localStorage.getItem(FKEY))}catch(e){return []}};
+function favInit(){const mine=favLocal();FAV=ST.fav?favParse(ST.fav):mine;const a=favStr(),F=FAV;FAV=mine;FAVSHARED=!!ST.fav&&a!==favStr();FAV=F}
+// a list opened from someone else's link is not written over this browser's own list
+function favSave(){if(!FAVSHARED)try{localStorage.setItem(FKEY,favStr())}catch(e){}}
+const favT=f=>{if(f._T!==T){f._T=T;f._t=tractAt(f.la,f.lo)||null}return f._t};
+const favOf=t=>FAV.find(f=>favT(f)===t);
+const favName=f=>{const t=favT(f);return f.n?esc(f.n):t?nameOf(t):'Outside the map'};
+function favGo(i){const f=FAV[i];if(!f)return;act();if(MODE!=='score')setMode('score');const t=favT(f);if(!t)return;sel=t;map.fitBounds(t.layer.getBounds(),FP(60,13));draw()}
+function favDraw(){$('favn').textContent=FAV.length?'('+FAV.length+')':'';$('cmp-open').hidden=FAV.length<2;
+  $('favnote').hidden=FAV.length>0&&!FAVSHARED;
+  $('favnote').innerHTML=FAVSHARED?'This list came with the link. <button type="button" class="link" data-a="add">Add to mine</button> · <button type="button" class="link" data-a="mine">Show mine</button>':'Open an area and tap ☆ to save it here, then compare up to 8 side by side.';
+  if(MODE==='score')$('favs').innerHTML=FAV.map((f,i)=>{const t=favT(f);return `<li data-i="${i}" tabindex="0" role="button" class="${t&&sel===t?'sel':''}"><span class="lt">${LET[i]}</span><div class="nm"><b>${favName(f)}</b><span>${t?(t.hidden?'misses a must-have · ':'')+areaSub(t):''}</span></div><div class="sc">${t&&t.s!=null?Math.round(t.s):'—'}</div><button type="button" class="rm" aria-label="Remove ${favName(f)} from the shortlist" title="Remove">✕</button></li>`}).join('');
+  const k=FAV.map(f=>f.la+','+f.lo).join();if(favM&&favM._k===k)return;if(favM)map.removeLayer(favM);favM=L.layerGroup();favM._k=k;
+  FAV.forEach((f,i)=>L.marker([f.la,f.lo],{icon:L.divIcon({className:'favm',html:'<span>'+LET[i]+'</span>',iconSize:[24,24]}),title:'Shortlist '+LET[i],keyboard:false}).on('click',e=>{if(!dtTake(e))favGo(i)}).addTo(favM));favM.addTo(map)}
+// Side by side: the best value in each row is marked. Tax is on the same home price everywhere, so the rates compare fairly.
+function cmpDraw(){score();const C=FAV.map((f,i)=>({f,i,t:favT(f)})).filter(x=>x.t),hp=(+$('mh-pmax').value||400)*1000,M=ML;
+  const am=(k,n)=>[n,t=>t.am?t.am[k]:null,v=>Math.max(1,Math.round(v))+' min',-1],lv=(k,n)=>[n,t=>{const z=(t.z&&t.z[k]||[]).filter(x=>x[1]!=null),w=z.reduce((a,x)=>a+x[2],0);return w?z.reduce((a,x)=>a+x[1]*x[2],0)/w:null},v=>Math.round(v),1,t=>(t.z&&t.z[k]||[]).map(x=>shortName(x[0])).join(', ')];
+  const R=[['Score',t=>t.s,v=>Math.round(v),1],...(M.length?[['Must-haves',t=>M.filter(m=>m.ok(t)).length,v=>v+' of '+M.length,1,t=>M.filter(m=>!m.ok(t)).map(m=>m.why(t)).join('; ')]]:[]),
+    ['Typical home',t=>t.hv,kfmt,$('d-hv').value==='low'?-1:0],['Tax on a '+kfmt(hp)+' home',t=>t.txr?Math.round(taxOn(t,hp)/50)*50:null,v=>'$'+v.toLocaleString()+'/yr',-1],
+    ['Schools, average',t=>t.sch,v=>Math.round(v),1],lv('e','Elementary'),lv('m','Middle'),lv('h','High'),['Crime per 1,000',t=>t.cr,v=>v.toFixed(1),-1],
+    ...(WORK.ready?WORK.places.map((p,i)=>['Commute'+(WORK.places.length>1?' '+(i+1):''),t=>t.cmp?t.cmp[i]??150:null,v=>v>=150?'2+ hours':v+' min',-1]):[]),
+    am('g','Grocery'),am('p','Park'),am('u','Urgent care'),am('h','Hospital'),am('m','MARTA rail'),
+    ['Median income',t=>t.inc,kfmt,0],["Bachelor's or higher",t=>t.ba,v=>Math.round(v)+'%',0],['Owner-occupied',t=>t.own,v=>Math.round(v)+'%',0]];
+  $('cmp-b').innerHTML=`<div class="cmpw"><table><thead><tr><th></th>${C.map(({f,i,t})=>`<th scope="col"><span class="lt">${LET[i]}</span><b>${favName(f)}</b>${f.n?`<small>${nameOf(t)}</small>`:''}<div><button type="button" class="link" data-go="${i}">Map</button> · <button type="button" class="link" data-rm="${i}">Remove</button></div></th>`).join('')}</tr></thead><tbody>${
+    R.map(([n,get,fmt,dir,sub])=>{const V=C.map(x=>get(x.t)),shown=V.map(v=>v==null?null:String(fmt(v))),ok=V.filter(v=>v!=null),b=dir&&ok.length>1&&new Set(shown.filter(v=>v!=null)).size>1?fmt(dir>0?Math.max(...ok):Math.min(...ok)):null;
+      return `<tr><th scope="row">${n}</th>${V.map((v,j)=>`<td${b!=null&&shown[j]===String(b)?' class="best"':''}>${v==null?'—':shown[j]}${sub&&sub(C[j].t)?`<small>${sub(C[j].t)}</small>`:''}</td>`).join('')}</tr>`}).join('')}</tbody></table></div><p class="hint">Green marks the best in each row. Prices, income, education and ownership are Census figures (2019–2023); tax is an estimate before local exemptions; drive times are off-peak except the commute. "Copy link to this view" shares this list.</p>`}
+function score(){const ws=weights(),all=ws.reduce((a,x)=>a+x.w,0);
+  T.forEach(t=>{let sum=0,tw=0;for(const x of ws){const g=goodness(t,x);if(g!=null){sum+=x.w*g;tw+=x.w}}
+    t.s=tw&&tw>=.6*all?sum/tw:null}); // a missing measure is left out if at least 60% of the weight remains
+  // color cutoffs: a fifth of residents in each color, whatever the weights
+  const H=new Float64Array(102);let n=0;T.forEach(t=>{if(t.s!=null){H[Math.round(t.s)]+=t.p||0;n+=t.p||0}});
+  if(n){let c=0,q=1;const B=[];for(let i=0;i<=101&&q<5;i++){while(q<5&&c>=n*q/5){B.push(i);q++}c+=H[i]||0}while(B.length<4)B.push(101);for(let i=1;i<4;i++)if(B[i]<=B[i-1])B[i]=B[i-1]+1;SBR=B}
+  ML=MODE==='score'?musts():musts().filter(m=>m.n==='county');
+  T.forEach(t=>{t.hidden=!ML.every(m=>m.ok(t))})}
+const why=t=>{const X=weights().map(x=>({k:x.F.k,w:x.w,g:goodness(t,x)})),tw=X.reduce((a,x)=>a+(x.g==null?0:x.w),0);
+  return {on:X.filter(x=>x.g!=null).map(x=>({k:x.k,d:x.w*(x.g-50)/tw})).sort((a,b)=>b.d-a.d),off:X.filter(x=>x.g==null).map(x=>x.k)}};
+function scoreLegend(){const B=SBR;$('legend').innerHTML=legendSteps('Score · a fifth of the metro in each color',['<'+B[0],B[0]+'–'+(B[1]-1),B[1]+'–'+(B[2]-1),B[2]+'–'+(B[3]-1),B[3]+'+'])+(ML.length?'<div class="fade"><i></i>faded: misses a must-have</div>':'')}
+// the selected area's outline sits above the colors at full strength, white under dark, so it shows on any color
+let selM=null;function selMark(){const on=sel&&MODE!=='schools'&&MODE!=='drive'?sel:null;if(selM&&selM._t===on)return;if(selM)map.removeLayer(selM);selM=null;if(!on)return;
+  if(!map.getPane('selp')){map.createPane('selp').style.cssText='z-index:440;pointer-events:none';selMark.r=L.svg({pane:'selp'})}
+  const o=(color,weight)=>L.polygon(on.layer.getLatLngs(),{renderer:selMark.r,pane:'selp',interactive:false,fill:false,color,weight,opacity:1,lineJoin:'round'});
+  selM=L.layerGroup([o('#fff',6),o('#1d1d1f',3)]).addTo(map);selM._t=on}
+function draw(){selMark();score();const SC=MODE==='score';if(SC)scoreLegend();
+  T.forEach(t=>{const L=t.layer;if(t.hidden){L.setStyle({fillOpacity:SC?.2:.05,color:'#8e8e93',opacity:SC&&t.hex?.1:0,weight:1,fillColor:'#8e8e93'});return}
     if(MODE==='drive'){L.setStyle({fillOpacity:DRV.ready?0:.04,fillColor:'#999',color:'#fff',weight:.3});return}
-    const fc=VS?vcolor(t):stepC(t.s,SBR);
+    const fc=VS?vcolor(t):stepC(t.s==null?null:Math.round(t.s),SBR);
     if(t.hex){const z=map.getZoom()>=12.5,f=fc||'#b9bec6';L.setStyle({fillColor:f,fillOpacity:fc?1:.55,color:z?'#fff':f,weight:z?.4:1.6,opacity:1});return}
     const op=OP(),bw=BW();
-    L.setStyle(fc==null?{fillColor:'#b9bec6',fillOpacity:op*.53,color:'#fff',weight:bw}:{fillColor:fc,fillOpacity:op,color:'#fff',weight:bw})});
+    L.setStyle(fc==null?{fillColor:'#b9bec6',fillOpacity:op*.53,color:'#fff',weight:bw,opacity:1}:{fillColor:fc,fillOpacity:op,color:'#fff',weight:bw,opacity:1})});
   if(HXR)map.getPane('hexp').style.opacity=T!==TR?OP():1;
-  if(sel&&!sel.hidden){sel.layer.setStyle({weight:2.5,color:'#1c2430'});sel.layer.bringToFront()}
+  if(sel&&(!sel.hidden||SC)){sel.layer.setStyle({weight:2.5,color:'#1c2430',opacity:1});sel.layer.bringToFront()}
   const seen=new Set(),top=T.filter(t=>!t.hidden&&t.s!=null).sort((a,b)=>b.s-a.s).filter(t=>!t.hex||(!seen.has(t.tr.g)&&seen.add(t.tr.g))).slice(0,15);
-  $('top').innerHTML=top.map(t=>`<li data-g="${t.g}" tabindex="0" role="button" class="${sel&&sel.g===t.g?'sel':''}"><div class="nm"><b title="${nameOf(t)}">${nameOf(t)}</b><span>${t.c} Co. · ${WORK.ready&&t.cm!=null?(t.cm>=150?'2h+':Math.round(t.cm)+' min')+' commute · ':DRV.ready&&dtMin(t)!=null?dtMin(t)+' min · ':''}${t.inc?'$'+Math.round(t.inc/1000)+'k income':'—'} · ${t.hv?'$'+Math.round(t.hv/1000)+'k home':'—'}</span></div><div class="sc">${Math.round(t.s)}</div></li>`).join('');
-  $('topn').textContent=top.length?'(top '+top.length+')':'';
+  $('top').innerHTML=top.map(t=>areaLi(t)).join('')||'<li class="none">No areas match. Loosen a must-have.</li>';
+  $('topn').textContent=top.length?'(best '+top.length+(ML.length?' that match':'')+')':'';
+  if(SC)matchLine();favDraw();
   if(sel&&MODE!=='schools')card(sel);saveSoon()}
+const kfmt=v=>v==null?'—':v>=1e6?'$'+(v/1e6).toFixed(1)+'M':'$'+Math.round(v/1000)+'k';
+const areaSub=t=>`${WORK.ready&&t.cmp?t.cmp.map(m=>m==null?'2h+':m+' min').join(' + ')+' · ':''}${kfmt(t.hv)} · schools ${t.sch==null?'—':Math.round(t.sch)} · crime ${t.cr==null?'—':Math.round(t.cr)}`;
+const areaLi=(t,x='')=>`<li data-g="${t.g}" tabindex="0" role="button" class="${sel===t?'sel':''}"><div class="nm"><b title="${nameOf(t)}">${nameOf(t)}</b><span>${areaSub(t)}</span></div><div class="sc">${t.s==null?'—':Math.round(t.s)}</div>${x}</li>`;
+// How much is left after the must-haves; if nothing is, say which one to loosen.
+function matchLine(){const el=$('match'),tot=T.reduce((a,t)=>a+(t.p||0),0),L=T.filter(t=>!t.hidden),p=L.reduce((a,t)=>a+(t.p||0),0);
+  const n=L.length.toLocaleString(),sh=100*p/tot;$('mh-clear').hidden=!ML.length;
+  $('peekhint').textContent=ML.length?`${n} area${L.length===1?'':'s'} match · swipe up for options`:'Tap an area for details · swipe up for options';
+  if(!ML.length){el.innerHTML='';return}
+  if(L.length){el.innerHTML=`<b>${n} area${L.length===1?'':'s'} match</b>, home to ${sh<1?'under 1':Math.round(sh)}% of metro residents.`;return}
+  const best=ML.map(m=>({m,c:T.filter(t=>ML.every(o=>o===m||o.ok(t))).length})).sort((a,b)=>b.c-a.c)[0];
+  el.innerHTML='<b>Nothing matches everything.</b> '+(best.c?`Dropping the ${best.m.n} limit would leave ${best.c.toLocaleString()} area${best.c===1?'':'s'}.`:'Loosen at least two of your must-haves.')}
+$('mh-clear').addEventListener('click',()=>{['mh-pmin','mh-pmax','mh-sch','mh-cr','mh-cm','cty'].forEach(i=>$(i).value='');$('minscore').value=0;$('o-min').textContent='0';$('dt-hide').checked=false;rangeFill();draw()});
+['mh-pmin','mh-pmax','mh-sch','mh-cr','mh-cm'].forEach(i=>$(i).addEventListener('change',()=>{
+  // keep the price range the right way round
+  const a=$('mh-pmin'),b=$('mh-pmax');if(+a.value&&+b.value&&+a.value>=+b.value)(i==='mh-pmin'?b:a).value='';if(T.length)draw()}));
 const OPEN=new Set();
 // links to listing searches on other sites, by ZIP code
 const SITES=[['Zillow',z=>`https://www.zillow.com/homes/for_sale/${z}_rb/`],['Redfin',z=>`https://www.redfin.com/zipcode/${z}`],['Realtor.com',z=>`https://www.realtor.com/realestateandhomes-search/${z}`]];
@@ -498,24 +620,30 @@ const sec=(k,title,body)=>body?`<details data-k="${k}"${OPEN.has(k)?' open':''}>
 // Georgia: assessed at 40% of market value; the statewide homestead exemption takes $2,000 off the assessed value for county and school taxes.
 const taxOn=(t,v)=>{const a=.4*v;return Math.max(0,a-2000)*t.txr[0]/1000+a*t.txr[1]/1000};
 const taxLine=t=>{if(!t.txr)return '';const m=t.tx,per=Math.round((taxOn(t,1e5+5000)-taxOn(t,5000))/10)*10;
-  const yr=t.hv?`<b>about $${(Math.round(taxOn(t,t.hv)/50)*50).toLocaleString()} a year</b> on this area's median home value (${'$'+Math.round(t.hv/1000)+'k'})`:'<b>median home value not available</b>';
-  return `<div class="tx"><b>Property tax</b> <span>(estimate)</span><div>${yr}. That's about $${per.toLocaleString()} per $100k of value, at ${m.toFixed(1)} mills (${t.txj} rates, 2025), before local homestead exemptions.</div></div>`};
+  const yr=t.hv?`<b>about $${(Math.round(taxOn(t,t.hv)/50)*50).toLocaleString()} a year</b> on a ${'$'+Math.round(t.hv/1000)+'k'} home`:'<b>median home value not available</b>';
+  return `<div class="tx"><b>Property tax</b> <span>(estimate, before local exemptions)</span><div>${yr}, or $${per.toLocaleString()} per $100k at ${m.toFixed(1)} mills (${t.txj}, 2025).</div></div>`};
 const amLine=t=>{const a=t.am;if(!a)return '';const f=v=>v==null?'2h+':Math.max(1,Math.round(v))+' min',it=[['Grocery',a.g],['Park',a.p],['Urgent care',a.u],['Hospital',a.h],['MARTA rail',a.m]];
   return `<div class="am"><b>Nearest by car</b> <span>(off-peak)</span><div>${it.map(([n,v])=>`<i>${n} <b>${f(v)}</b></i>`).join('')}</div></div>`};
+// What raised or lowered the score. The parts add up: 50 + the bars = the score.
+function whyBox(t){if(VS||t.s==null)return '';const W=why(t),mx=Math.max(8,...W.on.map(x=>Math.abs(x.d)));if(!W.on.length)return '';
+  return `<div class="why"><b>What makes up the ${Math.round(t.s)}</b>${W.on.map(x=>{const w=Math.abs(x.d)/mx*50,n=Math.round(x.d);
+    return `<div><span>${SHORT[x.k]}</span><i><u class="${x.d<0?'dn':'up'}" style="width:${w.toFixed(1)}%"></u></i><em>${n>0?'+'+n:n<0?'−'+-n:'0'}</em></div>`}).join('')}<p>Points above or below 50, the metro average.${W.off.length?' No data here for: '+W.off.map(k=>SHORT[k].toLowerCase()).join(', ')+'.':''}</p></div>`}
 const tile=(lab,val,sub)=>`<div class="tile"><span>${lab}</span><b>${val}</b>${sub?`<em>${sub}</em>`:''}</div>`;
 function card(t){sel=t;const c=$('card');c.hidden=false;
   const zlink=k=>t.zv!=='2015–16'||k==='h';
   const zs=(k,lab)=>t.z&&t.z[k]&&t.z[k].length?`<div class="zl"><b>${lab}</b>${t.z[k].map((x,j)=>`<div>${zlink(k)?`<button type="button" class="zn link" data-k="${k}" data-j="${j}" title="Show this zone on the map">${x[0]}</button>`:x[0]} <span>${x[1]==null?'no score':x[1]+' / 100'}${t.z[k].length>1?' · '+x[2]+'% of area':''}</span></div>`).join('')}</div>`:'';
-  const rows=FACT.map(F=>`<tr><td>${F.label}</td><td>${t[F.k]==null?'n/a':F.fmt(t[F.k])}</td></tr>`).join('');
-  const rk=(k,low)=>{const r=t['r_'+k];return r==null?'':low?`lower than where ${Math.round(100-r)}% of residents live`:`higher than where ${Math.round(r)}% of residents live`};
+  const rows=[...PARTS,...FACT.filter(F=>F.k!=='ec')].map(F=>`<tr><td>${F.label}</td><td>${t[F.k]==null?'n/a':F.fmt(t[F.k])}</td></tr>`).join('');
+  const rk=(k,low)=>{const r=t['r_'+k];return r==null?'':`${low?'lower':'higher'} than ${Math.min(99,Math.max(1,Math.round(low?100-r:r)))}% of metro`};
   const money=v=>v==null?'n/a':'$'+Math.round(v/1000)+'k';
-  const hv=VS?VS.V.get(t):t.s,hc=VS?vcolor(t):stepC(t.s,SBR);
-  const hero=`<div class="hero">${hc?`<i style="background:${hc}"></i>`:''}<b>${hv==null?'—':VS?VS.V.f(hv):Math.round(hv)}</b><span>${VS?VS.V.n.toLowerCase():'combined score<br>out of 100'}</span></div>`;
-  const tiles=`<div class="tiles">${tile('Median income',money(t.inc),rk('inc'))}${tile('Median home value',money(t.hv),rk('hv'))}${tile('Zoned schools',t.sch==null?'n/a':Math.round(t.sch)+' / 100',rk('sch'))}${tile('Crime per 1,000',t.cr==null?'n/a':t.cr.toFixed(1),rk('cr',1))}</div>`;
+  const hv=VS?VS.V.get(t):t.s,hc=VS?vcolor(t):stepC(t.s==null?null:Math.round(t.s),SBR);
+  const hero=`<div class="hero">${hc?`<i style="background:${hc}"></i>`:''}<b>${hv==null?'—':VS?VS.V.f(hv):Math.round(hv)}</b><span>${VS?VS.V.n.toLowerCase():'score out of 100<br>(metro average 50)'}</span></div>`;
+  const tiles=`<div class="tiles">${tile('Typical home',money(t.hv),rk('hv'))}${tile('Zoned schools',t.sch==null?'n/a':Math.round(t.sch)+' / 100',rk('sch'))}${tile('Crime per 1,000',t.cr==null?'n/a':t.cr.toFixed(1),rk('cr',1))}${tile('Median income',money(t.inc),rk('inc'))}</div>`;
+  const miss=!VS?ML.filter(m=>!m.ok(t)):[],mh=miss.length?`<div class="miss"><b>Misses ${miss.length===1?'a must-have':miss.length+' must-haves'}</b>${miss.map(m=>`<div>${m.why(t)}</div>`).join('')}</div>`:'';
+  const save=MODE==='score'?`<button type="button" class="save${favOf(t)?' on':''}" id="fav-t" aria-pressed="${!!favOf(t)}">${favOf(t)?'★ Saved':'☆ Save to shortlist'}</button>`:'';
   const crime=t.cs?`<div class="c">${t.cs.map(x=>`${x[0]}: ${x[2].toFixed(1)} per 1,000 (${/this tract/.test(x[0])?'2023–25 reports, scaled to the '+x[1]+' city rate':x[1]})${t.cs.length>1?' · '+x[3]+'% of area':''}`).join('<br>')}</div>`:'';
   const res=`<div class="c">${t.kid==null?'':`${Math.round(t.kid)}% under 18 · ${Math.round(t.sen)}% 65+ · `}${t.den==null?'':`${t.den.toLocaleString()} people per sq mi`}${t.dm&&t.dm.r?`<br>${RN.map((n,i)=>`${n} ${Math.round(t.dm.r[i])}%`).join(' · ')}${t.dm.fb==null?'':` · foreign-born ${Math.round(t.dm.fb)}%`}`:''}</div>`;
   const schools=`<div class="c">${t.zv||'2015–16'} zones · 2025 CCRPI score</div>${zs('e','Elementary')}${zs('m','Middle')}${zs('h','High')}`;
-  c.innerHTML=`${pinBox(t)}<button type="button" class="cx" aria-label="Deselect this area" title="Deselect (Esc)">✕</button><h3>${nameOf(t)}</h3><div class="c" style="margin:0">${t.c} County · ${t.p.toLocaleString()} residents${t.part?` · part of a ${t.bgu?'block group':'hexagon'} cut along a school zone or city line`:''}</div>${dtLine(t)}${workLine(t)}${hero}${tiles}${t.hex?`<div class="hxn">${((t.bgu?['Income, home value and other Census figures are this block group\'s own.','Census figures are this block group\'s own, except where its estimate is too uncertain and the tract\'s figure is used.','Census figures are the tract\'s; this block group\'s estimates are too uncertain.']:0)||['Income, home value and other Census figures are for this area\'s block group.','Census figures blend this area\'s block groups, using tract figures where a block group\'s estimate is too uncertain.','Census figures are for the whole tract; the block-group estimates here are too uncertain.'])[t.src]} Schools, crime agency, taxes and drive times are for this spot.</div>`:''}${taxLine(t)}${amLine(t)}${homes(t.zp,t.zp&&t.zp.length>1?'This area spans more than one ZIP code. Each link opens that ZIP on the site, which can reach beyond this area.':'Opens a search of this ZIP code on that site. The ZIP can reach beyond this area.')}${sec('sch','Zoned schools',schools)}${sec('all','All numbers',`<table>${rows}</table>`)}${sec('cr','Crime source',crime)}${sec('res',t.hex?'Who lives here (whole tract)':'Who lives here',res)}<a class="aerial" href="https://www.google.com/maps/@${t.la},${t.lo},16z/data=!3m1!1e3" target="_blank" rel="noopener">View aerial imagery ↗</a>`}
+  c.innerHTML=`${pinBox(t)}<button type="button" class="cx" aria-label="Deselect this area" title="Deselect (Esc)">✕</button><h3>${nameOf(t)}</h3><div class="c" style="margin:0">${t.c} County · ${t.p.toLocaleString()} residents</div>${dtLine(t)}${workLine(t)}${hero}${save}${mh}${whyBox(t)}${tiles}${taxLine(t)}${amLine(t)}${homes(t.zp,t.zp&&t.zp.length>1?'This area spans more than one ZIP code. Each link opens that ZIP on the site, which can reach beyond this area.':'Opens a search of this ZIP code on that site. The ZIP can reach beyond this area.')}${sec('sch','Zoned schools',schools)}${sec('all','All numbers',`<table>${rows}</table>`)}${sec('cr','Where these numbers come from','<div>'+crime+`${t.hex?`<div class="hxn">${((t.bgu?['Income, home value and other Census figures are this block group\'s own.','Census figures are this block group\'s own, except where its estimate is too uncertain and the tract\'s figure is used.','Census figures are the tract\'s; this block group\'s estimates are too uncertain.']:0)||['Income, home value and other Census figures are for this area\'s block group.','Census figures blend this area\'s block groups, using tract figures where a block group\'s estimate is too uncertain.','Census figures are for the whole tract; the block-group estimates here are too uncertain.'])[t.src]} Schools, crime agency, taxes and drive times are for this spot.${t.part?` This is part of a ${t.bgu?'block group':'hexagon'} cut along a school zone or city line.`:''}</div>`:''}`+'</div>')}${sec('res',t.hex?'Who lives here (whole tract)':'Who lives here',res)}<a class="aerial" href="https://www.google.com/maps/@${t.la},${t.lo},16z/data=!3m1!1e3" target="_blank" rel="noopener">View aerial imagery ↗</a>`}
 function deselect(){
   if(MODE==='schools'){if(!sSel)return;if(sSel._pg)sSel._pg.setStyle(sSel.parts?cBase(sSel):{color:'#fff',weight:1});if(sSel.el)sSel.el.classList.remove('on');sSel=null;
     document.querySelectorAll('#stop li.sel').forEach(li=>li.classList.remove('sel'));
@@ -563,9 +691,9 @@ function locCtl(){if(!navigator.geolocation)return;let me=null,acc=null;
 // so no light seams show where neighbors meet.
 let HXR=null;function hexR(){if(!HXR){map.createPane('hexp').style.zIndex=400;HXR=L.canvas({pane:'hexp',padding:.3})}return HXR}
 function mkLayer(t){const lyr=L.polygon(t.hex?t.geo.map(p=>p.map(r=>r.map(c=>[c[1],c[0]]))):t.geo.map(p=>p[0].map(c=>[c[1],c[0]])),t.hex?{weight:.4,color:'#fff',fillOpacity:1,renderer:hexR()}:{weight:.4,color:'#fff',fillOpacity:.85});
-  t.layer=lyr;lyr.on('mouseover',e=>{if(t.hidden)return;e.target.setStyle({weight:2,color:'#1c2430'});e.target.bringToFront()});
-  lyr.on('mouseout',e=>{if(!(sel&&sel===t))draw1(t)});lyr.on('click',e=>{if(dtTake(e))return;if(t.hidden)return;if(sel===t){deselect();return}sel=t;draw()});lyr.on('tooltipopen',()=>{if(t.hidden)lyr.closeTooltip()});
-  if(HOVER)lyr.bindTooltip(()=>`<b>${nameOf(t)}</b><br>${VS?`${VS.V.n}: ${VS.V.get(t)==null?'—':VS.V.f(VS.V.get(t))}`:`Score ${t.s==null?'—':Math.round(t.s)} · ${t.inc?'$'+Math.round(t.inc/1000)+'k':'—'} income`}`,{sticky:true});
+  t.layer=lyr;lyr.on('mouseover',e=>{if(t.hidden&&MODE!=='score')return;e.target.setStyle({weight:2,color:'#1c2430',opacity:1});e.target.bringToFront()});
+  lyr.on('mouseout',e=>{if(!(sel&&sel===t))draw1(t)});lyr.on('click',e=>{if(dtTake(e))return;if(t.hidden&&MODE!=='score')return;if(sel===t){deselect();return}sel=t;draw()});lyr.on('tooltipopen',()=>{if(t.hidden&&MODE!=='score')lyr.closeTooltip()});
+  if(HOVER)lyr.bindTooltip(()=>`<b>${nameOf(t)}</b><br>${VS?`${VS.V.n}: ${VS.V.get(t)==null?'—':VS.V.f(VS.V.get(t))}`:t.hidden?'Misses: '+ML.filter(m=>!m.ok(t)).map(m=>m.why(t)).join('; '):`Score ${t.s==null?'—':Math.round(t.s)} · ${areaSub(t)}`}`,{sticky:true});
   return lyr}
 // --- hexagons (hex.json) and block groups (bg.json), both built by scripts/build_hex.py: used on the
 // Neighborhoods tab (Layers > Areas); tracts everywhere else. Block groups load only when chosen.
@@ -613,7 +741,7 @@ function init(data){T=TR=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,mi
   T.forEach(t=>group.addLayer(mkLayer(t)));
   if(ST.m){const m=ST.m.split(',').map(Number);map.setView([m[0],m[1]],m[2])}else map.fitBounds(group.getBounds());
   [...new Set(T.map(t=>t.c))].sort().forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;$('cty').appendChild(o)});
-  restore();presetMark();pctRanks();$('msg').remove();map.on('zoomend',()=>{zLabShow();sLabShow()});map.on('moveend',saveSoon);
+  restore();presetMark();favInit();pctRanks();$('msg').remove();map.on('zoomend',()=>{zLabShow();sLabShow()});map.on('moveend',saveSoon);
   const done=setMode(MODE);
   if(ST.t){const t=T.find(x=>x.g===ST.t);if(t){sel=t;draw()}}
   if(ST.p){const [la,lo]=ST.p.split(',').map(Number);placePin(la,lo,ST.a||'Searched location',false)}
@@ -629,7 +757,7 @@ function init(data){T=TR=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,mi
 function bgLoad(){if(BGP)return BGP;
   BGP=fetch('bg.json').then(r=>r.json()).then(d=>{BGS=hexBuild(d);if(useSet()){setView();draw()}
     if(ST.t&&ST.t[0]==='b'&&!sel){const t=BGS.find(x=>x.g===ST.t);if(t&&T===BGS){sel=t;draw()}}}).catch(e=>{BGP=null;console.warn('block groups not loaded',e)});return BGP}
-function draw1(t){if(t.hidden)return;if(t.hex){const z=map.getZoom()>=12.5;t.layer.setStyle({color:z?'#fff':t.layer.options.fillColor,weight:z?.4:1.6});return}t.layer.setStyle({color:'#fff',weight:BW()})}
+function draw1(t){if(t.hidden){t.layer.setStyle({color:'#8e8e93',opacity:MODE==='score'&&t.hex?.1:0,weight:1});return}if(t.hex){const z=map.getZoom()>=12.5;t.layer.setStyle({color:z?'#fff':t.layer.options.fillColor,weight:z?.4:1.6});return}t.layer.setStyle({color:'#fff',weight:BW()})}
 // hexagon borders only show when zoomed in; tract borders always
 const BW=()=>T===TR?.4:map&&map.getZoom()>=12.5?.3:0;
 FACT.forEach(F=>$(F.w).addEventListener('input',()=>{$('o-'+F.k).textContent=$(F.w).value;draw()}));
@@ -749,7 +877,7 @@ $('op').addEventListener('input',()=>{$('o-op').textContent=$('op').value+'%';if
 $('minscore').addEventListener('input',()=>{$('o-min').textContent=$('minscore').value;draw()});
 $('top').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const t=T.find(x=>x.g===li.dataset.g);sel=t;map.fitBounds(t.layer.getBounds(),FP(60,13));draw()});
 // keyboard: Enter or Space on list items
-['top','stop'].forEach(i=>$(i).addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('li')){e.preventDefault();e.target.closest('li').click()}}));
+['top','stop','favs'].forEach(i=>$(i).addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('li')){e.preventDefault();e.target.closest('li').click()}}));
 const ZF={e:'es.json',m:'ms.json',h:'hs.json',c:'feeders.json'},ZP={},LVL={e:'elementary',m:'middle',h:'high',c:'combined'},BUSY=new Set();
 function busy(){const el=$('busy');if(!el)return;el.hidden=!BUSY.size;el.textContent='Loading '+[...BUSY].join(', ')+' school zones…'}
 function loadZ(k){if(ZC[k])return Promise.resolve(ZC[k]);if(!ZP[k]){BUSY.add(LVL[k]);busy();
@@ -788,10 +916,10 @@ const GEO=q=>'https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServe
 let PIN=null,pinM=null;
 const pinZip=()=>{const m=PIN&&PIN.a.match(/\b(\d{5})(?:-\d{4})?$/);return m?[m[1]]:PIN&&PIN.t&&PIN.t.zp?PIN.t.zp.slice(0,1):[]};
 function pinBox(t){if(!PIN||(t&&PIN.t!==t))return '';
-  if(!('e' in PIN.z&&'m' in PIN.z&&'h' in PIN.z))return `<div class="pinbox"><b>${PIN.a}</b>${PIN.t?`In ${nameOf(PIN.t)}. `:''}Looking up zoned schools…</div>`;
+  if(!('e' in PIN.z&&'m' in PIN.z&&'h' in PIN.z))return `<div class="pinbox"><b>${esc(PIN.a)}</b>${PIN.t?`In ${nameOf(PIN.t)}. `:''}Looking up zoned schools…</div>`;
   // some systems split a level between two schools (e.g. a K-3 primary and a 4-5 elementary): list each
   const z=k=>{const L=(PIN.za&&PIN.za[k]&&PIN.za[k].length?PIN.za[k]:PIN.z[k]?[PIN.z[k]]:[]);return L.length?L.map(x=>`${shortName(x.n)}${x.s==null?'':' ('+x.s+')'}`).join(' + '):'—'};
-  return `<div class="pinbox"><b>${PIN.a}</b>${PIN.t?`In ${nameOf(PIN.t)}. `:''}Zoned for: ${z('e')} · ${z('m')} · ${z('h')}${homes(pinZip(),'Opens a search of this ZIP code on that site.')}<button type="button" class="link" id="pinclear">clear pin</button></div>`}
+  return `<div class="pinbox"><b>${esc(PIN.a)}</b>${PIN.t?`In ${nameOf(PIN.t)}. `:''}Zoned for: ${z('e')} · ${z('m')} · ${z('h')}${homes(pinZip(),'Opens a search of this ZIP code on that site.')}<button type="button" class="link" id="pinclear">clear pin</button></div>`}
 function placePin(la,lo,label,move){const t=tractAt(la,lo);
   if(pinM)map.removeLayer(pinM);pinM=L.marker([la,lo],{icon:L.divIcon({className:'',html:'<div class="pin"></div>',iconSize:[0,0]}),keyboard:false,interactive:false,zIndexOffset:1000}).addTo(map);
   PIN={la,lo,a:label,t,z:{}};dtUI();if(move){map.setView([la,lo],Math.max(map.getZoom(),14));if(PHONE.matches)map.panBy([0,sheetCover()/2],{animate:false})}
@@ -814,11 +942,11 @@ $('sform').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value
     const go=c=>{$('sres').hidden=true;$('smsg').hidden=true;$('q').value=c.address;placePin(c.location.y,c.location.x,c.address,true)};
     if(C.length===1||C[0].score>=98&&C[1].score<C[0].score){go(C[0]);return}
     $('smsg').textContent='Pick a match:';$('sres').hidden=false;
-    $('sres').innerHTML=C.map((c,i)=>`<li data-i="${i}">${c.address}</li>`).join('');
+    $('sres').innerHTML=C.map((c,i)=>`<li data-i="${i}">${esc(c.address)}</li>`).join('');
     $('sres').onclick=e=>{const li=e.target.closest('li');if(li)go(C[+li.dataset.i])}})
   .catch(()=>{$('smsg').textContent='Search is unavailable right now.'})});
 // --- shareable links: the view lives in the URL after #
-const CTRL=['w-inc','w-hv','d-hv','w-pov','w-ba','w-own','w-sch','w-cr','w-tx','w-cv','w-cm','bg','unit','rf','fl','op','zl','dt-max','dt-scale','cty','minscore','view','smin','cmin'];
+const CTRL=['mh-pmin','mh-pmax','mh-sch','mh-cr','mh-cm','w-ec','w-hv','d-hv','w-sch','w-cr','w-tx','w-cv','w-cm','bg','unit','rf','fl','op','zl','dt-max','dt-scale','cty','minscore','view','smin','cmin'];
 const DEF={};CTRL.forEach(i=>DEF[i]=$(i).value);
 const ST=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
 let READY=false,SP=Promise.resolve(),saveT=null;
@@ -829,6 +957,7 @@ function save(){const q=new URLSearchParams();if(MODE!=='score')q.set('tab',MODE
   if(PIN){q.set('p',PIN.la.toFixed(5)+','+PIN.lo.toFixed(5));q.set('a',PIN.a)}
   if(WORK.places.length){q.set('w',WORK.places.map(p=>p.la.toFixed(5)+','+p.lo.toFixed(5)).join(';')+(WORK.peak?'':';0'));q.set('wl',WORK.places.map(p=>p.label).join('|'))}
   if(DRV.from){q.set('d',DRV.from.la.toFixed(5)+','+DRV.from.lo.toFixed(5)+','+DRV.peak+($('dt-hide').checked?',1':''));q.set('dl',DRV.from.label)}
+  if(FAV.length)q.set('fav',favStr());
   const c=map.getCenter();q.set('m',c.lat.toFixed(4)+','+c.lng.toFixed(4)+','+map.getZoom());
   history.replaceState(null,'','#'+q.toString())}
 function restore(){CTRL.forEach(i=>{if(ST[i]!=null&&[...($(i).options||[{value:ST[i]}])].some(o=>o.value===ST[i]))$(i).value=ST[i]});
@@ -841,8 +970,8 @@ const SHARE0=$('share').innerHTML;
 $('share').addEventListener('click',()=>{save();const done=()=>{$('share').textContent='Link copied';setTimeout(()=>$('share').innerHTML=SHARE0,2000)};
   if(navigator.clipboard)navigator.clipboard.writeText(location.href).then(done,()=>prompt('Copy this link:',location.href));else prompt('Copy this link:',location.href)});
 // --- starting points for the weight sliders
-const PRESETS={bal:{inc:8,hv:0,pov:5,ba:5,own:3,sch:6,cr:4,tx:0,d:'low'},sch:{inc:3,hv:0,pov:4,ba:4,own:4,sch:10,cr:6,tx:0,d:'low'},
-  aff:{inc:2,hv:10,pov:4,ba:2,own:3,sch:5,cr:6,tx:4,d:'low'},safe:{inc:3,hv:0,pov:6,ba:2,own:4,sch:4,cr:10,tx:0,d:'low'}};
+const PRESETS={bal:{ec:3,hv:5,sch:8,cr:6,tx:1,cv:3,d:'low'},sch:{ec:2,hv:2,sch:10,cr:4,tx:0,cv:1,d:'low'},
+  aff:{ec:1,hv:10,sch:5,cr:4,tx:3,cv:2,d:'low'},safe:{ec:2,hv:2,sch:4,cr:10,tx:0,cv:2,d:'low'}};
 function rangeFill(){document.querySelectorAll('input[type=range]').forEach(e=>e.style.setProperty('--p',(e.value-e.min)/(e.max-e.min)*100+'%'))}
 document.addEventListener('input',e=>{if(e.target.type==='range')rangeFill()});
 function presetMark(){rangeFill();document.querySelectorAll('#presets button').forEach(b=>{const P=PRESETS[b.dataset.p];
@@ -875,7 +1004,7 @@ function placeCard(){const c=$('card'),top=SIDE.querySelector('.top');
 PHONE.addEventListener('change',placeCard);addEventListener('resize',()=>{if(PHONE.matches)setSheet(SHEET,true)});placeCard();
 // open the sheet when a tap on the map, a list or a search changes the card
 let userAct=0;const act=()=>userAct=Date.now();
-['click','keydown'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&(e.target.closest('#map,#top,#stop,#sres,#card')))act()},true));
+['click','keydown'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&(e.target.closest('#map,#top,#stop,#favs,#sres,#card')))act()},true));
 $('sform').addEventListener('submit',act,true);
 new MutationObserver(()=>{if(!PHONE.matches||Date.now()-userAct>4000)return;
   if(SHEET!=='half'){const was=SHEET;setSheet('half');
@@ -993,7 +1122,7 @@ function dtPaint(){if(DRV.layer){map.removeLayer(DRV.layer);DRV.layer=null}if(DR
   if(!DRV.mk)DRV.mk=L.circleMarker([DRV.from.la,DRV.from.lo],{pane:'drive',radius:7,color:'#fff',weight:3,fillColor:'#0a84ff',fillOpacity:1}).addTo(map);else DRV.mk.setLatLng([DRV.from.la,DRV.from.lo])}
 function dtUI(){$('dt-from').textContent=DRV.from?DRV.from.label:'no starting point yet';$('dt-clear').hidden=!DRV.from;$('dt-pin').disabled=!PIN;
   $('dt-pick').setAttribute('aria-pressed',DRV.pick==='drive');$('dt-pick').textContent=DRV.pick==='drive'?'Tap the map…':'Pick on map';
-  $('wk-pick').setAttribute('aria-pressed',DRV.pick==='work');$('wk-pick').textContent=DRV.pick==='work'?'Tap the map…':'Pick on map';$('wk-pin').disabled=!PIN||WORK.places.length>=2;$('wk-pick').disabled=WORK.places.length>=2&&DRV.pick!=='work';document.body.classList.toggle('dt-picking',DRV.pick);
+  $('wk-pick').setAttribute('aria-pressed',DRV.pick==='work');$('wk-pick').textContent=DRV.pick==='work'?'Tap the map…':'Pick on map';$('wk-pin').hidden=!PIN||WORK.places.length>=2;$('wk-pick').disabled=WORK.places.length>=2&&DRV.pick!=='work';document.body.classList.toggle('dt-picking',DRV.pick);
   document.querySelectorAll('#dt-when button').forEach(b=>{const on=+b.dataset.p===DRV.peak;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('o-dt').textContent=$('dt-max').value+' min'}
 async function dtSet(from){DRV.from=from;DRV.pick=false;dtUI();if(!from){DRV.ready=false;dtPaint();if(DRV.mk){map.removeLayer(DRV.mk);DRV.mk=null}redraw();saveSoon();return}
   $('dt-msg').textContent='Loading roads…';try{await dtLoad()}catch(e){$('dt-msg').textContent='Drive times are unavailable right now.';return}
@@ -1023,15 +1152,33 @@ async function workCompute(){workMarks();WORK.ready=false;WORK.grids=[];T.forEac
     T.forEach(t=>{t.cmp=WORK.grids.map(G=>gridAt(G,t.la,t.lo));t.cm=t.cmp.reduce((a,m)=>a+(m==null?150:m),0)});
     pctRanks('cm');WORK.ready=true}
   workList();dtUI();if(T.length&&MODE!=='schools')draw();saveSoon()}
-function workList(){const L=$('wk-list');L.innerHTML=WORK.places.length?WORK.places.map((p,i)=>`<div><span><b>Work${WORK.places.length>1?" "+(i+1):""}</b> ${esc(p.label)}</span><button type="button" data-i="${i}" aria-label="Remove this work location" title="Remove">✕</button></div>`).join('')+(WORK.places.length>1?'<div class="hint">Both commutes are added together.</div>':''):'Add a work location to use this.';
+function workList(){const L=$('wk-list');L.innerHTML=WORK.places.length?WORK.places.map((p,i)=>`<div><span><b>Work${WORK.places.length>1?" "+(i+1):""}</b> ${esc(p.label)}</span><button type="button" data-i="${i}" aria-label="Remove this work location" title="Remove">✕</button></div>`).join('')+(WORK.places.length>1?'<div class="hint">Each commute has to fit the limit.</div>':''):'';
+  $('mh-cm').disabled=!WORK.places.length;$('wk-form').hidden=WORK.places.length>=2;$('wk-when').hidden=!WORK.places.length;$('wk-q').placeholder=WORK.places.length?'Add a second work address':'Add a work address';
   document.querySelectorAll('#wk-when button').forEach(b=>{const on=+b.dataset.p===WORK.peak;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
 function workAdd(p){if(WORK.places.length>=2)return;WORK.places.push(p);if(+$('w-cm').value===0){$('w-cm').value=6;$('o-cm').textContent=6;rangeFill();presetMark()}workCompute()}
 const workLine=t=>{if(!WORK.ready||!t.cmp)return '';const parts=t.cmp.map((m,i)=>`${m==null?'2+ hours':`<b>${m} min</b>`}${WORK.places.length>1?' to work '+(i+1):''}`);
   return `<div class="dtl">Commute: ${parts.join(' + ')} (${WORK.peak?'rush hour':'off-peak'}, estimate)</div>`};
+$('wk-form').addEventListener('submit',e=>{e.preventDefault();const q=$('wk-q').value.trim();if(!q||!T.length)return;$('wk-q').value='';$('wk-q').placeholder='Searching…';
+  const fail=m=>{$('wk-q').value=q;workList();$('wk-list').insertAdjacentHTML('beforeend',`<div class="hint">${m}</div>`)};
+  fetch(GEO(q)).then(r=>r.json()).then(d=>{const c=(d.candidates||[])[0];
+    if(!c||c.score<75){fail('No match in metro Atlanta. Try adding the city or ZIP.');return}
+    const {x,y}=c.location;if(x<DT_BOX[0]||x>DT_BOX[2]||y<DT_BOX[1]||y>DT_BOX[3]){fail('That address is outside the area with drive times.');return}
+    workAdd({la:y,lo:x,label:c.address})}).catch(()=>fail('Address search is unavailable right now.'))});
 $('wk-pin').addEventListener('click',()=>{if(PIN)workAdd({la:PIN.la,lo:PIN.lo,label:PIN.a.split(',')[0]})});
 $('wk-pick').addEventListener('click',()=>{DRV.pick=DRV.pick==='work'?false:'work';dtUI();if(DRV.pick&&PHONE.matches)setSheet('peek')});
 $('wk-list').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;WORK.places.splice(+b.dataset.i,1);workCompute()});
 $('wk-when').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||+b.dataset.p===WORK.peak)return;WORK.peak=+b.dataset.p;workList();if(WORK.places.length)workCompute();else saveSoon()});
+// --- shortlist: saved spots, kept in this browser and in the shared link; each shows whatever area holds that spot
+$('favs').addEventListener('click',e=>{const x=e.target.closest('.rm'),li=e.target.closest('li[data-i]');if(!li)return;const i=+li.dataset.i;if(x){FAV.splice(i,1);favSave();draw();return}favGo(i)});
+$('card').addEventListener('click',e=>{if(!e.target.closest('#fav-t')||!sel)return;const f=favOf(sel);
+  if(f)FAV.splice(FAV.indexOf(f),1);else{if(FAV.length>=8){$('fav-t').textContent='Shortlist is full (8)';return}
+    const here=PIN&&PIN.t===sel;FAV.push({la:here?PIN.la:sel.la,lo:here?PIN.lo:sel.lo,n:here?PIN.a.split(',')[0]:''})}
+  favSave();draw()});
+$('favnote').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const mine=favLocal();
+  if(b.dataset.a==='add'){FAV=[...mine,...FAV.filter(f=>!mine.some(m=>m.la===f.la&&m.lo===f.lo))].slice(0,8)}else FAV=mine;FAVSHARED=false;favSave();draw()});
+$('cmp-open').addEventListener('click',()=>{cmpDraw();$('cmp').showModal()});
+$('cmp').addEventListener('click',e=>{if(e.target===$('cmp')){$('cmp').close();return}const b=e.target.closest('[data-go],[data-rm]');if(!b)return;
+  if(b.dataset.go){$('cmp').close();favGo(+b.dataset.go)}else{FAV.splice(+b.dataset.rm,1);favSave();draw();FAV.length>1?cmpDraw():$('cmp').close()}});
 // --- about panel
 ['about-open','about-open2'].forEach(i=>$(i).addEventListener('click',()=>$('about').showModal()));
 $('about').addEventListener('click',e=>{if(e.target===$('about'))$('about').close()});

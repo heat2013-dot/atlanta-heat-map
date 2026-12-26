@@ -1,6 +1,6 @@
 # Atlanta Neighborhood Heat Map
 
-Interactive map of Census tracts in 15 metro Atlanta counties (the core 14 plus Bartow). Weight income, home values, poverty, education, homeownership, zoned school scores and crime, and the map recolors by combined score.
+Interactive map for finding where to live in 15 metro Atlanta counties (the core 14 plus Bartow). Set must-haves, rank what's left by a weighted score, save a shortlist and compare it side by side.
 
 Static site: `index.html` loads `tracts.json` and the school zone overlays `es.json`, `ms.json` and `hs.json`. No build step. Deploys on Vercel as-is.
 
@@ -23,6 +23,14 @@ Address search: Esri World Geocoding Service, called from the visitor's browser.
 Data: U.S. Census Bureau ACS 5-year (2019–2023), Georgia GOSA CCRPI (2025), NCES attendance boundaries (Newton County); crime per agency as above (GBI 2024 county rate as a fallback for Fulton).
 
 School attendance zones: 2026–27 zones from [Georgia Civic Data](https://georgiacivicdata.org) (CC BY 4.0); Newton County uses 2015–16 NCES SABS boundaries because it publishes no current zones. The Schools measure averages each area's zoned schools (weighted by zone coverage, then across elementary, middle and high; `zoned_score` in `update_zones.py`). Zoned school scores are 2025 CCRPI, computed from the state's component scores with its last official weights.
+
+## Score, must-haves and shortlist
+
+- **Must-haves** (`musts()` in `index.html`): yes-or-no limits on home price, school score, crime, commute and county. Areas that miss one are faded and leave the ranking. An area with no figure for a limit counts as missing it.
+- **Score** (`score()`): the weighted average of each measure's percentile, weighted by residents and flipped where lower is better. The average resident sits at 50 on every measure, so a score is 50 plus each measure's points, which the area card shows as bars. Areas missing a measure are scored on the rest if at least 60% of the weight remains.
+- Income, poverty, education and homeownership are averaged into one measure (`ec`) because they overlap heavily.
+- **Colors**: cutoffs move so about a fifth of residents fall in each color.
+- **Shortlist** (`FAV`): up to 8 saved spots, kept in the browser and in the page link (`fav=`). They are stored as points, so they carry over between hexagons, block groups and tracts. A list opened from a link doesn't replace the browser's own list.
 
 ## Hexagons
 
