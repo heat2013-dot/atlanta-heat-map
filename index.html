@@ -251,7 +251,7 @@ select:not([value=""]):disabled{opacity:.5;cursor:default}
 @media (prefers-color-scheme:dark){.why .up{background:#4a9fd8}.why .dn{background:#ee8a55}.cmpw .best{background:rgba(52,199,89,.24)}}
 #top .nm .sv,#favs .nm .sv{display:block;color:var(--ink);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vert{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 0;font-size:13px;line-height:1.3}.vert span{display:block;font-size:11px;color:var(--mute)}.vert b{font-weight:600}
-.sim{margin:0 0 14px}.sim>b{display:block;font-size:13px;font-weight:600;margin-bottom:4px}.sim ol{list-style:none;margin:0;padding:0}
+.trd{font-size:13px;margin:0 0 14px}.trd span{color:var(--mute)}.trd b{font-weight:600}.trd small{display:block;font-size:11.5px;color:var(--mute);margin-top:2px}.trd a{color:inherit}.sim{margin:0 0 14px}.sim>b{display:block;font-size:13px;font-weight:600;margin-bottom:4px}.sim ol{list-style:none;margin:0;padding:0}
 .sim li{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:.5px solid var(--line);cursor:pointer}.sim li:first-child{border-top:0}.sim li:hover .nm b{color:var(--acc)}.sim .nm{flex:1;min-width:0}.sim .nm b{display:block;font-size:13px;font-weight:500}.sim .nm span{font-size:11.5px;color:var(--mute);line-height:1.35;display:block}
 .sim em{font-style:normal;font-weight:600;font-size:13px;color:#1f8a4c}.sim p{margin:3px 0 0;font-size:11.5px;color:var(--mute)}@media (prefers-color-scheme:dark){.sim em{color:#4cd07d}}
 .why p{margin:4px 0 0;font-size:11.5px;color:var(--mute)}
@@ -366,7 +366,7 @@ select:not([value=""]):disabled{opacity:.5;cursor:default}
       <select id="cty"><option value="">all</option></select></div>
     </div>
     <div class="match only-score" id="match" aria-live="polite"></div>
-    <div class="hint only-score mhn">Home price is the Census median for 2019–2023; today's listings run higher. Areas stay if any typical part of them fits. Half the metro lives where crime is about 11 or less.</div>
+    <div class="hint only-score mhn"><span class="px" data-old="Home price is the Census median for 2019–2023; today's listings run higher." data-now="Home price is a typical home, estimated for {d}."></span> Areas stay if any typical part of them fits. Half the metro lives where crime is about 11 or less.</div>
     </div>
 
     <div class="only-score">
@@ -386,7 +386,7 @@ select:not([value=""]):disabled{opacity:.5;cursor:default}
     <div class="f"><div class="row"><label for="w-ec">Income and education</label><output id="o-ec">3</output></div>
       <input type="range" id="w-ec" min="0" max="10" value="3"><div class="hint">One combined measure: median household income, poverty, adults with a bachelor's degree and homeownership, each counting equally. They overlap heavily, so they share one slider.</div></div>
     <div class="f"><div class="row"><label for="w-tx">Low property tax</label><output id="o-tx">1</output></div>
-      <input type="range" id="w-tx" min="0" max="10" value="1"><div class="hint">2025 tax rate (county, school district and city) for a home with the standard homestead exemption. Lower is better. Each area's card shows the yearly tax on its median home value.</div></div>
+      <input type="range" id="w-tx" min="0" max="10" value="1"><div class="hint">2025 tax rate (county, school district and city) for a home with the standard homestead exemption. Lower is better. Each area's card shows the yearly tax on its typical home.</div></div>
     <div class="f"><div class="row"><label for="w-cm">Commute</label><output id="o-cm">0</output></div>
       <input type="range" id="w-cm" min="0" max="10" value="0"><div class="hint">Shorter is better. Counts only once you add a work address under Must-haves. Two commutes are added together.</div></div>
     <div class="f"><div class="row"><label for="minscore">Hide areas scoring below</label><output id="o-min">0</output></div>
@@ -430,9 +430,11 @@ select:not([value=""]):disabled{opacity:.5;cursor:default}
 
 <dialog id="about"><form method="dialog"><button class="x" aria-label="Close">Close</button></form>
 <h2>About the data</h2>
-<p>Set your must-haves, rank what's left, save a shortlist and compare it. Then visit, and check schools and crime for the exact address. This map has no listings or price trends.</p>
+<p>Set your must-haves, rank what's left, save a shortlist and compare it. Then visit, and check schools and crime for the exact address. This map has no listings.</p>
 <h3>Neighborhoods tab: combined score</h3>
-<ul><li>Must-haves are yes-or-no limits: areas that miss one are faded, whatever their score. Tap a faded area to see what it misses. Areas with no figure for a must-have count as missing it. Typical home price is the Census median value from 2019–2023 surveys, which lags today's asking prices.</li>
+<ul><li>Must-haves are yes-or-no limits: areas that miss one are faded, whatever their score. Tap a faded area to see what it misses. Areas with no figure for a must-have count as missing it. </li>
+<li>Typical home price: the Census median value for each block group or tract (2019–2023 surveys)<span class="px" data-old="." data-now=", moved to {d} with the Zillow Home Value Index for its ZIP code. After the update, about half of ZIP codes come out within 5% of Zillow's own typical value and about nine in ten within 16%. It is an estimate for an area, not an appraisal, and doesn't separate houses from condos."></span> Price changes are Zillow's index for the ZIP code, so nearby areas can share one. Data provided by <a href="https://www.zillow.com/research/data/" target="_blank" rel="noopener">Zillow Research</a>; Zillow is not affiliated with this map.</li>
+<li>"Similar, but cheaper" lists areas at least 10% less expensive with zoned schools no more than 3 points lower, crime no more than 15% (or 2 per 1,000) higher and homeownership no more than 20 points lower. They also have to pass your other must-haves, and be within 20 miles or, once you add a work address, no more than 8 minutes farther from work. It does not compare home size, age or lot.</li>
 <li>Each measure is turned into a percentile within this 15-county metro, weighted by residents, and flipped where lower is better. The score is their average using your weights. The average resident sits at 50 on every measure, so a score is 50 plus or minus what each measure adds, which is what the bars on each card show. If a measure is missing, the score uses the rest, as long as they carry at least 60% of the weight.</li>
 <li>Income, poverty, education and homeownership rise and fall together, so they are averaged into one measure, "Income and education", instead of counting four times.</li>
 <li>Colors split the metro into fifths by residents: blue is the top fifth for your weights and orange the bottom fifth. The cutoffs move as you change the weights.</li>
@@ -463,7 +465,7 @@ select:not([value=""]):disabled{opacity:.5;cursor:default}
 <script>
 const FACT=[
  {k:'ec',w:'w-ec',label:'Income and education',fmt:v=>Math.round(v)+' / 100',dir:()=>1},
- {k:'hv',w:'w-hv',label:'Median home value',fmt:v=>'$'+Math.round(v/1000)+'k',dir:()=>document.getElementById('d-hv').value==='low'?-1:1},
+ {k:'hv',w:'w-hv',label:'Typical home price',fmt:v=>'$'+Math.round(v/1000)+'k',dir:()=>document.getElementById('d-hv').value==='low'?-1:1},
  {k:'sch',w:'w-sch',label:'Zoned school score',fmt:v=>v.toFixed(0)+' / 100',dir:()=>1},
  {k:'cr',w:'w-cr',label:'Crime / 1,000',fmt:v=>v.toFixed(1),dir:()=>-1},
  {k:'tx',w:'w-tx',label:'Property tax rate',fmt:v=>v.toFixed(1)+' mills',dir:()=>-1},
@@ -566,14 +568,14 @@ function favDraw(){$('favn').textContent=FAV.length?'('+FAV.length+')':'';$('cmp
 function cmpDraw(){score();const C=FAV.map((f,i)=>({f,i,t:favT(f)})).filter(x=>x.t),hp=(+$('mh-pmax').value||400)*1000,M=ML;
   const am=(k,n)=>[n,t=>t.am?t.am[k]:null,v=>Math.max(1,Math.round(v))+' min',-1],lv=(k,n)=>[n,t=>{const z=(t.z&&t.z[k]||[]).filter(x=>x[1]!=null),w=z.reduce((a,x)=>a+x[2],0);return w?z.reduce((a,x)=>a+x[1]*x[2],0)/w:null},v=>Math.round(v),1,t=>(t.z&&t.z[k]||[]).map(x=>shortName(x[0])).join(', ')];
   const R=[['Score',t=>t.s,v=>Math.round(v),1],...(M.length?[['Must-haves',t=>M.filter(m=>m.ok(t)).length,v=>v+' of '+M.length,1,t=>M.filter(m=>!m.ok(t)).map(m=>m.why(t)).join('; ')]]:[]),
-    ['Typical home',t=>t.hv,kfmt,$('d-hv').value==='low'?-1:0],['Tax on a '+kfmt(hp)+' home',t=>t.txr?Math.round(taxOn(t,hp)/50)*50:null,v=>'$'+v.toLocaleString()+'/yr',-1],
+    ['Typical home',t=>t.hv,kfmt,$('d-hv').value==='low'?-1:0],...(PR?[['Price change, past year',t=>t.g1,pct,0],['Price change, five years',t=>t.g5,pct,0]]:[]),['Tax on a '+kfmt(hp)+' home',t=>t.txr?Math.round(taxOn(t,hp)/50)*50:null,v=>'$'+v.toLocaleString()+'/yr',-1],
     ['Schools, average',t=>t.sch,v=>Math.round(v),1],lv('e','Elementary'),lv('m','Middle'),lv('h','High'),['Crime per 1,000',t=>t.cr,v=>v.toFixed(1),-1],
     ...(WORK.ready?WORK.places.map((p,i)=>['Commute'+(WORK.places.length>1?' '+(i+1):''),t=>t.cmp?t.cmp[i]??150:null,v=>v>=150?'2+ hours':v+' min',-1]):[]),
     am('g','Grocery'),am('p','Park'),am('u','Urgent care'),am('h','Hospital'),am('m','MARTA rail'),
     ['Median income',t=>t.inc,kfmt,0],["Bachelor's or higher",t=>t.ba,v=>Math.round(v)+'%',0],['Owner-occupied',t=>t.own,v=>Math.round(v)+'%',0]];
   $('cmp-b').innerHTML=`<div class="cmpw"><table><thead><tr><th></th>${C.map(({f,i,t})=>`<th scope="col"><span class="lt">${LET[i]}</span><b>${favName(f)}</b>${f.n?`<small>${nameOf(t)}</small>`:''}<div><button type="button" class="link" data-go="${i}">Map</button> · <button type="button" class="link" data-rm="${i}">Remove</button></div></th>`).join('')}</tr></thead><tbody>${
     R.map(([n,get,fmt,dir,sub])=>{const V=C.map(x=>get(x.t)),shown=V.map(v=>v==null?null:String(fmt(v))),ok=V.filter(v=>v!=null),b=dir&&ok.length>1&&new Set(shown.filter(v=>v!=null)).size>1?fmt(dir>0?Math.max(...ok):Math.min(...ok)):null;
-      return `<tr><th scope="row">${n}</th>${V.map((v,j)=>`<td${b!=null&&shown[j]===String(b)?' class="best"':''}>${v==null?'—':shown[j]}${sub&&sub(C[j].t)?`<small>${sub(C[j].t)}</small>`:''}</td>`).join('')}</tr>`}).join('')}</tbody></table></div><p class="hint">Green marks the best in each row. Prices, income, education and ownership are Census figures (2019–2023); tax is an estimate before local exemptions; drive times are off-peak except the commute. "Copy link to this view" shares this list.</p>`}
+      return `<tr><th scope="row">${n}</th>${V.map((v,j)=>`<td${b!=null&&shown[j]===String(b)?' class="best"':''}>${v==null?'—':shown[j]}${sub&&sub(C[j].t)?`<small>${sub(C[j].t)}</small>`:''}</td>`).join('')}</tr>`}).join('')}</tbody></table></div><p class="hint">Green marks the best in each row. ${PR?`Prices are Census values updated to ${asof()} with Zillow's index by ZIP code. Income`:'Prices, income'}, education and ownership are Census figures (2019–2023); tax is an estimate before local exemptions; drive times are off-peak except the commute. "Copy link to this view" shares this list.</p>`}
 function score(){const ws=weights(),all=ws.reduce((a,x)=>a+x.w,0);
   T.forEach(t=>{let sum=0,tw=0;for(const x of ws){const g=goodness(t,x);if(g!=null){sum+=x.w*g;tw+=x.w}}
     t.s=tw&&tw>=.6*all?sum/tw:null}); // a missing measure is left out if at least 60% of the weight remains
@@ -628,7 +630,7 @@ const sec=(k,title,body)=>body?`<details data-k="${k}"${OPEN.has(k)?' open':''}>
 // Georgia: assessed at 40% of market value; the statewide homestead exemption takes $2,000 off the assessed value for county and school taxes.
 const taxOn=(t,v)=>{const a=.4*v;return Math.max(0,a-2000)*t.txr[0]/1000+a*t.txr[1]/1000};
 const taxLine=t=>{if(!t.txr)return '';const m=t.tx,per=Math.round((taxOn(t,1e5+5000)-taxOn(t,5000))/10)*10;
-  const yr=t.hv?`<b>about $${(Math.round(taxOn(t,t.hv)/50)*50).toLocaleString()} a year</b> on a ${'$'+Math.round(t.hv/1000)+'k'} home`:'<b>median home value not available</b>';
+  const yr=t.hv?`<b>about $${(Math.round(taxOn(t,t.hv)/50)*50).toLocaleString()} a year</b> on a ${'$'+Math.round(t.hv/1000)+'k'} home`:'<b>typical home price not available</b>';
   return `<div class="tx"><b>Property tax</b> <span>(estimate, before local exemptions)</span><div>${yr}, or $${per.toLocaleString()} per $100k at ${m.toFixed(1)} mills (${t.txj}, 2025).</div></div>`};
 const amLine=t=>{const a=t.am;if(!a)return '';const f=v=>v==null?'2h+':Math.max(1,Math.round(v))+' min',it=[['Grocery',a.g],['Park',a.p],['Urgent care',a.u],['Hospital',a.h],['MARTA rail',a.m]];
   return `<div class="am"><b>Nearest by car</b> <span>(off-peak)</span><div>${it.map(([n,v])=>`<i>${n} <b>${f(v)}</b></i>`).join('')}</div></div>`};
@@ -668,7 +670,7 @@ function card(t){sel=t;const c=$('card');c.hidden=false;
   const crime=t.cs?`<div class="c">${t.cs.map(x=>`${x[0]}: ${x[2].toFixed(1)} per 1,000 (${/this tract/.test(x[0])?'2023–25 reports, scaled to the '+x[1]+' city rate':x[1]})${t.cs.length>1?' · '+x[3]+'% of area':''}`).join('<br>')}</div>`:'';
   const res=`<div class="c">${t.kid==null?'':`${Math.round(t.kid)}% under 18 · ${Math.round(t.sen)}% 65+ · `}${t.den==null?'':`${t.den.toLocaleString()} people per sq mi`}${t.dm&&t.dm.r?`<br>${RN.map((n,i)=>`${n} ${Math.round(t.dm.r[i])}%`).join(' · ')}${t.dm.fb==null?'':` · foreign-born ${Math.round(t.dm.fb)}%`}`:''}</div>`;
   const schools=`<div class="c">${t.zv||'2015–16'} zones · 2025 CCRPI score</div>${zs('e','Elementary')}${zs('m','Middle')}${zs('h','High')}`;
-  c.innerHTML=`${pinBox(t)}<button type="button" class="cx" aria-label="Deselect this area" title="Deselect (Esc)">✕</button><h3>${nameOf(t)}</h3><div class="c" style="margin:0">${t.sa?t.cl.join(' and '):t.c} County · ${t.p.toLocaleString()} residents</div>${dtLine(t)}${workLine(t)}${t.sa?`<div class="vert">${[['e','Elementary'],['m','Middle'],['h','High']].filter(([k])=>t.z[k]).map(([k,n])=>`<div><span>${n}</span>${t.z[k].map((x,j)=>`<button type="button" class="zn link" data-k="${k}" data-j="${j}" title="Show this zone on the map">${esc(shortName(x[0]).replace(/ (ES|MS|HS)$/,''))}</button> <b>${x[1]??'—'}</b>`).join('<br>')}</div>`).join('')}</div>`:''}${hero}${save}${mh}${whyBox(t)}${tiles}${simBox(t)}${taxLine(t)}${amLine(t)}${homes(t.zp,t.zp&&t.zp.length>1?'This area spans more than one ZIP code. Each link opens that ZIP on the site, which can reach beyond this area.':'Opens a search of this ZIP code on that site. The ZIP can reach beyond this area.')}${t.sa?'':sec('sch','Zoned schools',schools)}${sec('all','All numbers',`<table>${rows}</table>`)}${sec('cr','Where these numbers come from','<div>'+crime+`${t.sa?`<div class="hxn">Figures are averages across this area, weighted by where people live. Commute times are from the middle of where people live. ${t.n?'Newton County publishes no current elementary or middle school zones, so this area is one high school zone from 2015–16.':'School zones are 2026–27.'}${t.pls.length>1?' Residents live in '+t.pls.map(x=>x[0]+' ('+x[1]+'%)').join(', ')+'.':''}</div>`:''}${t.hex?`<div class="hxn">${((t.bgu?['Income, home value and other Census figures are this block group\'s own.','Census figures are this block group\'s own, except where its estimate is too uncertain and the tract\'s figure is used.','Census figures are the tract\'s; this block group\'s estimates are too uncertain.']:0)||['Income, home value and other Census figures are for this area\'s block group.','Census figures blend this area\'s block groups, using tract figures where a block group\'s estimate is too uncertain.','Census figures are for the whole tract; the block-group estimates here are too uncertain.'])[t.src]} Schools, crime agency, taxes and drive times are for this spot.${t.part?` This is part of a ${t.bgu?'block group':'hexagon'} cut along a school zone or city line.`:''}</div>`:''}`+'</div>')}${t.sa?'':sec('res',t.hex?'Who lives here (whole tract)':'Who lives here',res)}<a class="aerial" href="https://www.google.com/maps/@${t.la},${t.lo},16z/data=!3m1!1e3" target="_blank" rel="noopener">View aerial imagery ↗</a>`}
+  c.innerHTML=`${pinBox(t)}<button type="button" class="cx" aria-label="Deselect this area" title="Deselect (Esc)">✕</button><h3>${nameOf(t)}</h3><div class="c" style="margin:0">${t.sa?t.cl.join(' and '):t.c} County · ${t.p.toLocaleString()} residents</div>${dtLine(t)}${workLine(t)}${t.sa?`<div class="vert">${[['e','Elementary'],['m','Middle'],['h','High']].filter(([k])=>t.z[k]).map(([k,n])=>`<div><span>${n}</span>${t.z[k].map((x,j)=>`<button type="button" class="zn link" data-k="${k}" data-j="${j}" title="Show this zone on the map">${esc(shortName(x[0]).replace(/ (ES|MS|HS)$/,''))}</button> <b>${x[1]??'—'}</b>`).join('<br>')}</div>`).join('')}</div>`:''}${hero}${save}${mh}${whyBox(t)}${tiles}${MODE==='score'?trend(t):''}${simBox(t)}${taxLine(t)}${amLine(t)}${homes(t.zp,t.zp&&t.zp.length>1?'This area spans more than one ZIP code. Each link opens that ZIP on the site, which can reach beyond this area.':'Opens a search of this ZIP code on that site. The ZIP can reach beyond this area.')}${t.sa?'':sec('sch','Zoned schools',schools)}${sec('all','All numbers',`<table>${rows}</table>`)}${sec('cr','Where these numbers come from','<div>'+crime+`${t.sa?`<div class="hxn">Figures are averages across this area, weighted by where people live. Commute times are from the middle of where people live. ${t.n?'Newton County publishes no current elementary or middle school zones, so this area is one high school zone from 2015–16.':'School zones are 2026–27.'}${t.pls.length>1?' Residents live in '+t.pls.map(x=>x[0]+' ('+x[1]+'%)').join(', ')+'.':''}</div>`:''}${t.hex?`<div class="hxn">${((t.bgu?['Income and other Census figures are this block group\'s own.','Census figures are this block group\'s own, except where its estimate is too uncertain and the tract\'s figure is used.','Census figures are the tract\'s; this block group\'s estimates are too uncertain.']:0)||['Income and other Census figures are for this area\'s block group.','Census figures blend this area\'s block groups, using tract figures where a block group\'s estimate is too uncertain.','Census figures are for the whole tract; the block-group estimates here are too uncertain.'])[t.src]} Schools, crime agency, taxes and drive times are for this spot.${t.part?` This is part of a ${t.bgu?'block group':'hexagon'} cut along a school zone or city line.`:''}</div>`:''}`+'</div>')}${t.sa?'':sec('res',t.hex?'Who lives here (whole tract)':'Who lives here',res)}<a class="aerial" href="https://www.google.com/maps/@${t.la},${t.lo},16z/data=!3m1!1e3" target="_blank" rel="noopener">View aerial imagery ↗</a>`}
 function deselect(){
   if(MODE==='schools'){if(!sSel)return;if(sSel._pg)sSel._pg.setStyle(sSel.parts?cBase(sSel):{color:'#fff',weight:1});if(sSel.el)sSel.el.classList.remove('on');sSel=null;
     document.querySelectorAll('#stop li.sel').forEach(li=>li.classList.remove('sel'));
@@ -722,13 +724,22 @@ function mkLayer(t){const lyr=L.polygon(t.hex||t.sa?t.geo.map(p=>p.map(r=>r.map(
   return lyr}
 // --- hexagons (hex.json) and block groups (bg.json), both built by scripts/build_hex.py: choices on the
 // Neighborhoods tab (Layers > Areas), loaded only when chosen; tracts are used on every other tab.
+// --- current prices: Census home values moved to today with Zillow's index for each ZIP (prices.json, scripts/update_prices.py)
+let PR=null;
+const asof=()=>PR?new Date(PR.asof+'-15T12:00').toLocaleDateString('en-US',{month:'long',year:'numeric'}):'';
+function reprice(A){if(!PR)return A;A.forEach(t=>{const Z=t.zw||(t.zp||[]).map(z=>[z,1]);
+  const mean=i=>{let a=0,w=0;Z.forEach(([z,x])=>{const v=(PR.zips[z]||(i?[]:PR.metro))[i];if(v!=null){a+=v*x;w+=x}});return w?a/w:null},f=mean(0)||PR.metro[0];
+  if(t.hv!=null)t.hv=Math.round(t.hv*f/1000)*1000;if(t.hr)t.hr=t.hr.map(v=>Math.round(v*f/1000)*1000);t.g1=mean(1);t.g5=mean(2)});return A}
+function priceText(){document.querySelectorAll('.px').forEach(e=>e.textContent=PR?e.dataset.now.replace('{d}',asof()):e.dataset.old)}
+const pct=v=>v==null?'—':Math.abs(v)<.0005?'0%':(v>0?'+':'−')+Math.abs(v*100).toFixed(1)+'%';
+const trend=t=>PR&&t.g1!=null&&t.hv!=null?`<div class="trd"><span>Home prices here</span> <b>${pct(t.g1)}</b> in a year${t.g5==null?'':` · <b>${pct(t.g5)}</b> in five`}<small>Metro: ${pct(PR.metro[1])} and ${pct(PR.metro[2])}. ${(t.zw?t.zw.filter(z=>z[1]>=10).length:(t.zp||[]).length)>1?'Average of the ZIP codes here':'For the ZIP code'}, ${asof()}. Data: <a href="https://www.zillow.com/research/data/" target="_blank" rel="noopener">Zillow Home Value Index</a>.</small></div>`:'';
 let TR=[],HX=null,BGS=null,BGP=null,HXP=null,SA=null;
 // --- school areas (school.json, scripts/build_school.py): one area per elementary, middle and high school combination
 const lvl=(t,k)=>(t.z[k]||[]).map(x=>shortName(x[0])).join(' + ');
 function saBuild(d){return d.map(o=>({...o,sa:1,g:'s'+o.la+'_'+o.lo,c:o.c[0],cl:o.c,t:'',inc:o.inc==null?null:o.inc*100,hv:o.hv==null?null:o.hv*100,hr:o.hr&&o.hr.map(v=>v*100),
   pl:o.pl[0]?o.pl[0][0]:'',pls:o.pl,cs:o.ag,txr:o.tx,tx:o.tx[0]+o.tx[1],txj:o.tj.length>1?'average of '+o.tj.slice(0,3).map(x=>x[0]).join(', '):o.tj[0][0],am:{g:o.am[0],p:o.am[1],u:o.am[2],h:o.am[3],m:o.am[4]},
   zv:o.n?'2015–16':'2026–27',kid:null,sen:null,den:null,dm:null}))}
-function hexLoad(){if(HXP)return HXP;HXP=fetch('hex.json').then(r=>r.json()).then(d=>{HX=hexBuild(d);if(useSet()){setView();draw()}
+function hexLoad(){if(HXP)return HXP;HXP=fetch('hex.json').then(r=>r.json()).then(d=>{HX=reprice(hexBuild(d));if(useSet()){setView();draw()}
     if(ST.t&&ST.t[0]==='h'&&!sel){const t=HX.find(x=>x.g===ST.t);if(t&&T===HX){sel=t;draw()}}}).catch(e=>{HXP=null;console.warn('hexagons not loaded',e)});return HXP}
 function hexBuild(d){const G=d.grid,S=G.s,R3=Math.sqrt(3),c=d.cols,n=c.q.length,TG={},isBG=!!c.id,cnt={};TR.forEach(t=>TG[t.g]=t);
   if(isBG)c.id.forEach(g=>cnt[g]=(cnt[g]||0)+1);
@@ -783,13 +794,13 @@ function init(data){T=TR=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,mi
     WORK.places=parts.map((x,i)=>{const [la,lo]=x.split(',').map(Number);return {la,lo,label:labs[i]||'Work location'}}).filter(p=>p.la&&p.lo).slice(0,2);if(WORK.places.length)workCompute()}
   workList();dtUI();READY=true;
   if(ST.t&&ST.t[0]==='h'&&!ST.unit)$('unit').value='hex'; // links made before school areas
-  fetch('school.json').then(r=>r.json()).then(d=>{SA=saBuild(d);if(useSet()){setView();draw()}
+  fetch('school.json').then(r=>r.json()).then(d=>{SA=reprice(saBuild(d));if(useSet()){setView();draw()}
     if(ST.t&&ST.t[0]==='s'&&!sel){const t=SA.find(x=>x.g===ST.t);if(t&&T===SA){sel=t;draw()}}}).catch(e=>console.warn('school areas not loaded',e));
   if($('unit').value==='hex')hexLoad();
   if($('unit').value==='bg')bgLoad()}
 // Block groups download the first time they're chosen.
 function bgLoad(){if(BGP)return BGP;
-  BGP=fetch('bg.json').then(r=>r.json()).then(d=>{BGS=hexBuild(d);if(useSet()){setView();draw()}
+  BGP=fetch('bg.json').then(r=>r.json()).then(d=>{BGS=reprice(hexBuild(d));if(useSet()){setView();draw()}
     if(ST.t&&ST.t[0]==='b'&&!sel){const t=BGS.find(x=>x.g===ST.t);if(t&&T===BGS){sel=t;draw()}}}).catch(e=>{BGP=null;console.warn('block groups not loaded',e)});return BGP}
 function draw1(t){if(t.hidden){t.layer.setStyle({color:'#8e8e93',opacity:MODE==='score'?t.hex?.1:t.sa?.35:0:0,weight:1});return}if(t.hex){const z=map.getZoom()>=12.5;t.layer.setStyle({color:z?'#fff':t.layer.options.fillColor,weight:z?.4:1.6});return}t.layer.setStyle({color:'#fff',weight:BW()})}
 // hexagon borders only show when zoomed in; tract borders always
@@ -1216,7 +1227,7 @@ $('cmp').addEventListener('click',e=>{if(e.target===$('cmp')){$('cmp').close();r
 // --- about panel
 ['about-open','about-open2'].forEach(i=>$(i).addEventListener('click',()=>$('about').showModal()));
 $('about').addEventListener('click',e=>{if(e.target===$('about'))$('about').close()});
-fetch('tracts.json').then(r=>r.json()).then(d=>{d.forEach(t=>{if(t.tx){t.txr=t.tx;t.tx=t.tx[0]+t.tx[1]}});init(d)}).catch(e=>{$('msg').textContent='Could not load data: '+e.message});
+Promise.all([fetch('tracts.json').then(r=>r.json()),fetch('prices.json').then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,p])=>{PR=p;priceText();reprice(d);d.forEach(t=>{if(t.tx){t.txr=t.tx;t.tx=t.tx[0]+t.tx[1]}});init(d)}).catch(e=>{$('msg').textContent='Could not load data: '+e.message});
 </script>
 </body>
 </html>

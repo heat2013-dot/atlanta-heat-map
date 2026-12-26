@@ -211,7 +211,7 @@ def main(blocks_shp):
             "tx": [avg(lambda i: c["tx"][i][0], 2), avg(lambda i: c["tx"][i][1], 2)],
             "tj": [[H["juris"][x], round(100 * w)] for x, w in share(lambda i: c["tj"][i]) if w >= 0.02],
             "am": [avg(lambda i: c["am"][i][j], 0) for j in range(5)], "cv": avg(lambda i: c["cv"][i], 2),
-            "zp": [x for x, w in share(lambda i: c["zp"][i]) if w >= 0.1], "pl": [[x, round(100 * w)] for x, w in share(lambda i: c["pl"][i]) if w >= 0.1],
+            "zp": [x for x, w in share(lambda i: c["zp"][i]) if w >= 0.1], "zw": [[x, round(100 * w)] for x, w in share(lambda i: c["zp"][i]) if w >= 0.02], "pl": [[x, round(100 * w)] for x, w in share(lambda i: c["pl"][i]) if w >= 0.1],
         })
     (ROOT / "school.json").write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False))
     P = sorted(o["p"] for o in out)

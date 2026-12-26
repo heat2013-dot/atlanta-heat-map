@@ -32,6 +32,19 @@ School attendance zones: 2026–27 zones from [Georgia Civic Data](https://georg
 - **Colors**: cutoffs move so about a fifth of residents fall in each color.
 - **Shortlist** (`FAV`): up to 8 saved spots, kept in the browser and in the page link (`fav=`). They are stored as points, so they carry over between hexagons, block groups and tracts. A list opened from a link doesn't replace the browser's own list.
 
+## Home prices
+
+`prices.json` moves the Census home values (ACS 2019–2023) to the current month with the Zillow Home Value Index for each ZIP code, and holds the one- and five-year changes shown on cards. Refresh it any month (Zillow updates around the 16th):
+
+```bash
+curl -O https://files.zillowstatic.com/research/public_csvs/zhvi/Zip_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv
+python3 scripts/update_prices.py Zip_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv
+```
+
+Data provided by Zillow Research, free for public use with attribution; check Zillow's terms before any commercial use.
+
+"Similar, but cheaper" on area cards is `similar()` in `index.html`; its limits are in `SIM`.
+
 ## School areas
 
 The Neighborhoods tab draws `school.json`: one area per combination of elementary, middle and high school zone. Build it after `hex.json`, whose pieces supply the resident-weighted figures:
