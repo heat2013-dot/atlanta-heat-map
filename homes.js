@@ -18,6 +18,7 @@ const css=document.createElement('style');css.textContent=`
 body:not(.hs-tab) #hs,body:not(.hs-tab) #hs-where,body.hs-tab #rankbox,body.hs-tab:not(.hs-edit) #mhbox,body.hs-tab #mhbox>.mhn,body.hs-tab #match{display:none}
 body.hs-tab #card:not(:has(button)){display:none}#hs .two select{max-width:92px}#hs-ctl>.group{margin-bottom:0}#hs-wt{margin:0 14px 8px;font-size:13px}#hs-lh{align-items:center}#hs-sort{max-width:150px}#hs-key{display:flex;gap:6px;padding:10px 0}#hs-key input{flex:1;min-width:0;border:0;border-radius:9px;background:var(--fill);color:var(--ink);font:inherit;font-size:13.5px;padding:7px 11px}
 #hs-load,#hs-area{width:100%;border:0;border-radius:10px;padding:9px;margin:10px 0;font-weight:600;background:var(--acc);color:#fff}#hs-load:disabled,#hs-area:disabled{opacity:.5}#hs-area:not([hidden])+#hs-load{margin-top:0;background:var(--fill);color:var(--acc)}
+.leaflet-homes-pane canvas{pointer-events:none!important}.hs-near,.hs-near *{cursor:pointer!important}
 .hs-pin span{display:inline-block;transform:translate(-50%,-50%);background:#fff;color:#1d1d1f;font:600 11.5px/1 -apple-system,system-ui,sans-serif;padding:5px 7px;border-radius:999px;border:2px solid var(--c,#8e8e93);box-shadow:0 1px 4px rgba(0,0,0,.35);white-space:nowrap}
 .hs-pin.on span{background:#1d1d1f;color:#fff}.hs-pin{z-index:1}.hs-pin.on{z-index:9999!important}
 .hs-facts{font-size:14px;margin:4px 0 0}.hs-go{display:block;text-align:center;border-radius:10px;padding:9px;font-weight:600;font-size:14px;background:var(--acc);color:#fff;text-decoration:none;margin:0 0 8px}
@@ -173,10 +174,16 @@ function render(){if(!on()){SEL=null;if(map.hasLayer(layer))map.removeLayer(laye
   $('hs-list').innerHTML=SHOWN.slice(0,MORE).map(h=>`<li data-h="${esc(String(h.id))}" tabindex="0" role="button" class="${SEL===String(h.id)?'sel':''}"><div class="nm"><b>${full$(h.$)}${tags(h)}</b><span>${esc(facts(h))}</span><span>${esc(h.a||'Address not shown')}, ${esc(h.city||h.c||'')}</span></div><div class="sc">${h.s==null?'—':Math.round(h.s)}</div></li>`).join('')+(SHOWN.length>MORE?`<li data-more="1" role="button" tabindex="0"><div class="nm"><span>Show more</span></div></li>`:H.length&&!SHOWN.length?'<li><div class="nm"><span>No homes pass your limits.</span></div></li>':'');
   pins();if(SEL&&!sel){const h=find(SEL);if(h)homeCard(h);else SEL=null}}
 const find=id=>SHOWN.find(h=>String(h.id)===id)||H.find(h=>String(h.id)===id);
-function pins(){layer.clearLayers();if(!on())return;const b=map.getBounds().pad(.05),V=SHOWN.filter(h=>!h.gone&&b.contains([h.la,h.lo])),big=V.length<=70||map.getZoom()>=15;
+let DOTS=[]; // homes drawn as dots now
+function pins(){layer.clearLayers();DOTS=[];if(!on())return;const b=map.getBounds().pad(.05),V=SHOWN.filter(h=>!h.gone&&b.contains([h.la,h.lo])),big=V.length<=70||map.getZoom()>=15;
   V.forEach(h=>{const col=stepC(h.s==null?null:Math.round(h.s),SBR)||'#8e8e93',on=SEL===String(h.id),go=e=>{L.DomEvent.stop(e);if(!dtTake(e))open(String(h.id))};
     (big||on?L.marker([h.la,h.lo],{pane:'homes',icon:L.divIcon({className:'hs-pin'+(on?' on':''),html:`<span style="--c:${col}">${k$(h.$)}</span>`,iconSize:[0,0]}),title:h.a||'',riseOnHover:true,zIndexOffset:on?1000:0})
-      :L.circleMarker([h.la,h.lo],{pane:'homes',renderer:canvas,radius:5,weight:1.5,color:'#fff',fillColor:'#1d1d1f',fillOpacity:.9})).on('click',go).addTo(layer)})}
+      .on('click',go):(DOTS.push(h),L.circleMarker([h.la,h.lo],{pane:'homes',renderer:canvas,interactive:false,radius:5,weight:1.5,color:'#fff',fillColor:'#1d1d1f',fillOpacity:.9}))).addTo(layer)})}
+// The dots share one canvas over the whole map. It lets clicks through so areas stay clickable; a click close to a dot is caught here first
+{const C=map.getContainer(),hit=(e,r)=>{if(!DOTS.length||!e.target.closest('.leaflet-map-pane')&&e.target!==C||e.target.closest('.hs-pin,.leaflet-popup'))return null;const R=C.getBoundingClientRect(),x=e.clientX-R.x,y=e.clientY-R.y;let b=null,d=r*r;
+    for(const h of DOTS){const q=map.latLngToContainerPoint([h.la,h.lo]),v=(q.x-x)**2+(q.y-y)**2;if(v<d){d=v;b=h}}return b};
+  C.addEventListener('click',e=>{if(DRV.pick||map.dragging.moved())return;const h=hit(e,PHONE.matches?14:8);if(h){e.stopPropagation();e.preventDefault();open(String(h.id))}},true);
+  let last=0;C.addEventListener('mousemove',e=>{if(e.buttons||e.timeStamp-last<40)return;last=e.timeStamp;C.classList.toggle('hs-near',!DRV.pick&&!!hit(e,8))})}
 map.on('moveend',()=>{if(on()&&H.length)pins()});
 function open(id,fly){const h=find(id);if(!h)return;act();SEL=id;sel=null;draw();if(fly)map.setView([h.la,h.lo],Math.max(14,map.getZoom()));$('card').scrollTop=0}
 function homeCard(h){const star=!!STAR[h.id],row=(a,b)=>b==null||b===''?'':`<div class="hs-row"><span>${a}</span><b>${b}</b></div>`,sc=k=>(h.z&&h.z[k]||[]).map(x=>esc(shortName(x[0]))+' '+(x[1]??'—')).join('<br>'),miss=musts().filter(m=>!m.ok(h));
@@ -197,7 +204,6 @@ async function flood(h){const id=String(h.id);if(!FL.has(id))FL.set(id,fetch('ht
 $('hs-list').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;if(li.dataset.more){MORE+=50;render()}else if(li.dataset.h)open(li.dataset.h,true)});
 $('hs-list').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.target.click()}});
 $('card').addEventListener('click',e=>{if(!e.target.closest('#hs-star')||!SEL)return;const h=find(SEL);if(!h)return;if(STAR[h.id])delete STAR[h.id];else{const {area,z,vs,vn,cmp,...x}=h;STAR[h.id]={...x,z,at:Date.now()}}LS.set('star',STAR);render()});
-new MutationObserver(render).observe(document.body,{attributes:true,attributeFilter:['class']});
 window.HOMES={redraw(){if(sel)SEL=null;keepM();ui();render()},close(){if(!SEL)return false;SEL=null;$('card').innerHTML=pinBox(null)+CARD0;render();return true},_t:()=>({H,SHOWN,left,L0,areasOf})};
 // a set-up link can carry the home filters too: hs=beds:4,baths:2,type:singleFamily
 if(ST.hs){const S=Object.fromEntries(ST.hs.split(',').map(x=>x.split(':')));FK.forEach(k=>{const e=$('hs-'+k),v=S[k]||'';e.value=[...e.options].some(o=>o.value===v)?v:''});FK.forEach(k=>F[k]=$('hs-'+k).value);LS.set('f',F)}
