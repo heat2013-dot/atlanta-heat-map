@@ -3,7 +3,7 @@
 // that browser's storage; nothing here belongs in the repository. Shares index.html's functions and variables.
 (()=>{
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem('ahm-fs-'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('ahm-fs-'+k,JSON.stringify(v))}catch(e){}}};
-const API='https://zillow.realtyapi.io/search/bymapbounds',KEEP=10,TYPES={singleFamily:'House',townhome:'Townhome',condo:'Condo',multiFamily:'Multi-family',manufactured:'Manufactured',land:'Land',lot:'Land'};
+const API='https://zillow.realtyapi.io/search/bymapbounds',KEEP=10,on=()=>MODE==='score'&&HTAB,TYPES={singleFamily:'House',townhome:'Townhome',condo:'Condo',multiFamily:'Multi-family',manufactured:'Manufactured',land:'Land',lot:'Land'};
 LS.set('on',1);
 let KEY=LS.get('key',''),L0=LS.get('load',null),STAR=LS.get('star',{}),H=[],SEL=null,SHOWN=[],MORE=25,BUSY=false,left=LS.get('left',null),msg='',layer=L.layerGroup();
 map.createPane('homes').style.zIndex=460;const canvas=L.canvas({pane:'homes',padding:.3});
@@ -15,23 +15,49 @@ const css=document.createElement('style');css.textContent=`
 #hs-list .nm{flex:1;min-width:0}#hs-list .nm b{display:block;font-size:14.5px;font-weight:600}#hs-list .nm span{display:block;font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #hs-list .sc{font-weight:600;font-size:14px;color:var(--acc)}
 .hs-tag{display:inline-block;font-style:normal;font-size:11px;font-weight:600;border-radius:5px;padding:1px 5px;margin-left:5px;background:rgba(52,168,83,.16);color:#1f7a41}.hs-tag.gone{background:rgba(142,142,147,.25);color:var(--mute)}
-#hs-key{display:flex;gap:6px;padding:10px 0}#hs-key input{flex:1;min-width:0;border:0;border-radius:9px;background:var(--fill);color:var(--ink);font:inherit;font-size:13.5px;padding:7px 11px}
+body:not(.hs-tab) #hs,body:not(.hs-tab) #hs-where,body.hs-tab #rankbox,body.hs-tab:not(.hs-edit) #mhbox,body.hs-tab #mhbox>.mhn,body.hs-tab #match{display:none}
+body.hs-tab #card:not(:has(button)){display:none}#hs .two select{max-width:92px}#hs-ctl>.group{margin-bottom:0}#hs-wt{margin:0 14px 8px;font-size:13px}#hs-lh{align-items:center}#hs-sort{max-width:150px}#hs-key{display:flex;gap:6px;padding:10px 0}#hs-key input{flex:1;min-width:0;border:0;border-radius:9px;background:var(--fill);color:var(--ink);font:inherit;font-size:13.5px;padding:7px 11px}
 #hs-load,#hs-area{width:100%;border:0;border-radius:10px;padding:9px;margin:10px 0;font-weight:600;background:var(--acc);color:#fff}#hs-load:disabled,#hs-area:disabled{opacity:.5}#hs-area:not([hidden])+#hs-load{margin-top:0;background:var(--fill);color:var(--acc)}
 .hs-pin span{display:inline-block;transform:translate(-50%,-50%);background:#fff;color:#1d1d1f;font:600 11.5px/1 -apple-system,system-ui,sans-serif;padding:5px 7px;border-radius:999px;border:2px solid var(--c,#8e8e93);box-shadow:0 1px 4px rgba(0,0,0,.35);white-space:nowrap}
 .hs-pin.on span{background:#1d1d1f;color:#fff}.hs-pin{z-index:1}.hs-pin.on{z-index:9999!important}
 .hs-facts{font-size:14px;margin:4px 0 0}.hs-go{display:block;text-align:center;border-radius:10px;padding:9px;font-weight:600;font-size:14px;background:var(--acc);color:#fff;text-decoration:none;margin:0 0 8px}
 .hs-row{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:5px 0;border-top:.5px solid var(--line)}.hs-row span{color:var(--mute)}.hs-row b{font-weight:600;text-align:right}
 @media (prefers-color-scheme:dark){.hs-tag{color:#6fdc93}}@media (max-width:820px){#hs-key input{font-size:16px}}`;document.head.appendChild(css);
-const box=document.createElement('div');box.id='hs';
-box.innerHTML=`<h2 class="hrow"><span>Homes for sale <span id="hs-n"></span></span><button type="button" class="link" id="hs-off">Turn off</button></h2>
-<div class="group"><form id="hs-key"><input id="hs-k" type="password" placeholder="Paste your RealtyAPI key" aria-label="RealtyAPI key" autocomplete="off"><button class="primary">Save</button></form>
-<div id="hs-ctl"><button type="button" id="hs-area">Load homes in matching areas</button><button type="button" id="hs-load">Load homes in this view</button>
-<div class="sel"><label for="hs-beds">Bedrooms</label><select id="hs-beds"><option value="0">any</option>${[1,2,3,4,5].map(n=>`<option value="${n}">${n}+</option>`).join('')}</select></div>
-<div class="sel"><label for="hs-type">Type</label><select id="hs-type"><option value="">any</option><option value="singleFamily">houses</option><option value="townhome">townhomes</option><option value="condo">condos</option></select></div>
-<div class="sel"><label for="hs-sort">Sort by</label><select id="hs-sort"><option value="fit">best score</option><option value="new">newest</option><option value="price">lowest price</option><option value="value">lowest $/sq ft for its area</option><option value="star">saved homes only</option></select></div></div></div>
-<div class="hint" id="hs-msg" style="margin:6px 14px 0" aria-live="polite"></div><ol id="hs-list"></ol>`;
-$('favn').closest('h2').before(box);
-const F=LS.get('f',{});['beds','type','sort'].forEach(k=>{const e=$('hs-'+k);if(F[k]!=null)e.value=F[k];e.addEventListener('change',()=>{F[k]=e.value;LS.set('f',F);MORE=25;render()})});
+// what the home itself must have: [key, label, smallest choices, largest choices, value, how to show a choice]
+const num=n=>n.toLocaleString(),ac=v=>v===.25?'¼ acre':v===.5?'½ acre':v===.75?'¾ acre':v+(v===1?' acre':' acres');
+const FD=[['beds','Bedrooms',[1,2,3,4,5,6],[1,2,3,4,5,6],h=>h.b,String],['baths','Bathrooms',[1,2,3,4,5],null,h=>h.ba,String],['sf','Square feet',[750,1000,1250,1500,1750,2000,2500,3000,3500,4000,5000],[1000,1250,1500,1750,2000,2500,3000,3500,4000,5000,7500],h=>h.sf,num],
+  ['ac','Lot size',[.1,.25,.5,.75,1,2,5,10],[.25,.5,.75,1,2,5,10],h=>h.ac,ac],['yr','Year built',[1950,1960,1970,1980,1990,2000,2010,2015,2020,2025],null,h=>h.y,String]];
+const opt=(v,t)=>`<option value="${v}">${t}</option>`,box=document.createElement('div');box.id='hs';
+box.innerHTML=`<div id="hs-where"><h2 class="hrow"><span>Areas</span><button type="button" class="link" id="hs-edit" aria-expanded="false" aria-controls="mhbox">Change</button></h2><div class="hint" id="hs-wt"></div></div>
+<div id="hs-main"><form id="hs-key"><input id="hs-k" type="password" placeholder="Paste your RealtyAPI key" aria-label="RealtyAPI key" autocomplete="off"><button class="primary">Save</button></form>
+<div id="hs-ctl"><h2 class="hrow"><span>Home</span><button type="button" class="link" id="hs-clear" hidden>Clear</button></h2><div class="group">
+${FD.map(([k,n,lo,hi,,f])=>`<div class="sel"><label for="hs-${k}">${n}</label>${hi?`<span class="two"><select id="hs-${k}" aria-label="${n}, at least">${opt('','no min')}${lo.map(v=>opt(v,f(v)+(k==='beds'?'+':''))).join('')}</select><select id="hs-${k}x" aria-label="${n}, at most">${opt('','no max')}${hi.map(v=>opt(v,f(v))).join('')}</select></span>`:`<select id="hs-${k}">${opt('','any')}${lo.map(v=>opt(v,k==='yr'?v+' or newer':v+'+')).join('')}</select>`}</div>`).join('')}
+<div class="sel"><label for="hs-type">Type</label><select id="hs-type">${opt('','any')}${opt('singleFamily','houses')}${opt('townhome','townhomes')}${opt('condo','condos')}</select></div></div>
+<button type="button" id="hs-area">Load homes in matching areas</button><button type="button" id="hs-load">Load homes in this view</button></div>
+<div class="hint" id="hs-msg" style="margin:6px 14px 0" aria-live="polite"></div>
+<h2 class="hrow" id="hs-lh"><span>Homes for sale <span id="hs-n"></span></span><select id="hs-sort" aria-label="Sort homes by">${opt('fit','Best score')}${opt('new','Newest')}${opt('price','Lowest price')}${opt('value','Best $/sq ft for its area')}${opt('sf','Largest')}${opt('ac','Biggest lot')}${opt('star','Saved homes only')}</select></h2><ol id="hs-list"></ol>
+<p class="hint" style="margin:14px 14px 0"><button type="button" class="link" id="hs-off">Turn off homes for sale</button></p></div>`;
+$('mhbox').before(box.firstChild);$('mhbox').after(box);
+const tab=document.createElement('button');tab.dataset.mode='homes';tab.setAttribute('role','tab');tab.setAttribute('aria-selected','false');tab.tabIndex=-1;tab.textContent='Homes';
+{const n=document.querySelector('.tabs [data-mode=score]');n.textContent='Areas';n.after(tab)}
+tab.addEventListener('click',()=>{setMode('homes');if(PHONE.matches&&SHEET==='peek')setSheet('half')});
+$('hs-edit').addEventListener('click',()=>{document.body.classList.toggle('hs-edit');ui()});
+// the price limit is one setting shown in both tabs: with the home's own filters here, with the must-haves in Areas
+const priceRow=$('mh-pmin').closest('.sel'),mhG=priceRow.parentNode,seat=()=>{const g=on()?box.querySelector('.group'):mhG;if(priceRow.parentNode!==g)g.prepend(priceRow)};
+// ---- filters. They go to the service too, so a tighter search uses fewer requests; a looser one needs a new load
+const FK=FD.flatMap(d=>d[3]?[d[0],d[0]+'x']:[d[0]]).concat('type'),F=LS.get('f',{}),flt=()=>Object.fromEntries(FK.map(k=>[k,$('hs-'+k).value]));
+FK.concat('sort').forEach(k=>{const e=$('hs-'+k);if(F[k]&&[...e.options].some(o=>o.value===F[k]))e.value=F[k];e.addEventListener('change',()=>{
+  const p=k.endsWith('x')?k.slice(0,-1):k+'x',q=FK.includes(p)&&$('hs-'+p),[lo,hi]=k.endsWith('x')?[q,e]:[e,q];if(q&&lo.value&&hi.value&&+lo.value>+hi.value)q.value='';keepF()})});
+function keepF(){FK.concat('sort').forEach(k=>F[k]=$('hs-'+k).value);LS.set('f',F);MORE=25;ui();render()}
+$('hs-clear').addEventListener('click',()=>{FK.forEach(k=>$('hs-'+k).value='');const p=$('mh-pmin').value||$('mh-pmax').value;$('mh-pmin').value=$('mh-pmax').value='';keepF();if(p)draw()});
+// a home whose listing leaves a figure out does not pass a filter on it
+const fits=(h,f)=>FD.every(([k,,,hi,get])=>{const v=get(h),a=+f[k]||0,b=hi&&+f[k+'x']||0;return !a&&!b||v!=null&&v>0&&(!a||v>=a-1e-3)&&(!b||v<=b+1e-3)})&&(!f.type||h.k===f.type);
+const covers=(was,now)=>FD.every(([k,,,hi])=>(!+was[k]||+now[k]>=+was[k])&&(!hi||!+was[k+'x']||+now[k+'x']&&+now[k+'x']<=+was[k+'x']))&&(!was.type||was.type===now.type);
+const rg=r=>['min','max'].map(k=>+(new RegExp(k+':(\\d+)').exec(r||'')||[])[1]||0),coversR=(was,now)=>{const [a,b]=rg(was),[c,d]=rg(now);return (!a||c>=a)&&(!b||d&&d<=b)};
+// the same filters in the service's words
+function fq(f){const q={homeType:{singleFamily:'Houses',townhome:'Townhomes',condo:'Condos/Co-ops'}[f.type]||'Houses, Townhomes, Condos/Co-ops'},r=(a,b,m)=>[+a&&'min:'+Math.floor(a*m),+b&&'max:'+Math.ceil(b*m)].filter(Boolean).join(', ');
+  if(+f.beds)q.bed_min=Math.min(5,f.beds);if(+f.bedsx&&+f.bedsx<5)q.bed_max=f.bedsx;if(+f.baths)q.bathrooms=['','OnePlus','TwoPlus','ThreePlus','FourPlus'][Math.min(4,f.baths)];
+  if(+f.sf||+f.sfx)q.squareFeetRange=r(f.sf,f.sfx,1);if(+f.ac||+f.acx)q.lotSizeRange=r(f.ac,f.acx,43560);if(+f.yr)q.yearBuiltRange='min:'+f.yr;return q}
 
 // ---- loading listings: only when asked, plus once a day for the last view loaded
 const trim=r=>{const p=r.property;if(!p||!p.location||!p.price||!p.price.value)return null;const t=TYPES[p.propertyType]||'Home',lot=p.lotSizeWithUnit;if(t==='Land')return null;
@@ -39,8 +65,8 @@ const trim=r=>{const p=r.property;if(!p||!p.location||!p.price||!p.price.value)r
     ac:lot?lot.lotSizeUnit==='acres'?lot.lotSize:lot.lotSize/43560:null,k:p.propertyType,on:p.listingDateTimeOnZillow||null,d:p.daysOnZillow,ze:p.estimates&&p.estimates.zestimate,st:p.listing&&p.listing.marketingStatus,nc:!!(p.listing&&p.listing.listingSubType&&p.listing.listingSubType.isNewConstruction)}};
 // one page of results for a box; throws with a message people can read
 let cost=0;
-async function ask(b,range,page){if(low())throw Object.assign(new Error(`Stopped with ${left} of your free monthly requests left.`),{floor:true});
-  const q=new URLSearchParams({northLatitude:b[2],southLatitude:b[0],eastLongitude:b[3],westLongitude:b[1],listingStatus:'For_Sale',sortOrder:'Price_Low_to_High',homeType:'Houses, Townhomes, Condos/Co-ops',page});if(range)q.set('listPriceRange',range);
+async function ask(b,range,page,f){if(low())throw Object.assign(new Error(`Stopped with ${left} of your free monthly requests left.`),{floor:true});
+  const q=new URLSearchParams({northLatitude:b[2],southLatitude:b[0],eastLongitude:b[3],westLongitude:b[1],listingStatus:'For_Sale',sortOrder:'Price_Low_to_High',...fq(f),page});if(range)q.set('listPriceRange',range);
   const r=await fetch(API+'?'+q,{headers:{'x-realtyapi-key':KEY}}),c=r.headers.get('x-credits-remaining');cost++;if(c!=null&&c!==''){left=+c;LS.set('left',left);LS.set('leftAt',Date.now())}
   if(r.status===401||r.status===403)throw Object.assign(new Error('RealtyAPI did not accept this key.'),{lockout:true});
   if(r.status===402||r.status===429)throw new Error('Your free requests for this month are used up.');if(!r.ok)throw new Error('RealtyAPI had a problem ('+r.status+'). Try again later.');
@@ -48,26 +74,31 @@ async function ask(b,range,page){if(low())throw Object.assign(new Error(`Stopped
 // a count saved over a month ago says nothing about this month
 const low=()=>{if(left!=null&&Date.now()-LS.get('leftAt',Date.now())>31*864e5)left=null;return left!=null&&left<=KEEP};
 // the rest of a box after its first page. One search stops at 1,000 homes, so a fuller box goes on from the last price reached
-async function rest(b,range,d,add){const hi=(/max:(\d+)/.exec(range)||[])[1];let from=+(/min:(\d+)/.exec(range)||[])[1]||0;
-  for(let n=0;n<12;n++){let last=d;for(let p=2;p<=d.pages;p++){last=await ask(b,range,p);add(last)}
+async function rest(b,range,d,add,f){const hi=(/max:(\d+)/.exec(range)||[])[1];let from=+(/min:(\d+)/.exec(range)||[])[1]||0;
+  for(let n=0;n<12;n++){let last=d;for(let p=2;p<=d.pages;p++){last=await ask(b,range,p,f);add(last)}
     if(d.total<=1000)return true;const top=Math.max(0,...last.raw.map(x=>+(x.property&&x.property.price&&x.property.price.value)||0));if(top<=from)return false;
-    from=top;range='min:'+top+(hi?', max:'+hi:'');d=await ask(b,range,1);add(d)}
+    from=top;range='min:'+top+(hi?', max:'+hi:'');d=await ask(b,range,1,f);add(d)}
   return false}
-async function load(what,range,auto){if(BUSY||!KEY)return;BUSY=true;msg='';cost=0;ui();
-  const out=new Map(),{boxes,keep}=what,add=d=>d.raw.forEach(x=>{const h=trim(x);if(h&&(!keep||keep(h)))out.set(h.id,h)});let stop='',full=true,went=false;
+async function load(what,range,auto,f=flt()){if(BUSY||!KEY)return;BUSY=true;msg='';cost=0;ui();
+  const out=new Map(),{boxes,keep}=what,add=d=>d.raw.forEach(x=>{const h=trim(x);if(h&&fits(h,f)&&(!keep||keep(h)))out.set(h.id,h)});let stop='',full=true,went=false;
   const step=(i,n)=>{BUSY=n>1?`Loading… ${i} of ${n}`:true;ui()};
-  try{const F=[];for(const b of boxes){step(F.length+1,boxes.length);const d=await ask(b,range,1);went=true;add(d);F.push([b,d])}
+  try{const F=[];for(const b of boxes){step(F.length+1,boxes.length);const d=await ask(b,range,1,f);went=true;add(d);F.push([b,d])}
     const more=F.reduce((a,[,d])=>a+Math.max(0,Math.ceil(d.total/200)-1),0),homes=F.reduce((a,[,d])=>a+d.total,0);
-    if(left!=null&&more>left-KEEP)throw Object.assign(new Error(`Loading all of these would take about ${more} more requests and you have ${left} left. Tighten your must-haves or set a price limit.`),{cancel:true});
-    if(!auto&&more>15&&!confirm(`This search covers about ${homes.toLocaleString()} homes, before leaving out those outside your matching areas. Loading it takes about ${more} more requests${left!=null?` of the ${left} you have left this month`:''}. Load them all?\n\nA price limit makes it cheaper.`))throw Object.assign(new Error('Not loaded. Tighten your must-haves or set a price limit to use fewer requests.'),{cancel:true});
-    let i=0;for(const [b,d] of F){step(++i,F.length);if(!await rest(b,range,d,add))full=false}}
+    if(left!=null&&more>left-KEEP)throw Object.assign(new Error(`Loading all of these would take about ${more} more requests and you have ${left} left. Tighten your filters or set a price limit.`),{cancel:true});
+    if(!auto&&more>15&&!confirm(`This search covers about ${homes.toLocaleString()} homes, before leaving out those outside your matching areas. Loading it takes about ${more} more requests${left!=null?` of the ${left} you have left this month`:''}. Load them all?\n\nTighter filters or a price limit make it cheaper.`))throw Object.assign(new Error('Not loaded. Tighten your filters or set a price limit to use fewer requests.'),{cancel:true});
+    let i=0;for(const [b,d] of F){step(++i,F.length);if(!await rest(b,range,d,add,f))full=false}}
   catch(e){full=false;stop=e instanceof TypeError?'Could not reach RealtyAPI. Check your connection.':e.message;if(e.lockout){KEY='';LS.set('key','')}if(e.cancel||e.lockout)went=false}
-  if(went){L0={at:Date.now(),...what.save,range,homes:[...out.values()],full,cost};LS.set('load',L0);await build();if(!stop&&!full)stop='Some homes in the busiest places could not be loaded. Zoom in there to load them.';else if(stop)stop+=' This list is incomplete.'}
+  if(went){L0={at:Date.now(),...what.save,range,flt:f,homes:[...out.values()],full,cost};LS.set('load',L0);await build();if(!stop&&!full)stop='Some homes in the busiest places could not be loaded. Zoom in there to load them.';else if(stop)stop+=' This list is incomplete.'}
   msg=stop;BUSY=false;ui();render()}
 const viewOf=b=>({boxes:[b],save:{b}});
 // ---- homes in the areas that pass the must-haves. The service only searches boxes, so cover the areas with a few
 // tight ones, sized by how many people live there, and keep only homes inside a matching area.
 const SETS=()=>({sch:SA,hex:HX,bg:BGS,tract:TR}),areaKey=()=>['pmin','pmax','sch','cr','cm'].map(k=>k==='cm'&&!WORK.ready?'':$('mh-'+k).value).concat(WORK.ready&&$('mh-cm').value?[WORK.peak,...WORK.places.map(p=>p.la.toFixed(4)+','+p.lo.toFixed(4))].join(' '):'',$('cty').value,$('minscore').value,$('dt-hide').checked?$('dt-max').value:'').join('|');
+const cmNow=()=>WORK.ready&&+$('mh-cm').value?{m:+$('mh-cm').value,w:[WORK.peak,...WORK.places.map(p=>p.la.toFixed(4)+','+p.lo.toFixed(4))].join(' ')}:null;
+// does the last load already hold every home the current settings could show?
+let idS=null,idF=null;function covered(){if(!coversR(L0.range,range())||!covers(L0.flt||{},flt()))return false;if(!L0.ids)return true;if(areaKey()===L0.key)return true;
+  if(!musts().length||L0.unit!==$('unit').value)return false;const c=cmNow();if(L0.cm&&!(c&&c.w===L0.cm.w&&c.m<=L0.cm.m))return false;
+  if(idF!==L0){idF=L0;idS=new Set(L0.ids)}return T.every(t=>t.hidden||idS.has(t.g))}
 function areasOf(unit,ids,boxes){const S=SETS()[unit];if(!S)return null;const I=new Set(ids),A=S.filter(t=>I.has(t.g));if(!A.length)return null;
   const C=.01,X0=-85.7,Y0=32.7,W=270,H1=230,g=new Uint8Array(W*H1),put=(x,y)=>{const i=Math.floor((x-X0)/C),j=Math.floor((y-Y0)/C);if(i>=0&&j>=0&&i<W&&j<H1)g[j*W+i]=1},B=[];
   for(const t of A){let bb=[9e9,9e9,-9e9,-9e9];for(const p of t.geo){for(const r of p)for(let i=0,j=r.length-1;i<r.length;j=i++){const [x,y]=r[i],[u,v]=r[j],n=Math.ceil(Math.max(Math.abs(x-u),Math.abs(y-v))/C*3)||1;for(let k=0;k<n;k++)put(x+(u-x)*k/n,y+(v-y)*k/n);
@@ -85,7 +116,7 @@ function areasOf(unit,ids,boxes){const S=SETS()[unit];if(!S)return null;const I=
     for(let x=q[0];x<q[2];x++)t(fit(q[0],q[1],x,q[3]),fit(x+1,q[1],q[2],q[3]));for(let y=q[1];y<q[3];y++)t(fit(q[0],q[1],q[2],y),fit(q[0],y+1,q[2],q[3]));
     let r=[own,[q]];T2.sort((a,b)=>a[0]-b[0]).slice(0,performance.now()-t0>300?1:n>4?4:2).forEach(([,a,b])=>{const l=cut(a,n-1),m=cut(b,n-1);if(l[0]+m[0]<r[0])r=[l[0]+m[0],l[1].concat(m[1])]});memo.set(key,r);return r};
   const q=fit(0,0,W-1,H1-1);if(!q)return null;if(!boxes)boxes=cut(q,7)[1].map(q=>[Y0+q[1]*C,X0+q[0]*C,Y0+(q[3]+1)*C,X0+(q[2]+1)*C].map(v=>+v.toFixed(4)));
-  return {boxes,keep:h=>boxes.some(b=>inB(h,b))&&B.some(([b,t])=>h.lo>=b[0]&&h.lo<=b[2]&&h.la>=b[1]&&h.la<=b[3]&&t.geo.some(p=>pip(p,h.lo,h.la))),save:{unit,ids,boxes,key:areaKey()}}}
+  return {boxes,keep:h=>boxes.some(b=>inB(h,b))&&B.some(([b,t])=>h.lo>=b[0]&&h.lo<=b[2]&&h.la>=b[1]&&h.la<=b[3]&&t.geo.some(p=>pip(p,h.lo,h.la))),save:{unit,ids,boxes,key:areaKey(),cm:cmNow()}}}
 $('hs-area').addEventListener('click',async()=>{if(BUSY)return;BUSY=true;msg='';ui();let w=null,none=false;
   // the page may still be downloading the chosen kind of area
   try{await hexLoad();for(let i=0;i<100&&(!T.length||SETS()[$('unit').value]!==T||WORK.places.length&&!WORK.ready);i++)await new Promise(r=>setTimeout(r,200));
@@ -104,7 +135,7 @@ function rank(k,v){if(v==null)return null;if(!RK[k]){const A=T.filter(t=>t[k]!=n
   let lo=0,hi=A.length-1;while(hi-lo>1){const m=(lo+hi)>>1;A[m][0]<=v?lo=m:hi=m}const [a,ra]=A[lo],[b,rb]=A[hi];return b===a?ra:ra+(rb-ra)*(v-a)/(b-a)}
 const near=(L,la,lo)=>{let b=null,d=9;for(const t of L){const x=Math.hypot((t.lo-lo)*.83,t.la-la);if(x<d){d=x;b=t}}return d<.03?b:null};
 let LA=null; // the matching areas behind the current list
-async function build(){if(!L0){H=[];return}await hexLoad();if(!HX||!SA)return;LA=L0.ids?areasOf(L0.unit,L0.ids,L0.boxes):null;if(LA)LA.save.key=L0.key;
+async function build(){if(!L0){H=[];return}await hexLoad();if(!HX||!SA)return;LA=L0.ids?areasOf(L0.unit,L0.ids,L0.boxes):null;if(LA)Object.assign(LA.save,{key:L0.key,cm:L0.cm});
   H=L0.homes.map(h=>{const C=HX.filter(t=>Math.abs(t.la-h.la)<.012&&Math.abs(t.lo-h.lo)<.014),inn=C.find(t=>t.geo.some(p=>pip(p,h.lo,h.la))),pc=inn||near(C.length?C:HX,h.la,h.lo),ar=SA.find(t=>t.geo.some(p=>pip(p,h.lo,h.la)));
     if(!pc)return null; // outside the 15 counties
     const s=inn||!ar?pc:ar;return {...h,area:ar,hv:h.$,sch:s.sch,z:s.z,cr:pc.cr,tx:pc.tx,txr:pc.txr,txj:pc.txj,am:pc.am,cv:pc.cv,c0:pc.c,inc:pc.inc,pov:pc.pov,ba0:pc.ba,own:pc.own,home:1,c:pc.c,city:h.c}}).filter(Boolean);
@@ -123,27 +154,29 @@ const age=h=>h.on?Math.max(0,Math.floor((Date.now()-h.on)/864e5)):h.d;
 const tags=h=>(age(h)<=3?'<i class="hs-tag">New</i>':'')+(h.ch<0?`<i class="hs-tag">−${k$(-h.ch)}</i>`:'')+(h.gone?'<i class="hs-tag gone">Not in latest load</i>':'');
 const inB=(h,b)=>h.la>=b[0]&&h.la<=b[2]&&h.lo>=b[1]&&h.lo<=b[3];
 function pick(){const so=$('hs-sort').value;
-  if(so==='star'){const M=new Map(H.map(h=>[String(h.id),h]));return Object.entries(STAR).map(([id,h])=>M.get(id)||{...h,gone:!!(L0&&L0.full&&!L0.range&&L0.at>h.at&&(L0.b?inB(h,L0.b):L0.homes.length&&LA&&LA.keep(h)))})}
-  const mb=+$('hs-beds').value,ty=$('hs-type').value,M=musts();
-  const R=H.filter(h=>(!mb||h.b>=mb)&&(!ty||h.k===ty)&&M.every(m=>m.ok(h)));
-  return R.sort(so==='price'?(a,b)=>a.$-b.$:so==='new'?(a,b)=>age(a)-age(b):so==='value'?(a,b)=>(a.vs??9)-(b.vs??9):(a,b)=>(b.s??-1)-(a.s??-1))}
+  if(so==='star'){const M=new Map(H.map(h=>[String(h.id),h]));return Object.entries(STAR).map(([id,h])=>M.get(id)||{...h,gone:!!(L0&&L0.full&&!L0.range&&fits(h,L0.flt||{})&&L0.at>h.at&&(L0.b?inB(h,L0.b):L0.homes.length&&LA&&LA.keep(h)))})}
+  const f=flt(),M=musts(),R=H.filter(h=>fits(h,f)&&M.every(m=>m.ok(h)));
+  return R.sort(so==='price'?(a,b)=>a.$-b.$:so==='new'?(a,b)=>age(a)-age(b):so==='value'?(a,b)=>(a.vs??9)-(b.vs??9):so==='sf'?(a,b)=>(b.sf||0)-(a.sf||0):so==='ac'?(a,b)=>(b.ac||0)-(a.ac||0):(a,b)=>(b.s??-1)-(a.s??-1))}
 // days between automatic refreshes: daily for a small search, less often for a big one, to stay near 150 requests a month
 const every=()=>Math.max(20/24,(L0&&L0.cost||1)/5);
-function ui(){low();$('hs-key').hidden=!!KEY;$('hs-ctl').hidden=!KEY;const any=musts().length>0,nA=any&&T.length&&MODE==='score'?T.filter(t=>!t.hidden).length:0;
+function ui(){low();{const o=document.body.classList.contains('hs-edit');$('hs-edit').textContent=o?'Done':'Change';$('hs-edit').setAttribute('aria-expanded',o)}$('hs-key').hidden=!!KEY;$('hs-ctl').hidden=!KEY;const any=musts().length>0,nA=any&&T.length&&MODE==='score'?T.filter(t=>!t.hidden).length:0;
+  seat();$('hs-clear').hidden=!FK.some(k=>$('hs-'+k).value)&&!range();{const o=i=>{const e=$(i);return e.value?e.options[e.selectedIndex].text:''},a=o('mh-pmin'),b=o('mh-pmax');
+    const w=[a||b?a&&b?a+'–'+b:a?'over '+a:'under '+b:'',o('mh-sch')&&'schools '+o('mh-sch'),o('mh-cr')&&'crime '+o('mh-cr'),cmNow()&&'commute '+o('mh-cm'),o('cty'),+$('minscore').value&&'score '+$('minscore').value+'+'].filter(Boolean).join(', ');
+    $('hs-wt').textContent=any?`${nA?nA.toLocaleString()+' area'+(nA===1?'':'s')+' match':'No areas match'}${w?': '+w:''}.`:'Anywhere in the metro. Tap Change to set schools, crime, commute or county.'}
   $('hs-area').hidden=!any;$('hs-area').disabled=$('hs-load').disabled=!!BUSY;$('hs-load').textContent=BUSY?BUSY===true?'Loading…':BUSY:'Load homes in this view';$('hs-area').textContent=nA===1?'Load homes in the matching area':`Load homes in ${nA?'all '+nA.toLocaleString():'the'} matching areas`;
   const bits=[msg];if(!KEY)bits.push('Your key stays in this browser. It is sent only to RealtyAPI.');
-  else if(L0){const h=(Date.now()-L0.at)/36e5,r=range();bits.push(`Loaded ${h<1?'just now':h<24?Math.round(h)+' hours ago':Math.round(h/24)+' days ago'}.`);if(!BUSY&&(L0.ids?any&&areaKey()!==L0.key:r!==(L0.range||'')))bits.push(`Your ${L0.ids?'must-haves':'price limits'} changed since then, so load again to catch every match.`);if(L0.ids)bits.push(`Homes cover ${L0.ids.length===1?'the area':'the '+L0.ids.length.toLocaleString()+' areas'} that matched.${every()>1.5?` Refreshes itself about every ${Math.round(every())} days when you open the map.`:''}`)}
+  else if(L0){const h=(Date.now()-L0.at)/36e5;bits.push(`Loaded ${h<1?'just now':h<24?Math.round(h)+' hours ago':Math.round(h/24)+' days ago'}.`);if(!BUSY&&!covered())bits.push('Your limits are wider now, so load again to catch every match.');if(L0.ids)bits.push(`Homes cover ${L0.ids.length===1?'the area':'the '+L0.ids.length.toLocaleString()+' areas'} that matched.${every()>1.5?` Refreshes itself about every ${Math.round(every())} days when you open the map.`:''}`)}
   if(KEY&&left!=null)bits.push(`${left} free requests left this month.`);$('hs-msg').textContent=bits.filter(Boolean).join(' ')}
-function render(){if(MODE!=='score'){if(map.hasLayer(layer))map.removeLayer(layer);return}if(!map.hasLayer(layer))layer.addTo(map);
+function render(){if(!on()){SEL=null;if(map.hasLayer(layer))map.removeLayer(layer);return}if(!map.hasLayer(layer))layer.addTo(map);
   if(H.length&&SA)scoreAll();SHOWN=pick();$('hs-n').textContent=H.length||SHOWN.length?'('+SHOWN.length+($('hs-sort').value==='star'?' saved':H.length!==SHOWN.length?' of '+H.length:'')+')':'';
-  $('hs-list').innerHTML=SHOWN.slice(0,MORE).map(h=>`<li data-h="${esc(String(h.id))}" tabindex="0" role="button" class="${SEL===String(h.id)?'sel':''}"><div class="nm"><b>${full$(h.$)}${tags(h)}</b><span>${esc(facts(h))}</span><span>${esc(h.a||'Address not shown')}, ${esc(h.city||h.c||'')}</span></div><div class="sc">${h.s==null?'—':Math.round(h.s)}</div></li>`).join('')+(SHOWN.length>MORE?`<li data-more="1" role="button" tabindex="0"><div class="nm"><span>Show more</span></div></li>`:H.length&&!SHOWN.length?'<li><div class="nm"><span>No homes pass your must-haves and filters.</span></div></li>':'');
+  $('hs-list').innerHTML=SHOWN.slice(0,MORE).map(h=>`<li data-h="${esc(String(h.id))}" tabindex="0" role="button" class="${SEL===String(h.id)?'sel':''}"><div class="nm"><b>${full$(h.$)}${tags(h)}</b><span>${esc(facts(h))}</span><span>${esc(h.a||'Address not shown')}, ${esc(h.city||h.c||'')}</span></div><div class="sc">${h.s==null?'—':Math.round(h.s)}</div></li>`).join('')+(SHOWN.length>MORE?`<li data-more="1" role="button" tabindex="0"><div class="nm"><span>Show more</span></div></li>`:H.length&&!SHOWN.length?'<li><div class="nm"><span>No homes pass your limits.</span></div></li>':'');
   pins();if(SEL&&!sel){const h=find(SEL);if(h)homeCard(h);else SEL=null}}
 const find=id=>SHOWN.find(h=>String(h.id)===id)||H.find(h=>String(h.id)===id);
-function pins(){layer.clearLayers();if(MODE!=='score')return;const b=map.getBounds().pad(.05),V=SHOWN.filter(h=>!h.gone&&b.contains([h.la,h.lo])),big=V.length<=70||map.getZoom()>=15;
+function pins(){layer.clearLayers();if(!on())return;const b=map.getBounds().pad(.05),V=SHOWN.filter(h=>!h.gone&&b.contains([h.la,h.lo])),big=V.length<=70||map.getZoom()>=15;
   V.forEach(h=>{const col=stepC(h.s==null?null:Math.round(h.s),SBR)||'#8e8e93',on=SEL===String(h.id),go=e=>{L.DomEvent.stop(e);if(!dtTake(e))open(String(h.id))};
     (big||on?L.marker([h.la,h.lo],{pane:'homes',icon:L.divIcon({className:'hs-pin'+(on?' on':''),html:`<span style="--c:${col}">${k$(h.$)}</span>`,iconSize:[0,0]}),title:h.a||'',riseOnHover:true,zIndexOffset:on?1000:0})
       :L.circleMarker([h.la,h.lo],{pane:'homes',renderer:canvas,radius:5,weight:1.5,color:'#fff',fillColor:'#1d1d1f',fillOpacity:.9})).on('click',go).addTo(layer)})}
-map.on('moveend',()=>{if(MODE==='score'&&H.length)pins()});
+map.on('moveend',()=>{if(on()&&H.length)pins()});
 function open(id,fly){const h=find(id);if(!h)return;act();SEL=id;sel=null;draw();if(fly)map.setView([h.la,h.lo],Math.max(14,map.getZoom()));$('card').scrollTop=0}
 function homeCard(h){const star=!!STAR[h.id],row=(a,b)=>b==null||b===''?'':`<div class="hs-row"><span>${a}</span><b>${b}</b></div>`,sc=k=>(h.z&&h.z[k]||[]).map(x=>esc(shortName(x[0]))+' '+(x[1]??'—')).join('<br>'),miss=musts().filter(m=>!m.ok(h));
   const ask=h.ze?h.$/h.ze-1:null,cw=h.cmp&&h.cmp.map(m=>m==null?'2+ hours':m+' min').join(' + ');
@@ -165,5 +198,5 @@ $('hs-list').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.p
 $('card').addEventListener('click',e=>{if(!e.target.closest('#hs-star')||!SEL)return;const h=find(SEL);if(!h)return;if(STAR[h.id])delete STAR[h.id];else{const {area,z,vs,vn,cmp,...x}=h;STAR[h.id]={...x,z,at:Date.now()}}LS.set('star',STAR);render()});
 new MutationObserver(render).observe(document.body,{attributes:true,attributeFilter:['class']});
 window.HOMES={redraw(){if(sel)SEL=null;ui();render()},close(){if(!SEL)return false;SEL=null;$('card').innerHTML=pinBox(null)+CARD0;render();return true},_t:()=>({H,SHOWN,left,L0,areasOf})};
-ui();const ready=setInterval(async()=>{if(!SA||T===TR&&MODE==='score'&&$('unit').value!=='tract')return;clearInterval(ready);if(L0){await build();render();low();const w=L0.ids?LA:L0.b&&viewOf(L0.b);if(w&&KEY&&Date.now()-L0.at>every()*864e5&&(left==null||left-(L0.cost||1)>50))load(w,L0.range,true)}},200);
+if(ST.tab==='homes'||ST.homes==='1')setMode('homes');ui();const ready=setInterval(async()=>{if(!SA||T===TR&&MODE==='score'&&$('unit').value!=='tract')return;clearInterval(ready);if(L0){await build();render();low();const w=L0.ids?LA:L0.b&&viewOf(L0.b);if(w&&KEY&&Date.now()-L0.at>every()*864e5&&(left==null||left-(L0.cost||1)>50))load(w,L0.range,true,L0.flt||{})}},200);
 })();

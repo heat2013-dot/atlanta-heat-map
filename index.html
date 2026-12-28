@@ -350,7 +350,7 @@ select:not([value=""]):disabled{opacity:.5;cursor:default}
       <div class="hint" style="margin:6px 4px">For information only; never part of the score.</div>
     </div>
 
-    <div class="not-schools">
+    <div class="not-schools" id="mhbox">
     <h2 class="hrow"><span class="only-score">Must-haves</span><span class="not-score">Filter</span><button type="button" class="link only-score" id="mh-clear" hidden>Clear</button></h2>
     <div class="group">
     <div class="sel only-score"><label for="mh-pmax">Home price</label><span class="two"><select id="mh-pmin" aria-label="Lowest typical home price"><option value="" selected>no min</option><option value="200">$200k</option><option value="250">$250k</option><option value="300">$300k</option><option value="350">$350k</option><option value="400">$400k</option><option value="450">$450k</option><option value="500">$500k</option><option value="550">$550k</option><option value="600">$600k</option><option value="700">$700k</option><option value="800">$800k</option><option value="900">$900k</option><option value="1000">$1M</option><option value="1250">$1.25M</option></select><select id="mh-pmax" aria-label="Highest typical home price"><option value="" selected>no max</option><option value="200">$200k</option><option value="250">$250k</option><option value="300">$300k</option><option value="350">$350k</option><option value="400">$400k</option><option value="450">$450k</option><option value="500">$500k</option><option value="550">$550k</option><option value="600">$600k</option><option value="700">$700k</option><option value="800">$800k</option><option value="900">$900k</option><option value="1000">$1M</option><option value="1250">$1.25M</option></select></span></div>
@@ -369,7 +369,7 @@ select:not([value=""]):disabled{opacity:.5;cursor:default}
     <div class="hint only-score mhn"><span class="px" data-old="Home price is the Census median for 2019–2023; today's listings run higher." data-now="Home price is a typical home, estimated for {d}."></span> Areas stay if any typical part of them fits. Half the metro lives where crime is about 11 or less.</div>
     </div>
 
-    <div class="only-score">
+    <div class="only-score" id="rankbox">
     <h2>Rank by</h2>
     <div class="presets" id="presets" role="group" aria-label="Starting points"><button data-p="bal">Balanced</button><button data-p="sch">Schools</button><button data-p="aff">Affordable</button><button data-p="safe">Safety</button></div>
     <details class="group fine" id="fine"><summary>Fine-tune the score</summary>
@@ -812,7 +812,9 @@ FACT.forEach(F=>$(F.w).addEventListener('input',()=>{$('o-'+F.k).textContent=$(F
 ['d-hv','cty'].forEach(i=>$(i).addEventListener('change',draw));
 $('view').addEventListener('change',()=>{if(!T.length)return;setView();draw()});
 const CARD0=$('card').innerHTML;
-function setMode(m){MODE=m;document.body.className='m-'+m;if(T.length)useSet();document.querySelectorAll('.tabs button').forEach(b=>{const on=b.dataset.mode===m;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
+// the optional Homes tab (homes.js) is the score map with a different panel
+let HTAB=false;
+function setMode(m){HTAB=m==='homes'&&!!window.HOMES;if(m==='homes')m='score';MODE=m;document.body.className='m-'+m+(HTAB?' hs-tab':'');if(T.length)useSet();document.querySelectorAll('.tabs button').forEach(b=>{const on=b.dataset.mode===(HTAB?'homes':m);b.classList.toggle('on',on);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
   if(!T.length)return;
   if(m==='schools'){map.removeLayer(group);zDraw();SP=sDraw();$('card').innerHTML=pinBox(null)+'<h3>Click any school zone</h3><div class="c">Select a zone or a school\'s name to see its score.</div>'}
   else{if(!map.hasLayer(group))group.addTo(map);sClear();zDraw();if(sel)card(sel);else $('card').innerHTML=pinBox(null)+CARD0}
@@ -999,7 +1001,7 @@ const DEF={};CTRL.forEach(i=>DEF[i]=$(i).value);
 const ST=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
 let READY=false,SP=Promise.resolve(),saveT=null;
 function saveSoon(){if(!READY)return;clearTimeout(saveT);saveT=setTimeout(save,250)}
-function save(){const q=new URLSearchParams();if(MODE!=='score')q.set('tab',MODE);
+function save(){const q=new URLSearchParams();if(HTAB||MODE!=='score')q.set('tab',HTAB?'homes':MODE);
   CTRL.forEach(i=>{if($(i).value!==DEF[i])q.set(i,$(i).value)});if(sLevel!=='h')q.set('sl',sLevel);
   if(MODE==='schools'&&sSel)q.set('s',sSel.n);else if(MODE!=='schools'&&sel)q.set('t',sel.g);
   if(PIN){q.set('p',PIN.la.toFixed(5)+','+PIN.lo.toFixed(5));q.set('a',PIN.a)}
