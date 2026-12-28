@@ -47,7 +47,7 @@ Data provided by Zillow Research, free for public use with attribution; check Zi
 
 ## Homes for sale (private, optional)
 
-`homes.js` loads only in a browser where the map was opened once with `#homes=1`. It lists homes for sale in the current view through [RealtyAPI](https://www.realtyapi.io) with a key the person pastes in, and scores each one at its exact spot with its own price. The key, listings and saved homes stay in that browser's storage. Never commit a key or listing data. It is for personal use: RealtyAPI collects listings from other sites, so don't show them publicly.
+`homes.js` loads only in a browser where the map was opened once with `#homes=1`. It lists homes for sale in the current view, or in every area that passes the must-haves, through [RealtyAPI](https://www.realtyapi.io) with a key the person pastes in, and scores each one at its exact spot with its own price. The key, listings and saved homes stay in that browser's storage. Never commit a key or listing data. It is for personal use: RealtyAPI collects listings from other sites, so don't show them publicly.
 
 ## School areas
 
