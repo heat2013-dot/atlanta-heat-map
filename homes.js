@@ -47,7 +47,7 @@ $('hs-edit').addEventListener('click',()=>{document.body.classList.toggle('hs-ed
 const priceRow=$('mh-pmin').closest('.sel'),mhG=priceRow.parentNode,seat=()=>{const g=on()?box.querySelector('.group'):mhG;if(priceRow.parentNode!==g)g.prepend(priceRow)};
 // ---- filters. They go to the service too, so a tighter search uses fewer requests; a looser one needs a new load
 const FK=FD.flatMap(d=>d[3]?[d[0],d[0]+'x']:[d[0]]).concat('type'),F=LS.get('f',{}),flt=()=>Object.fromEntries(FK.map(k=>[k,$('hs-'+k).value]));
-FK.concat('sort').forEach(k=>{const e=$('hs-'+k);if(F[k]&&[...e.options].some(o=>o.value===F[k]))e.value=F[k];e.addEventListener('change',()=>{
+FK.concat('sort').forEach(k=>{const e=$('hs-'+k);e.value=F[k]&&[...e.options].some(o=>o.value===F[k])?F[k]:e.options[0].value;e.addEventListener('change',()=>{
   const p=k.endsWith('x')?k.slice(0,-1):k+'x',q=FK.includes(p)&&$('hs-'+p),[lo,hi]=k.endsWith('x')?[q,e]:[e,q];if(q&&lo.value&&hi.value&&+lo.value>+hi.value)q.value='';keepF()})});
 function keepF(){FK.concat('sort').forEach(k=>F[k]=$('hs-'+k).value);LS.set('f',F);MORE=25;ui();render()}
 $('hs-clear').addEventListener('click',()=>{FK.forEach(k=>$('hs-'+k).value='');const p=$('mh-pmin').value||$('mh-pmax').value;$('mh-pmin').value=$('mh-pmax').value='';keepF();if(p)draw()});
@@ -139,22 +139,31 @@ const near=(L,la,lo)=>{let b=null,d=9;for(const t of L){const x=Math.hypot((t.lo
 let LA=null; // the matching areas behind the current list
 // What a home takes from the hexagon it sits in. Kept in this browser with the list, so reopening the page doesn't need the
 // whole hexagon file (5 MB, and a lot of memory on a phone)
-const CK=['cr','tx','txr','txj','am','cv','c','inc','pov','ba','own','sch','z'];let PEND=!!L0,LOST=false;
-async function cells(){const r=await stash.get('homes-cells',60),d=r&&await r.json().catch(()=>null);if(d&&d.at===L0.at&&d.of.length===L0.homes.length)return d;
-  for(let n=0;!HX&&n<4;n++){if(n)await new Promise(r=>setTimeout(r,2500*n));await hexLoad()}if(!HX)return null;
-  const list=[],ix=new Map(),of=L0.homes.map(h=>{const C=HX.filter(t=>Math.abs(t.la-h.la)<.012&&Math.abs(t.lo-h.lo)<.014),inn=C.find(t=>t.geo.some(p=>pip(p,h.lo,h.la))),pc=inn||near(C.length?C:HX,h.la,h.lo);if(!pc)return -1;
+const CK=['cr','tx','txr','txj','am','cv','c','inc','pov','ba','own','sch','z'];let PEND=!!L0;
+const boxOf=t=>{if(!t._bx){let a=9e9,b=9e9,c=-9e9,d=-9e9;for(const p of t.geo)for(const [x,y] of p[0]){if(x<a)a=x;if(x>c)c=x;if(y<b)b=y;if(y>d)d=y}t._bx=[a,b,c,d]}return t._bx};
+const areaAt=h=>SA.find(t=>{const b=boxOf(t);return h.lo>=b[0]&&h.lo<=b[2]&&h.la>=b[1]&&h.la<=b[3]&&t.geo.some(p=>pip(p,h.lo,h.la))});
+async function saved(L){try{const r=await stash.get('homes-cells',60),d=r&&await soon(r.json(),4000);return d&&d.ar&&d.at===L.at&&d.of.length===L.homes.length?d:null}catch(e){return null}}
+async function cells(L){await hexLoad();if(!HX)return null;
+  const list=[],ix=new Map(),of=L.homes.map(h=>{const C=HX.filter(t=>Math.abs(t.la-h.la)<.012&&Math.abs(t.lo-h.lo)<.014),inn=C.find(t=>t.geo.some(p=>pip(p,h.lo,h.la))),pc=inn||near(C.length?C:HX,h.la,h.lo);if(!pc)return -1;
     if(!ix.has(pc)){ix.set(pc,list.length);list.push(Object.fromEntries(CK.map(k=>[k,pc[k]])))}return ix.get(pc)*2+(inn?1:0)});
-  if($('unit').value!=='hex'){HX=null;HXP=null}return {at:L0.at,of,list}}
-async function build(){if(!L0){H=[];return}PEND=true;LOST=false;const D=SA&&await cells();PEND=false;if(!D){LOST=true;return}LA=L0.ids?areasOf(L0.unit,L0.ids,L0.boxes):null;if(LA)Object.assign(LA.save,{key:L0.key,cm:L0.cm});
-  const fresh=!D.ar,byG=new Map(SA.map(t=>[t.g,t])),AR=L0.homes.map((h,i)=>D.ar&&(D.ar[i]?byG.get(D.ar[i]):0)||(D.ar&&!D.ar[i]?undefined:SA.find(t=>t.geo.some(p=>pip(p,h.lo,h.la)))));
-  H=L0.homes.map((h,i)=>{const k=D.of[i];if(k<0)return null; // outside the 15 counties
-    const pc=D.list[k>>1],inn=k&1,ar=AR[i];
-    const s=inn||!ar?pc:ar;return {...h,area:ar,hv:h.$,sch:s.sch,z:s.z,cr:pc.cr,tx:pc.tx,txr:pc.txr,txj:pc.txj,am:pc.am,cv:pc.cv,c0:pc.c,inc:pc.inc,pov:pc.pov,ba0:pc.ba,own:pc.own,home:1,c:pc.c,city:h.c}}).filter(Boolean);
-  // price per square foot against similar homes nearby in what was loaded
-  if(!fresh){const V=new Map(D.v);H.forEach(h=>{const v=V.get(h.id);h.vs=v?v[0]:null;if(v)h.vn=v[1]});return}
-  H.forEach(h=>{h.vs=null;if(!h.sf)return;const N=H.filter(x=>x!==h&&x.sf&&x.k===h.k&&x.sf>h.sf*.7&&x.sf<h.sf*1.4).map(x=>[miles(h,x),x.$/x.sf]).filter(x=>x[0]<=3).sort((a,b)=>a[0]-b[0]).slice(0,12).map(x=>x[1]).sort((a,b)=>a-b);
-    if(N.length>=5){const m=N.length>>1,med=N.length%2?N[m]:(N[m-1]+N[m])/2;h.vs=h.$/h.sf/med-1;h.vn=N.length}})
-  D.ar=AR.map(t=>t?t.g:0);D.v=H.filter(h=>h.vs!=null).map(h=>[h.id,[h.vs,h.vn]]);stash.put('homes-cells',JSON.stringify(D))}
+  if($('unit').value!=='hex'){HX=null;HXP=null}return {at:L.at,of,list}}
+// Put the list together. With nothing saved, show it at once with each home's area figures, then swap in the finer ones when the
+// hexagons have loaded; if they never do, the list still works.
+let bN=0;
+async function build(){const run=++bN,L=L0;if(!L){H=[];return}if(!SA){PEND=true;return}
+  try{LA=L.ids?areasOf(L.unit,L.ids,L.boxes):null;if(LA)Object.assign(LA.save,{key:L.key,cm:L.cm});
+    const byG=new Map(SA.map(t=>[t.g,t]));let D=await saved(L);if(run!==bN)return;let AR=D?D.ar.map(g=>g?byG.get(g):undefined):null;
+    if(!D){AR=L.homes.map(areaAt);make(L,AR,i=>AR[i]||near(SA,L.homes[i].la,L.homes[i].lo),()=>true);stats();PEND=false;ui();render();
+      D=await cells(L).catch(e=>{console.warn('finer figures not loaded',e);return null});if(!D||run!==bN)return}
+    make(L,AR,i=>D.of[i]<0?null:D.list[D.of[i]>>1],i=>D.of[i]&1);
+    if(D.v){const V=new Map(D.v);H.forEach(h=>{const v=V.get(h.id);h.vs=v?v[0]:null;if(v)h.vn=v[1]})}
+    else{stats();D.ar=AR.map(t=>t?t.g:0);D.v=H.filter(h=>h.vs!=null).map(h=>[h.id,[h.vs,h.vn]]);stash.put('homes-cells',JSON.stringify(D))}
+  }catch(e){console.error('homes list',e)}finally{if(run===bN)PEND=false}}
+function make(L,AR,cell,inside){H=L.homes.map((h,i)=>{const pc=cell(i);if(!pc)return null; // outside the 15 counties
+    const ar=AR[i],s=inside(i)||!ar?pc:ar;return {...h,area:ar,hv:h.$,sch:s.sch,z:s.z,cr:pc.cr,tx:pc.tx,txr:pc.txr,txj:pc.txj,am:pc.am,cv:pc.cv,c0:pc.c,inc:pc.inc,pov:pc.pov,ba0:pc.ba,own:pc.own,home:1,c:pc.c,city:h.c}}).filter(Boolean)}
+// price per square foot against similar homes nearby in what was loaded
+function stats(){H.forEach(h=>{h.vs=null;if(!h.sf)return;const N=H.filter(x=>x!==h&&x.sf&&x.k===h.k&&x.sf>h.sf*.7&&x.sf<h.sf*1.4).map(x=>[miles(h,x),x.$/x.sf]).filter(x=>x[0]<=3).sort((a,b)=>a[0]-b[0]).slice(0,12).map(x=>x[1]).sort((a,b)=>a-b);
+    if(N.length>=5){const m=N.length>>1,med=N.length%2?N[m]:(N[m-1]+N[m])/2;h.vs=h.$/h.sf/med-1;h.vn=N.length}})}
 function scoreAll(){RK={};const ws=weights(),all=ws.reduce((a,x)=>a+x.w,0);H.forEach(h=>{h.cmp=WORK.ready?WORK.grids.map(G=>gridAt(G,h.la,h.lo)):null;h.cm=h.cmp?h.cmp.reduce((a,m)=>a+(m==null?150:m),0):null;
   const P=PARTS.map(p=>[p,rank(p.k,p.k==='ba'?h.ba0:h[p.k])]).filter(x=>x[1]!=null).map(([p,r])=>p.up?r:100-r);h.ec=P.length>1?P.reduce((a,b)=>a+b)/P.length:null;
   let s=0,w=0;ws.forEach(x=>{h['r_'+x.F.k]=rank(x.F.k,h[x.F.k]);const g=goodness(h,x);if(g!=null){s+=g*x.w;w+=x.w}});h.s=w&&w>=.6*all?s/w:null})}
@@ -183,7 +192,7 @@ function ui(){low();if(msg===NONE&&T.some(t=>!t.hidden))msg='';{const o=document
   if(KEY&&left!=null)bits.push(`${left} free requests left this month.`);$('hs-msg').textContent=bits.filter(Boolean).join(' ')}
 function render(){if(!on()){SEL=null;if(map.hasLayer(layer))map.removeLayer(layer);return}if(!map.hasLayer(layer))layer.addTo(map);
   if(H.length&&SA)scoreAll();SHOWN=pick();$('hs-n').textContent=H.length||SHOWN.length?'('+SHOWN.length+($('hs-sort').value==='star'?' saved':H.length!==SHOWN.length?' of '+H.length:'')+')':'';
-  $('hs-list').innerHTML=SHOWN.slice(0,MORE).map(h=>`<li data-h="${esc(String(h.id))}" tabindex="0" role="button" class="${SEL===String(h.id)?'sel':''}"><div class="nm"><b>${full$(h.$)}${tags(h)}</b><span>${esc(facts(h))}</span><span>${esc(h.a||'Address not shown')}, ${esc(h.city||h.c||'')}</span></div><div class="sc">${h.s==null?'—':Math.round(h.s)}</div></li>`).join('')+(SHOWN.length>MORE?`<li data-more="1" role="button" tabindex="0"><div class="nm"><span>Show more</span></div></li>`:!SHOWN.length&&(L0||$('hs-sort').value==='star')?`<li><div class="nm"><span>${PEND?'Loading your homes…':LOST?'Your homes are saved, but the map data did not finish loading. Check your connection and reload the page.':$('hs-sort').value==='star'?'No saved homes yet. Open a home and tap ☆ to save it.':H.length?'No homes pass your limits.':'No homes for sale found there with these limits.'}</span></div></li>`:'');
+  $('hs-list').innerHTML=SHOWN.slice(0,MORE).map(h=>`<li data-h="${esc(String(h.id))}" tabindex="0" role="button" class="${SEL===String(h.id)?'sel':''}"><div class="nm"><b>${full$(h.$)}${tags(h)}</b><span>${esc(facts(h))}</span><span>${esc(h.a||'Address not shown')}, ${esc(h.city||h.c||'')}</span></div><div class="sc">${h.s==null?'—':Math.round(h.s)}</div></li>`).join('')+(SHOWN.length>MORE?`<li data-more="1" role="button" tabindex="0"><div class="nm"><span>Show more</span></div></li>`:!SHOWN.length&&(L0||$('hs-sort').value==='star')?`<li><div class="nm"><span>${SAX?'Your homes are saved, but the map data did not finish loading. Check your connection, then reload the page.':PEND?'Loading your homes…':$('hs-sort').value==='star'?'No saved homes yet. Open a home and tap ☆ to save it.':H.length?'No homes pass your limits.':'No homes for sale found there with these limits.'}</span></div></li>`:'');
   pins();if(SEL&&!sel){const h=find(SEL);if(h)homeCard(h);else SEL=null}}
 const find=id=>SHOWN.find(h=>String(h.id)===id)||H.find(h=>String(h.id)===id);
 let DOTS=[]; // homes drawn as dots now
@@ -222,5 +231,5 @@ let OPEN=null;try{OPEN=sessionStorage.getItem('ahm-open')}catch(e){}
 window.HOMES={redraw(){if(sel)SEL=null;ui();render()},close(){if(!SEL)return false;SEL=null;$('card').innerHTML=pinBox(null)+CARD0;render();return true},_t:()=>({H,SHOWN,left,L0,areasOf})};
 // a set-up link can carry the home filters too: hs=beds:4,baths:2,type:singleFamily
 if(ST.hs){const S=Object.fromEntries(ST.hs.split(',').map(x=>x.split(':')));FK.forEach(k=>{const e=$('hs-'+k),v=S[k]||'';e.value=[...e.options].some(o=>o.value===v)?v:''});FK.forEach(k=>F[k]=$('hs-'+k).value);LS.set('f',F)}
-if(ST.tab==='homes'||ST.homes==='1')setMode('homes');ui();const ready=setInterval(async()=>{if(!SA||T===TR&&MODE==='score'&&$('unit').value!=='tract')return;clearInterval(ready);if(L0){await build();render();low();if(HTAB&&!sel&&OPEN&&find(OPEN))open(OPEN);const w=L0.ids?LA:L0.b&&viewOf(L0.b);if(w&&KEY&&Date.now()-L0.at>every()*864e5&&(left==null||left-(L0.cost||1)>50))load(w,L0.range,true,L0.flt||{})}},200);
+if(ST.tab==='homes'||ST.homes==='1')setMode('homes');ui();const reopen=()=>{if(OPEN&&HTAB&&!sel&&!SEL&&find(OPEN)){const id=OPEN;OPEN=null;open(id)}};const ready=setInterval(async()=>{if(!SA)return;clearInterval(ready);if(L0){const b=build();const soonOpen=setInterval(()=>{if(H.length){clearInterval(soonOpen);reopen()}},100);await b;clearInterval(soonOpen);ui();render();low();reopen();const w=L0.ids?LA:L0.b&&viewOf(L0.b);if(w&&KEY&&Date.now()-L0.at>every()*864e5&&(left==null||left-(L0.cost||1)>50))load(w,L0.range,true,L0.flt||{})}},200);
 })();

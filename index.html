@@ -697,7 +697,7 @@ const SIGN={2:'<path d="M50 98C29 90 3 75 3 44 3 31 8 20 15 9c10 6 24 6 35-3 11 
   4:'<path d="M0 .3 52.400 0 47.600 6.900 57.400 11.400 64 22.700 77.300 33.100 86.200 42.800 88.400 51.600 94.300 62.200 100 64.100 94 70.600 88.300 83.500 87.400 92.500 76.900 89.900 73.700 100 71.100 95.600 15.500 92.400 10.500 82.200 11.800 74.500 9.700 68.100 11.500 61.700 8.800 46.100Z" fill="#fff" stroke="#111" stroke-width="7" stroke-linejoin="round" vector-effect="none"/>'};
 const roadSign=(n,s,small)=>`<div class="shd s${s}${small?' sm':''}${String(n).length>2?' w':''}" role="img" aria-label="${s===2?'Interstate':s===3?'US':'Georgia'} ${n}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${SIGN[s]}</svg><b>${n}</b></div>`;
 function refLoad(){map.createPane('ref').style.cssText='z-index:440;pointer-events:none';map.createPane('refm').style.cssText='z-index:460;pointer-events:none';
-  fetch('ref.json').then(r=>r.json()).then(d=>{const o={pane:'ref',interactive:false},lines=(c,st)=>L.polyline(c,{...o,...st});
+  grab('ref.json').then(d=>{const o={pane:'ref',interactive:false},lines=(c,st)=>L.polyline(c,{...o,...st});
     const co=L.layerGroup(),hw=L.layerGroup(),lab=L.layerGroup(),sh=L.layerGroup(),ar=L.layerGroup(),as=L.layerGroup();
     d.co.forEach(c=>{lines(c.c,{color:'#fff',weight:3.5,opacity:.75}).addTo(co);lines(c.c,{color:'#2b2f36',weight:1.3,opacity:.85,dashArray:'6 4'}).addTo(co);
       L.marker([c.la,c.lo],{pane:'refm',interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<div class="cnl">${c.n}</div>`,iconSize:[0,0]})}).addTo(lab)});
@@ -758,13 +758,22 @@ function reprice(A){if(!PR)return A;A.forEach(t=>{const Z=t.zw||(t.zp||[]).map(z
 function priceText(){document.querySelectorAll('.px').forEach(e=>e.textContent=PR?e.dataset.now.replace('{d}',asof()):e.dataset.old)}
 const pct=v=>v==null?'—':Math.abs(v)<.0005?'0%':(v>0?'+':'−')+Math.abs(v*100).toFixed(1)+'%';
 const trend=t=>PR&&t.g1!=null&&t.hv!=null?`<div class="trd"><span>Home prices here</span> <b>${pct(t.g1)}</b> in a year${t.g5==null?'':` · <b>${pct(t.g5)}</b> in five`}<small>Metro: ${pct(PR.metro[1])} and ${pct(PR.metro[2])}. ${(t.zw?t.zw.filter(z=>z[1]>=10).length:(t.zp||[]).length)>1?'Average of the ZIP codes here':'For the ZIP code'}, ${asof()}. Data: <a href="https://www.zillow.com/research/data/" target="_blank" rel="noopener">Zillow Home Value Index</a>.</small></div>`:'';
+// Download a data file. A phone that puts the page to sleep can leave a download hanging without ever failing, so each try has
+// a time limit, and downloads that were under way when the page went to sleep start over when it comes back.
+const GRABS=new Set();
+async function grab(u,as='json'){for(let n=0;;){const c=new AbortController(),g={c,slept:false};GRABS.add(g);let t=setTimeout(()=>c.abort(),[5,8,15,25][n]*1000); // time for an answer, then for the rest
+    try{const r=await fetch(u,{signal:c.signal});clearTimeout(t);if(!r.ok)throw new Error(u+' '+r.status);t=setTimeout(()=>c.abort(),[30,45,60,90][n]*1000);return await r[as]()}
+    catch(e){if(!g.slept&&++n>3)throw e}finally{clearTimeout(t);GRABS.delete(g)}
+    await new Promise(r=>setTimeout(r,n?400*3**(n-1):100))}}
+let sleptAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){sleptAt=Date.now();return}if(sleptAt&&Date.now()-sleptAt>2000)GRABS.forEach(g=>{g.slept=true;g.c.abort()});if(SAX)saLoad()});
+addEventListener('online',()=>{if(SAX)saLoad()});
 let TR=[],HX=null,BGS=null,BGP=null,HXP=null,SA=null;
 // --- school areas (school.json, scripts/build_school.py): one area per elementary, middle and high school combination
 const lvl=(t,k)=>(t.z[k]||[]).map(x=>shortName(x[0])).join(' + ');
 function saBuild(d){return d.map(o=>({...o,sa:1,g:'s'+o.la+'_'+o.lo,c:o.c[0],cl:o.c,t:'',inc:o.inc==null?null:o.inc*100,hv:o.hv==null?null:o.hv*100,hr:o.hr&&o.hr.map(v=>v*100),
   pl:o.pl[0]?o.pl[0][0]:'',pls:o.pl,cs:o.ag,txr:o.tx,tx:o.tx[0]+o.tx[1],txj:o.tj.length>1?'average of '+o.tj.slice(0,3).map(x=>x[0]).join(', '):o.tj[0][0],am:{g:o.am[0],p:o.am[1],u:o.am[2],h:o.am[3],m:o.am[4]},
   zv:o.n?'2015–16':'2026–27',kid:null,sen:null,den:null,dm:null}))}
-function hexLoad(){if(HXP)return HXP;HXP=fetch('hex.json').then(r=>r.json()).then(d=>{HX=reprice(hexBuild(d));if(useSet()){setView();draw()}
+function hexLoad(){if(HXP)return HXP;HXP=grab('hex.json').then(d=>{HX=reprice(hexBuild(d));if(useSet()){setView();draw()}
     if(ST.t&&ST.t[0]==='h'&&!sel){const t=HX.find(x=>x.g===ST.t);if(t&&T===HX){sel=t;draw()}}}).catch(e=>{HXP=null;console.warn('hexagons not loaded',e)});return HXP}
 function hexBuild(d){const G=d.grid,S=G.s,R3=Math.sqrt(3),c=d.cols,n=c.q.length,TG={},isBG=!!c.id,cnt={};TR.forEach(t=>TG[t.g]=t);
   if(isBG)c.id.forEach(g=>cnt[g]=(cnt[g]||0)+1);
@@ -821,13 +830,16 @@ function init(data){T=TR=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,mi
     WORK.places=parts.map((x,i)=>{const [la,lo]=x.split(',').map(Number);return {la,lo,label:labs[i]||'Work location'}}).filter(p=>p.la&&p.lo).slice(0,2);if(WORK.places.length)workCompute()}
   workList();dtUI();READY=true;
   if(ST.t&&ST.t[0]==='h'&&!ST.unit)$('unit').value='hex'; // links made before school areas
-  (SAF||fetch('school.json').then(r=>r.json())).then(d=>{SAF=null;SA=reprice(saBuild(d));if(useSet()){setView();draw()}
-    if(ST.t&&ST.t[0]==='s'&&!sel){const t=SA.find(x=>x.g===ST.t);if(t&&T===SA){sel=t;draw()}}}).catch(e=>console.warn('school areas not loaded',e));
+  saLoad();
   if($('unit').value==='hex')hexLoad();
   if($('unit').value==='bg')bgLoad()}
+// School areas. SAX: the download failed for good, so try again when the page is next opened or back online.
+let SAX=false;function saLoad(){const p=SAF||grab('school.json');SAF=null;SAX=false;
+  p.then(d=>{SA=reprice(saBuild(d));if(useSet()){setView();draw()}
+    if(ST.t&&ST.t[0]==='s'&&!sel){const t=SA.find(x=>x.g===ST.t);if(t&&T===SA){sel=t;draw()}}}).catch(e=>{SAX=true;console.warn('school areas not loaded',e);if(window.HOMES)HOMES.redraw()});}
 // Block groups download the first time they're chosen.
 function bgLoad(){if(BGP)return BGP;
-  BGP=fetch('bg.json').then(r=>r.json()).then(d=>{BGS=reprice(hexBuild(d));if(useSet()){setView();draw()}
+  BGP=grab('bg.json').then(d=>{BGS=reprice(hexBuild(d));if(useSet()){setView();draw()}
     if(ST.t&&ST.t[0]==='b'&&!sel){const t=BGS.find(x=>x.g===ST.t);if(t&&T===BGS){sel=t;draw()}}}).catch(e=>{BGP=null;console.warn('block groups not loaded',e)});return BGP}
 function draw1(t){if(t.hidden){t.layer.setStyle({color:'#8e8e93',opacity:MODE==='score'?t.hex?.1:t.sa?.35:0:0,weight:1});return}if(t.hex){const z=map.getZoom()>=12.5;t.layer.setStyle({color:z?'#fff':t.layer.options.fillColor,weight:z?.4:1.6});return}t.layer.setStyle({color:'#fff',weight:BW()})}
 // hexagon borders only show when zoomed in; tract borders always
@@ -956,7 +968,7 @@ $('top').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)ret
 const ZF={e:'es.json',m:'ms.json',h:'hs.json',c:'feeders.json'},ZP={},LVL={e:'elementary',m:'middle',h:'high',c:'combined'},BUSY=new Set();
 function busy(){const el=$('busy');if(!el)return;el.hidden=!BUSY.size;el.textContent='Loading '+[...BUSY].join(', ')+' school zones…'}
 function loadZ(k){if(ZC[k])return Promise.resolve(ZC[k]);if(!ZP[k]){BUSY.add(LVL[k]);busy();
-  ZP[k]=fetch(ZF[k]).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(Z=>ZC[k]=Z).finally(()=>{BUSY.delete(LVL[k]);busy()}).catch(e=>{delete ZP[k];throw e})}return ZP[k]}
+  ZP[k]=grab(ZF[k]).then(Z=>ZC[k]=Z).finally(()=>{BUSY.delete(LVL[k]);busy()}).catch(e=>{delete ZP[k];throw e})}return ZP[k]}
 const ZC={},ZMIN={e:12,m:11,h:10,c:99};
 let zLevel=$('zl').value,zLayer=null,zLab=null,zHi=null,zSel=null;
 const zLL=z=>z.geo.map(r=>r.map(c=>[c[1],c[0]]));
@@ -1022,7 +1034,8 @@ $('sform').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value
   .catch(()=>{$('smsg').textContent='Search is unavailable right now.'})});
 // --- shareable links: the view lives in the URL after #
 const CTRL=['mh-pmin','mh-pmax','mh-sch','mh-cr','mh-cm','w-ec','w-hv','d-hv','w-sch','w-cr','w-tx','w-cv','w-cm','bg','unit','rf','fl','op','zl','dt-max','dt-scale','cty','minscore','view','smin','cmin'];
-const DEF={};CTRL.forEach(i=>DEF[i]=$(i).value);
+// Defaults come from the page itself, not from what the controls show now: Safari puts back old positions when it restores a page
+const DEF={};CTRL.forEach(i=>{const e=$(i);DEF[i]=e.type==='hidden'?'':e.options?([...e.options].find(o=>o.defaultSelected)||e.options[0]).value:e.defaultValue;e.value=DEF[i]});$('dt-hide').checked=false;
 // A change made just before a reload doesn't reach the address in time, so this tab also keeps its last view for reloads
 const ST=Object.fromEntries(new URLSearchParams((()=>{try{if(performance.getEntriesByType('navigation')[0].type==='reload'&&!/[#&]homes=1/.test(location.hash))return sessionStorage.getItem('ahm-last')||location.hash.slice(1)}catch(e){}return location.hash.slice(1)})()));
 // The sliders, limits and work addresses are remembered in this browser. They win over the ones in the
@@ -1140,7 +1153,7 @@ const DRV={ready:false,net:null,from:null,peak:0,grid:null,pick:false,layer:null
 const DT_C=[33.749,-84.388],DT_BOX=[-85.25,33.15,-83.6,34.5],DT_DX=.0025,DT_DY=.002,ACCESS_MPS=6.7; // 15 mph to reach a road
 const DT_W=Math.ceil((DT_BOX[2]-DT_BOX[0])/DT_DX),DT_H=Math.ceil((DT_BOX[3]-DT_BOX[1])/DT_DY);
 async function dtLoad(){if(DRV.net)return DRV.net;
-  const r=await fetch('roads.bin.gz');if(!r.ok)throw new Error('roads '+r.status);let buf=new Uint8Array(await r.arrayBuffer());
+  let buf=new Uint8Array(await grab('roads.bin.gz','arrayBuffer'));
   if(buf[0]===0x1f&&buf[1]===0x8b)buf=new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   const dv=new DataView(buf.buffer,buf.byteOffset),N=dv.getUint32(0,true),E=dv.getUint32(4,true);let o=8;
   const rd=(T,n,sz)=>{const a=new T(n);for(let i=0;i<n;i++)a[i]=sz===4?(T===Int32Array?dv.getInt32(o+4*i,true):dv.getUint32(o+4*i,true)):sz===2?dv.getUint16(o+2*i,true):buf[o+i];o+=n*sz;return a};
@@ -1249,14 +1262,15 @@ const WORK={places:[],peak:1,grids:[],ready:false};
 function workMarks(){(WORK.mk||[]).forEach(m=>map.removeLayer(m));
   WORK.mk=WORK.places.map((p,i)=>L.marker([p.la,p.lo],{icon:L.divIcon({className:'wkm',html:'<span>'+(WORK.places.length>1?'W'+(i+1):'W')+'</span>',iconSize:[26,26]}),title:'Work: '+p.label,keyboard:false}).addTo(map))}
 // Finished work kept in this browser, so a phone that dropped the page from memory gets it back quickly when it reloads
-const stash={async get(k,days){try{const r=await(await caches.open('ahm-1')).match('/stash/'+k);if(!r||Date.now()-r.headers.get('x-at')>days*864e5)return null;return r}catch(e){return null}},
+const soon=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('slow')),ms))]);
+const stash={async get(k,days){try{const r=await soon(caches.open('ahm-1').then(c=>c.match('/stash/'+k)),2500);if(!r||Date.now()-r.headers.get('x-at')>days*864e5)return null;return r}catch(e){return null}},
   async put(k,b){try{await(await caches.open('ahm-1')).put('/stash/'+k,new Response(b,{headers:{'x-at':Date.now()}}))}catch(e){}},
   async drop(p){try{const c=await caches.open('ahm-1');for(const r of await c.keys())if(new URL(r.url).pathname.startsWith('/stash/'+p))await c.delete(r)}catch(e){}}};
 const GRID_V='1'; // raise this when roads.bin.gz is rebuilt
 async function workGrids(){const P=WORK.places.slice(),pk=WORK.peak,key=p=>`grid-${GRID_V}-${pk}-${p.la.toFixed(5)}-${p.lo.toFixed(5)}`;
-  const G=await Promise.all(P.map(async p=>{const r=await stash.get(key(p),30);if(!r)return null;const a=new Float32Array(await r.arrayBuffer());return a.length===DT_W*DT_H?a:null}).map(p=>p.catch(()=>null)));
+  const G=await Promise.all(P.map(async p=>{const r=await stash.get(key(p),30);if(!r)return null;const a=new Float32Array(await soon(r.arrayBuffer(),4000));return a.length===DT_W*DT_H?a:null}).map(p=>p.catch(()=>null)));
   if(G.every(Boolean))return G;await dtLoad();await new Promise(r=>setTimeout(r,20));
-  if(DRV.net)P.forEach((p,i)=>{if(!G[i])G[i]=dtGrid(p,pk)});await stash.drop('grid-');P.forEach((p,i)=>stash.put(key(p),G[i]));
+  if(DRV.net)P.forEach((p,i)=>{if(!G[i])G[i]=dtGrid(p,pk)});stash.drop('grid-').then(()=>P.forEach((p,i)=>stash.put(key(p),G[i])));
   if(PHONE.matches&&MODE!=='drive'&&!DRV.from)DRV.net=null; // the road network is big; it downloads again if needed
   return G}
 let workN=0;
@@ -1322,8 +1336,8 @@ $('cmp').addEventListener('click',e=>{if(e.target===$('cmp')){$('cmp').close();r
 // --- about panel
 ['about-open','about-open2'].forEach(i=>$(i).addEventListener('click',()=>$('about').showModal()));
 $('about').addEventListener('click',e=>{if(e.target===$('about'))$('about').close()});
-let SAF=fetch('school.json').then(r=>r.json());SAF.catch(()=>{});
-Promise.all([fetch('tracts.json').then(r=>r.json()),fetch('prices.json').then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,p])=>{PR=p;priceText();reprice(d);d.forEach(t=>{if(t.tx){t.txr=t.tx;t.tx=t.tx[0]+t.tx[1]}});init(d)}).catch(e=>{$('msg').textContent='Could not load data: '+e.message});
+let SAF=grab('school.json');SAF.catch(()=>{});
+Promise.all([grab('tracts.json'),grab('prices.json').catch(()=>null)]).then(([d,p])=>{PR=p;priceText();reprice(d);d.forEach(t=>{if(t.tx){t.txr=t.tx;t.tx=t.tx[0]+t.tx[1]}});init(d)}).catch(e=>{$('msg').textContent='Could not load data: '+e.message});
 </script>
 </body>
 </html>
