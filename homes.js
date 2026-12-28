@@ -84,8 +84,11 @@ function areasOf(unit,ids){const S=SETS()[unit];if(!S)return null;const I=new Se
     let r=[own,[q]];T2.sort((a,b)=>a[0]-b[0]).slice(0,performance.now()-t0>300?1:n>4?4:2).forEach(([,a,b])=>{const l=cut(a,n-1),m=cut(b,n-1);if(l[0]+m[0]<r[0])r=[l[0]+m[0],l[1].concat(m[1])]});memo.set(key,r);return r};
   const q=fit(0,0,W-1,H1-1);if(!q)return null;const boxes=cut(q,7)[1].map(q=>[Y0+q[1]*C,X0+q[0]*C,Y0+(q[3]+1)*C,X0+(q[2]+1)*C].map(v=>+v.toFixed(4)));
   return {boxes,keep:h=>B.some(([b,t])=>h.lo>=b[0]&&h.lo<=b[2]&&h.la>=b[1]&&h.la<=b[3]&&t.geo.some(p=>pip(p,h.lo,h.la))),save:{unit,ids,key:areaKey()}}}
-$('hs-area').addEventListener('click',async()=>{if(BUSY)return;const unit=$('unit').value,ids=T.filter(t=>!t.hidden).map(t=>t.g);if(!ids.length){msg='No areas match. Loosen a must-have.';ui();return}
-  BUSY=true;msg='';ui();let w=null;try{await hexLoad();w=areasOf(unit,ids)}catch(e){}BUSY=false;if(w)load(w,range());else{msg='Could not work out the matching areas. Try again.';ui()}});
+$('hs-area').addEventListener('click',async()=>{if(BUSY)return;BUSY=true;msg='';ui();let w=null,none=false;
+  // the page may still be downloading the chosen kind of area
+  try{await hexLoad();for(let i=0;i<100&&(!T.length||SETS()[$('unit').value]!==T);i++)await new Promise(r=>setTimeout(r,200));
+    const ids=T.filter(t=>!t.hidden).map(t=>t.g);none=!ids.length;w=areasOf($('unit').value,ids)}catch(e){}
+  BUSY=false;if(w)load(w,range());else{msg=none?'No areas match. Loosen a must-have.':'The map is still loading. Try again in a moment.';ui()}});
 const range=()=>{const a=+$('mh-pmin').value,b=+$('mh-pmax').value;return [a&&'min:'+a*1000,b&&'max:'+b*1000].filter(Boolean).join(', ')};
 $('hs-load').addEventListener('click',()=>{const b=map.getBounds();load(viewOf([b.getSouth(),b.getWest(),b.getNorth(),b.getEast()].map(v=>+v.toFixed(5))),range())});
 $('hs-key').addEventListener('submit',e=>{e.preventDefault();KEY=$('hs-k').value.trim();$('hs-k').value='';LS.set('key',KEY);msg='';ui()});
