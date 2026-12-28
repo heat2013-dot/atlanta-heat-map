@@ -605,7 +605,7 @@ function draw(){selMark();score();const SC=MODE==='score';if(SC)scoreLegend();
   $('top').innerHTML=top.map(t=>areaLi(t)).join('')||'<li class="none">No areas match. Loosen a must-have.</li>';
   $('topn').textContent=top.length?'(best '+top.length+(ML.length?' that match':'')+')':'';
   if(SC)matchLine();favDraw();
-  if(sel&&MODE!=='schools')card(sel);saveSoon()}
+  if(sel&&MODE!=='schools')card(sel);if(window.HOMES)HOMES.redraw();saveSoon()}
 const kfmt=v=>v==null?'—':v>=1e6?'$'+(v/1e6).toFixed(1)+'M':'$'+Math.round(v/1000)+'k';
 const areaSub=t=>`${WORK.ready&&t.cmp?t.cmp.map(m=>m==null?'2h+':m+' min').join(' + ')+' · ':''}${t.sa&&t.hr&&t.hr[1]>t.hr[0]*1.05?kfmt(t.hr[0])+'–'+kfmt(t.hr[1]).slice(1):kfmt(t.hv)} · schools ${t.sch==null?'—':Math.round(t.sch)} · crime ${t.cr==null?'—':Math.round(t.cr)}`;
 const saSub=t=>t.sa&&t.z.e?`<span class="sv">${lvl(t,'m')} · ${lvl(t,'h')}</span>`:'';
@@ -675,7 +675,7 @@ function deselect(){
   if(MODE==='schools'){if(!sSel)return;if(sSel._pg)sSel._pg.setStyle(sSel.parts?cBase(sSel):{color:'#fff',weight:1});if(sSel.el)sSel.el.classList.remove('on');sSel=null;
     document.querySelectorAll('#stop li.sel').forEach(li=>li.classList.remove('sel'));
     $('card').innerHTML=pinBox(null)+'<h3>Click any school zone</h3><div class="c">Select a zone or a school\'s name to see its score.</div>'}
-  else{if(!sel)return;const t=sel;sel=null;if(typeof zClear==='function')zClear();draw();draw1(t);$('card').innerHTML=pinBox(null)+CARD0}
+  else{if(!sel){if(window.HOMES&&HOMES.close()&&PHONE.matches)setSheet('peek');return}const t=sel;sel=null;if(typeof zClear==='function')zClear();draw();draw1(t);$('card').innerHTML=pinBox(null)+CARD0}
   userAct=0;saveSoon();if(PHONE.matches)setSheet('peek')}
 $('card').addEventListener('click',e=>{if(e.target.closest('.cx'))deselect()});
 $('card').addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.k)d.open?OPEN.add(d.dataset.k):OPEN.delete(d.dataset.k)},true);
@@ -786,6 +786,8 @@ function init(data){T=TR=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,mi
   [...new Set(T.map(t=>t.c))].sort().forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;$('cty').appendChild(o)});
   restore();presetMark();favInit();pctRanks();$('msg').remove();map.on('zoomend',()=>{zLabShow();sLabShow()});map.on('moveend',saveSoon);
   const done=setMode(MODE);
+  // an optional private layer (homes.js), only in a browser where #homes=1 has been opened
+  let hs=ST.homes==='1';try{hs=hs||localStorage.getItem('ahm-fs-on')}catch(e){}if(hs){const j=document.createElement('script');j.src='homes.js';document.head.appendChild(j)}
   if(ST.t){const t=T.find(x=>x.g===ST.t);if(t){sel=t;draw()}}
   if(ST.p){const [la,lo]=ST.p.split(',').map(Number);placePin(la,lo,ST.a||'Searched location',false)}
   if(ST.s)done.then(()=>{const z=sList().find(z=>z.n===ST.s&&z._pg);if(z)sPick(z)});

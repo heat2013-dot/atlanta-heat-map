@@ -45,6 +45,10 @@ Data provided by Zillow Research, free for public use with attribution; check Zi
 
 "Similar, but cheaper" on area cards is `similar()` in `index.html`; its limits are in `SIM`.
 
+## Homes for sale (private, optional)
+
+`homes.js` loads only in a browser where the map was opened once with `#homes=1`. It lists homes for sale in the current view through [RealtyAPI](https://www.realtyapi.io) with a key the person pastes in, and scores each one at its exact spot with its own price. The key, listings and saved homes stay in that browser's storage. Never commit a key or listing data. It is for personal use: RealtyAPI collects listings from other sites, so don't show them publicly.
+
 ## School areas
 
 The Neighborhoods tab draws `school.json`: one area per combination of elementary, middle and high school zone. Build it after `hex.json`, whose pieces supply the resident-weighted figures:
