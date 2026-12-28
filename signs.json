@@ -1,0 +1,1298 @@
+{
+ "GDOT--10155": {
+  "DeviceDescription": "I-285 NB before BoltonRd (MM 12.0)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.793476,
+  "Longitude": -84.48774,
+  "Name": "GDOT-DMS-0215",
+  "Roadway": "I-285"
+ },
+ "GDOT--10157": {
+  "DeviceDescription": "I-285 EB at NorthsideDr (MM 22.0)",
+  "DirectionOfTravel": "Eastbound",
+  "Latitude": 33.90535,
+  "Longitude": -84.43297,
+  "Name": "GDOT-DMS-0217",
+  "Roadway": "I-285"
+ },
+ "GDOT--10158": {
+  "DeviceDescription": "I-285 WB RoswellRd (MM 25.1)",
+  "DirectionOfTravel": "Westbound",
+  "Latitude": 33.91258,
+  "Longitude": -84.37825,
+  "Name": "GDOT-DMS-0978",
+  "Roadway": "I-285"
+ },
+ "GDOT--10160": {
+  "DeviceDescription": "I-285 WB at NPeachtreeRd (MM 30.0)",
+  "DirectionOfTravel": "Westbound",
+  "Latitude": 33.920197,
+  "Longitude": -84.29631,
+  "Name": "GDOT-DMS-0219",
+  "Roadway": "I-285"
+ },
+ "GDOT--10162": {
+  "DeviceDescription": "I-285 SB past  I-85 (MM 34.6)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 33.871178,
+  "Longitude": -84.24985,
+  "Name": "GDOT-DMS-0220",
+  "Roadway": "I-285"
+ },
+ "GDOT--12954": {
+  "DeviceDescription": "SR 400 NB before SR141 (MM 1.5)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.838814,
+  "Longitude": -84.35931,
+  "Name": "GDOT-DMS-0400",
+  "Roadway": "SR 400"
+ },
+ "GDOT--13368": {
+  "DeviceDescription": "I-20 WB before SR70 (MM 49.6)",
+  "DirectionOfTravel": "Westbound",
+  "Latitude": 33.76518,
+  "Longitude": -84.51566,
+  "Name": "GDOT-DMS-0054",
+  "Roadway": "I-20"
+ },
+ "GDOT--13370": {
+  "DeviceDescription": "I-20 WB past  SR5 (MM 34.9)",
+  "DirectionOfTravel": "Westbound",
+  "Latitude": 33.73003,
+  "Longitude": -84.75188,
+  "Name": "GDOT-DMS-0056",
+  "Roadway": "I-20"
+ },
+ "GDOT--13382": {
+  "DeviceDescription": "I-75 NB ACC PT 1 SPEED SIGN (MM 214.75)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.39687,
+  "Longitude": -84.14851,
+  "Name": "CMS-702",
+  "Roadway": "I-75"
+ },
+ "GDOT--13387": {
+  "DeviceDescription": "I-75 NB ACC PT 2 - SPEED SIGN (MM 218.1)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.429455,
+  "Longitude": -84.18372,
+  "Name": "CMS-707",
+  "Roadway": "I-75"
+ },
+ "GDOT--13402": {
+  "DeviceDescription": "I-75 SB ACC PT 7 SPEED SIGN (MM 229.14)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 33.553265,
+  "Longitude": -84.295715,
+  "Name": "CMS-728",
+  "Roadway": "I-75"
+ },
+ "GDOT--13407": {
+  "DeviceDescription": "I-675 SB ACC PT 6 - SPEED SIGN (MM 2.33)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 33.572826,
+  "Longitude": -84.276344,
+  "Name": "CMS-733",
+  "Roadway": "I-675"
+ },
+ "GDOT--15369": {
+  "DeviceDescription": "I-575 SB AT RABBIT HILL RD (MM 12.05)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 34.156128,
+  "Longitude": -84.511986,
+  "Name": "GDOT-CMS-881",
+  "Roadway": "I-575"
+ },
+ "GDOT--15532": {
+  "DeviceDescription": "I-75 SB PRIEST RD (MM 276.25)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 34.08054,
+  "Longitude": -84.63696,
+  "Name": "GDOT-CMS-849",
+  "Roadway": "I-75"
+ },
+ "GDOT--15608": {
+  "DeviceDescription": "I-75 NB BEFORE CHATT RIVER (MM 257.4)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.872803,
+  "Longitude": -84.44439,
+  "Name": "GDOT-CMS-802",
+  "Roadway": "I-75"
+ },
+ "GDOT--15611": {
+  "DeviceDescription": "I-285 NB AT PACES FERRY (MM 16.7)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.860767,
+  "Longitude": -84.480675,
+  "Name": "GDOT-CMS-810",
+  "Roadway": "I-285"
+ },
+ "GDOT--15612": {
+  "DeviceDescription": "I-285 WB AT NORTHSIDE DR (MM 21.82)",
+  "DirectionOfTravel": "Westbound",
+  "Latitude": 33.907223,
+  "Longitude": -84.4311,
+  "Name": "GDOT-CMS-817",
+  "Roadway": "I-285"
+ },
+ "GDOT--15978": {
+  "DeviceDescription": "I-85 SB past  HamiltonMillRd (MM 119.2)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 34.071125,
+  "Longitude": -83.92829,
+  "Name": "GDOT-DMS-0113",
+  "Roadway": "I-85"
+ },
+ "GDOT--15979": {
+  "DeviceDescription": "I-85 SB before HamiltonMillRd (MM 121.7)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 34.076927,
+  "Longitude": -83.895615,
+  "Name": "GDOT-DMS-0114",
+  "Roadway": "I-85"
+ },
+ "GDOT--15980": {
+  "DeviceDescription": "I-85 NB before SR20 (MM 114.1)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 34.053368,
+  "Longitude": -84.01132,
+  "Name": "GDOT-DMS-0112",
+  "Roadway": "I-85"
+ },
+ "GDOT--15981": {
+  "DeviceDescription": "I-85 SB before SR120 (MM 108.1)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 33.983604,
+  "Longitude": -84.08646,
+  "Name": "GDOT-DMS-0109",
+  "Roadway": "I-85"
+ },
+ "GDOT--15982": {
+  "DeviceDescription": "I-85 NB at SugarloafPkwy (MM 107.9)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.988613,
+  "Longitude": -84.083466,
+  "Name": "GDOT-DMS-0110",
+  "Roadway": "I-85"
+ },
+ "GDOT--46521": {
+  "DeviceDescription": "SR 22/US 80 EB before SR219 (MM 1.5)",
+  "DirectionOfTravel": "Eastbound",
+  "Latitude": 32.519276,
+  "Longitude": -84.99111,
+  "Name": "GDOT-DMS-0955",
+  "Roadway": "SR 22/US 80"
+ },
+ "GDOT--46569": {
+  "DeviceDescription": "SR 22 WB past  SchomburgRd (MM 6.5)",
+  "DirectionOfTravel": "Westbound",
+  "Latitude": 32.55493,
+  "Longitude": -84.91629,
+  "Name": "GDOT-DMS-0974",
+  "Roadway": "SR 22"
+ },
+ "GDOT--46570": {
+  "DeviceDescription": "SR 22 WB past  FlatRockRd (MM 9.4)",
+  "DirectionOfTravel": "Westbound",
+  "Latitude": 32.547066,
+  "Longitude": -84.872894,
+  "Name": "GDOT-DMS-0958",
+  "Roadway": "SR 22"
+ },
+ "GDOT--46644": {
+  "DeviceDescription": "I-85 NB past  SR211 (MM 127.5)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 34.102486,
+  "Longitude": -83.79061,
+  "Name": "GDOT-DMS-0301",
+  "Roadway": "I-85"
+ },
+ "GDOT--46645": {
+  "DeviceDescription": "I-85 SB past  SR53 (MM 128.6)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 34.11229,
+  "Longitude": -83.77751,
+  "Name": "GDOT-DMS-0302",
+  "Roadway": "I-85"
+ },
+ "GDOT--47653": {
+  "DeviceDescription": "US-41 NB Cumberland Pkwy (MM 0.5)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.873444,
+  "Longitude": -84.456345,
+  "Name": "GDOT-DMS-0962",
+  "Roadway": "US-41"
+ },
+ "GDOT--47654": {
+  "DeviceDescription": "I-575 SB Sixes Rd Ent Ramp (MM 11.15)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 34.145603,
+  "Longitude": -84.5184,
+  "Name": "GDOT-DMS-0937",
+  "Roadway": "I-575"
+ },
+ "GDOT--48098": {
+  "DeviceDescription": "I-85 NB before US129/SR11 (MM 136.0)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 34.143425,
+  "Longitude": -83.65813,
+  "Name": "GDOT-DMS-0303",
+  "Roadway": "I-85"
+ },
+ "GDOT--48104": {
+  "DeviceDescription": "I-85 SB past  SR11/US129 (MM 136.0)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 34.143925,
+  "Longitude": -83.65968,
+  "Name": "GDOT-DMS-0304",
+  "Roadway": "I-85"
+ },
+ "GDOT--48134": {
+  "DeviceDescription": "I-20 WB at GA/SCLine (MM 200.5)",
+  "DirectionOfTravel": "Westbound",
+  "Latitude": 33.524002,
+  "Longitude": -82.026405,
+  "Name": "GDOT-DMS-0924",
+  "Roadway": "I-20"
+ },
+ "GDOT--48135": {
+  "DeviceDescription": "I-520 SB at WrightsboroRd (MM 2.4)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 33.45966,
+  "Longitude": -82.079704,
+  "Name": "GDOT-DMS-0925",
+  "Roadway": "I-520"
+ },
+ "GDOT--48136": {
+  "DeviceDescription": "I-520 NB at GlennHillsRd (MM 4.8)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.428852,
+  "Longitude": -82.0643,
+  "Name": "GDOT-DMS-0926",
+  "Roadway": "I-520"
+ },
+ "GDOT--48138": {
+  "DeviceDescription": "I-20 EB at JimmieDyessPkwy (MM 194.2)",
+  "DirectionOfTravel": "Eastbound",
+  "Latitude": 33.484238,
+  "Longitude": -82.12272,
+  "Name": "GDOT-DMS-0923",
+  "Roadway": "I-20"
+ },
+ "GDOT--48223": {
+  "DeviceDescription": "I-95 NB at HorsestampChurchRd (MM 22.9)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 31.062765,
+  "Longitude": -81.63238,
+  "Name": "GDOT-DMS-1006",
+  "Roadway": "I-95"
+ },
+ "GDOT--48226": {
+  "DeviceDescription": "I-95 NB at BlytheIslandDr (MM 32.7)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 31.183859,
+  "Longitude": -81.54322,
+  "Name": "GDOT-DMS-1007",
+  "Roadway": "I-95"
+ },
+ "GDOT--48241": {
+  "DeviceDescription": "I-95 SB at SR144 (MM 90.7)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 31.969076,
+  "Longitude": -81.32021,
+  "Name": "GDOT-DMS-1009",
+  "Roadway": "I-95"
+ },
+ "GDOT--48251": {
+  "DeviceDescription": "I-95 SB at PineBarrenRd (MM 100.8)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 32.09391,
+  "Longitude": -81.23687,
+  "Name": "GDOT-DMS-1010",
+  "Roadway": "I-95"
+ },
+ "GDOT--48252": {
+  "DeviceDescription": "I-95 NB at PoolerPkwy (MM 104.3)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 32.150047,
+  "Longitude": -81.23869,
+  "Name": "GDOT-DMS-1011",
+  "Roadway": "I-95"
+ },
+ "GDOT--48254": {
+  "DeviceDescription": "I-95 SB at HarrietsBluffRd (MM 7.6)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 30.848633,
+  "Longitude": -81.67355,
+  "Name": "GDOT-DMS-1005",
+  "Roadway": "I-95"
+ },
+ "GDOT--48303": {
+  "DeviceDescription": "I-185 SB at HubbardRd (MM 12.4)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 32.57779,
+  "Longitude": -84.96193,
+  "Name": "GDOT-DMS-1003",
+  "Roadway": "I-185"
+ },
+ "GDOT--48304": {
+  "DeviceDescription": "I-185 NB at US27 (MM 41.5)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 32.95442,
+  "Longitude": -84.95621,
+  "Name": "GDOT-DMS-1004",
+  "Roadway": "I-185"
+ },
+ "GDOT--48395": {
+  "DeviceDescription": "I-75 NB past  Omega-EldoradoRd (MM 56.8)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 31.38533,
+  "Longitude": -83.49655,
+  "Name": "GDOT-DMS-1018",
+  "Roadway": "I-75"
+ },
+ "GDOT--48396": {
+  "DeviceDescription": "I-75 SB before BrightonRd (MM 66.5)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 31.515575,
+  "Longitude": -83.51617,
+  "Name": "GDOT-DMS-1019",
+  "Roadway": "I-75"
+ },
+ "GDOT--48397": {
+  "DeviceDescription": "I-85 NB US29 (MM 35.7)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.24931,
+  "Longitude": -84.805885,
+  "Name": "GDOT-DMS-0981",
+  "Roadway": "I-85"
+ },
+ "GDOT--48398": {
+  "DeviceDescription": "I-85 SB past SR54/SR100 (MM 27.8)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 33.15116,
+  "Longitude": -84.87535,
+  "Name": "GDOT-DMS-0980",
+  "Roadway": "I-85"
+ },
+ "GDOT--48399": {
+  "DeviceDescription": "I-85 NB before SR74/SenoiaRd (MM 59.2)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.52941,
+  "Longitude": -84.60797,
+  "Name": "GDOT-DMS-0982",
+  "Roadway": "I-85"
+ },
+ "GDOT--48400": {
+  "DeviceDescription": "I-85 SB past SR74/SenoiaRd (MM 59.0)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 33.52761,
+  "Longitude": -84.61316,
+  "Name": "GDOT-DMS-0983",
+  "Roadway": "I-85"
+ },
+ "GDOT--48419": {
+  "DeviceDescription": "I-85 SB before PlainviewRd (MM 141.6)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 34.195587,
+  "Longitude": -83.57725,
+  "Name": "GDOT-DMS-1012",
+  "Roadway": "I-85"
+ },
+ "GDOT--48420": {
+  "DeviceDescription": "I-85 SB before MaysvilleRd (MM 147.4)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 34.23664,
+  "Longitude": -83.490364,
+  "Name": "GDOT-DMS-1013",
+  "Roadway": "I-85"
+ },
+ "GDOT--48421": {
+  "DeviceDescription": "I-85 SB before ValentineIndustrialPkwy (MM 137.9)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 34.16259,
+  "Longitude": -83.630646,
+  "Name": "GDOT-DMS-1014",
+  "Roadway": "I-85"
+ },
+ "GDOT--48422": {
+  "DeviceDescription": "I-85 NB before US 82/DryPondRd (MM 139.7)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 34.177757,
+  "Longitude": -83.60665,
+  "Name": "GDOT-DMS-1015",
+  "Roadway": "I-85"
+ },
+ "GDOT--48423": {
+  "DeviceDescription": "I-85 NB before MaysvilleRd (MM 145.7)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 34.221874,
+  "Longitude": -83.51605,
+  "Name": "GDOT-DMS-1016",
+  "Roadway": "I-85"
+ },
+ "GDOT--48803": {
+  "DeviceDescription": "I-285 EB LongIslandDr (MM 24.8)",
+  "DirectionOfTravel": "Eastbound",
+  "Latitude": 33.912945,
+  "Longitude": -84.39183,
+  "Name": "GDOT-DMS-0977",
+  "Roadway": "I-285"
+ },
+ "GDOT--48988": {
+  "DeviceDescription": "I-75 SB US280 (MM 100.9)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 31.966335,
+  "Longitude": -83.752785,
+  "Name": "GDOT-DMS-1023",
+  "Roadway": "I-75"
+ },
+ "GDOT--50682": {
+  "DeviceDescription": "I-75 NB Old Allatoona Rd (MM 282.3)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 34.10815,
+  "Longitude": -84.72834,
+  "Name": "GDOT-DMS-1024",
+  "Roadway": "I-75"
+ },
+ "GDOT--50683": {
+  "DeviceDescription": "I-85 NB Welcome Center (MM 0.6)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 32.860954,
+  "Longitude": -85.171936,
+  "Name": "GDOT-DMS-1025",
+  "Roadway": "I-85"
+ },
+ "GDOT--51988": {
+  "DeviceDescription": "I-20 EB I-285 (MM 67.0)",
+  "DirectionOfTravel": "Eastbound",
+  "Latitude": 33.71487,
+  "Longitude": -84.24433,
+  "Name": "GDOT-DMS-1031",
+  "Roadway": "I-20"
+ },
+ "GDOT--51989": {
+  "DeviceDescription": "I-20 EB MillerRd (MM 69.8)",
+  "DirectionOfTravel": "Eastbound",
+  "Latitude": 33.704308,
+  "Longitude": -84.1966,
+  "Name": "GDOT-DMS-1032",
+  "Roadway": "I-20"
+ },
+ "GDOT--51990": {
+  "DeviceDescription": "I-20 WB MillerRd (MM 70.4)",
+  "DirectionOfTravel": "Westbound",
+  "Latitude": 33.702927,
+  "Longitude": -84.18668,
+  "Name": "GDOT-DMS-1033",
+  "Roadway": "I-20"
+ },
+ "GDOT--51991": {
+  "DeviceDescription": "I-20 WB FairingtonRd (MM 72.2)",
+  "DirectionOfTravel": "Westbound",
+  "Latitude": 33.703335,
+  "Longitude": -84.15527,
+  "Name": "GDOT-DMS-1034",
+  "Roadway": "I-20"
+ },
+ "GDOT--51992": {
+  "DeviceDescription": "I-285 NB GlenwoodRd (MM 49.9)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.730797,
+  "Longitude": -84.23113,
+  "Name": "GDOT-DMS-1035",
+  "Roadway": "I-285"
+ },
+ "GDOT--5433": {
+  "DeviceDescription": "I-16 WB before US23 (MM 7.0)",
+  "DirectionOfTravel": "Westbound",
+  "Latitude": 32.777493,
+  "Longitude": -83.5582,
+  "Name": "GDOT-DMS-0932",
+  "Roadway": "I-16"
+ },
+ "GDOT--5436": {
+  "DeviceDescription": "I-475 SB past  ZebulonRd (MM 8.0)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 32.865574,
+  "Longitude": -83.75355,
+  "Name": "GDOT-DMS-0936",
+  "Roadway": "I-475"
+ },
+ "GDOT--5437": {
+  "DeviceDescription": "WINDY HILL EB BEFORE COBBPKWY ",
+  "DirectionOfTravel": "Eastbound",
+  "Latitude": 33.896557,
+  "Longitude": -84.498215,
+  "Name": "COBB-DMS-0001",
+  "Roadway": "WINDY HILL"
+ },
+ "GDOT--5440": {
+  "DeviceDescription": "US 41 SB BEFORE BARRETTPKWY (MM 12.8)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 34.001495,
+  "Longitude": -84.59491,
+  "Name": "COBB-DMS-0004",
+  "Roadway": "US 41"
+ },
+ "GDOT--5441": {
+  "DeviceDescription": "I-75 NB before I-675 (MM 226.3)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.52945,
+  "Longitude": -84.256584,
+  "Name": "GDOT-DMS-0001",
+  "Roadway": "I-75"
+ },
+ "GDOT--5442": {
+  "DeviceDescription": "I-85 NB past  ShallowfordRd (MM 93.5)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.870728,
+  "Longitude": -84.28073,
+  "Name": "GDOT-DMS-0010",
+  "Roadway": "I-85"
+ },
+ "GDOT--5443": {
+  "DeviceDescription": "I-85 NB past  SR74 (MM 62.2)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.553,
+  "Longitude": -84.56089,
+  "Name": "GDOT-DMS-0100",
+  "Roadway": "I-85"
+ },
+ "GDOT--5445": {
+  "DeviceDescription": "I-85 NB at PleasantdaleRd (MM 96.5)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.90072,
+  "Longitude": -84.24483,
+  "Name": "GDOT-DMS-0102",
+  "Roadway": "I-85"
+ },
+ "GDOT--5446": {
+  "DeviceDescription": "I-85 SB past  FlatShoalsRd (MM 65.0)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 33.57697,
+  "Longitude": -84.52327,
+  "Name": "GDOT-DMS-0103",
+  "Roadway": "I-85"
+ },
+ "GDOT--5447": {
+  "DeviceDescription": "I-85 NB past  SR140 (MM 100.6)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.92105,
+  "Longitude": -84.19097,
+  "Name": "GDOT-DMS-0104",
+  "Roadway": "I-85"
+ },
+ "GDOT--5448": {
+  "DeviceDescription": "I-85 SB before SR378 (MM 103.0)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 33.942245,
+  "Longitude": -84.15108,
+  "Name": "GDOT-DMS-0105",
+  "Roadway": "I-85"
+ },
+ "GDOT--5449": {
+  "DeviceDescription": "SR 316 WB before I-85 (MM 0.9)",
+  "DirectionOfTravel": "Westbound",
+  "Latitude": 33.963,
+  "Longitude": -84.081985,
+  "Name": "GDOT-DMS-0106",
+  "Roadway": "SR 316"
+ },
+ "GDOT--5451": {
+  "DeviceDescription": "I-75 SB before WindyHillRd (MM 260.1)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 33.907684,
+  "Longitude": -84.47694,
+  "Name": "GDOT-DMS-0807",
+  "Roadway": "I-75"
+ },
+ "GDOT--5452": {
+  "DeviceDescription": "I-75 SB past  CumberlandBlvd (MM 256.5)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 33.8713,
+  "Longitude": -84.44409,
+  "Name": "GDOT-DMS-0012",
+  "Roadway": "I-75"
+ },
+ "GDOT--5453": {
+  "DeviceDescription": "I-75 SB before HowellMillRd (MM 252.9)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 33.817596,
+  "Longitude": -84.422356,
+  "Name": "GDOT-DMS-0013",
+  "Roadway": "I-75"
+ },
+ "GDOT--5454": {
+  "DeviceDescription": "75/85 SB at SR10/FreedomPkwy (MM 248.0)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 33.759525,
+  "Longitude": -84.37963,
+  "Name": "GDOT-DMS-0014",
+  "Roadway": "75/85"
+ },
+ "GDOT--5456": {
+  "DeviceDescription": "75/85 SB past  SR54 (MM 244.0)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 33.712288,
+  "Longitude": -84.401215,
+  "Name": "GDOT-DMS-0015",
+  "Roadway": "75/85"
+ },
+ "GDOT--5457": {
+  "DeviceDescription": "I-85 SB past  SR140 (MM 97.4)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 33.908257,
+  "Longitude": -84.231026,
+  "Name": "GDOT-DMS-0016",
+  "Roadway": "I-85"
+ },
+ "GDOT--5458": {
+  "DeviceDescription": "I-85 SB past  ShallowfordRd (MM 91.9)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 33.853275,
+  "Longitude": -84.29905,
+  "Name": "GDOT-DMS-0017",
+  "Roadway": "I-85"
+ },
+ "GDOT--5459": {
+  "DeviceDescription": "I-85 SB before I-75 (MM 86.0)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 33.80664,
+  "Longitude": -84.38104,
+  "Name": "GDOT-DMS-0018",
+  "Roadway": "I-85"
+ },
+ "GDOT--5460": {
+  "DeviceDescription": "SR 166 EB before US29 (MM 12.5)",
+  "DirectionOfTravel": "Eastbound",
+  "Latitude": 33.698685,
+  "Longitude": -84.43697,
+  "Name": "GDOT-DMS-0019",
+  "Roadway": "SR 166"
+ },
+ "GDOT--5461": {
+  "DeviceDescription": "I-75 NB before SR331 (MM 236.0)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.606388,
+  "Longitude": -84.39453,
+  "Name": "GDOT-DMS-0002",
+  "Roadway": "I-75"
+ },
+ "GDOT--5462": {
+  "DeviceDescription": "I-20 EB past  SR70 (MM 50.0)",
+  "DirectionOfTravel": "Eastbound",
+  "Latitude": 33.76538,
+  "Longitude": -84.51017,
+  "Name": "GDOT-DMS-0020",
+  "Roadway": "I-20"
+ },
+ "GDOT--5465": {
+  "DeviceDescription": "I-285 EB past  SR141 (MM 30.0)",
+  "DirectionOfTravel": "Eastbound",
+  "Latitude": 33.91132,
+  "Longitude": -84.28482,
+  "Name": "GDOT-DMS-0202",
+  "Roadway": "I-285"
+ },
+ "GDOT--5466": {
+  "DeviceDescription": "I-285 SB before US29 (MM 37.3)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 33.833675,
+  "Longitude": -84.25079,
+  "Name": "GDOT-DMS-0203",
+  "Roadway": "I-285"
+ },
+ "GDOT--5468": {
+  "DeviceDescription": "I-285 WB past  SR155 (MM 49.6)",
+  "DirectionOfTravel": "Westbound",
+  "Latitude": 33.694138,
+  "Longitude": -84.29076,
+  "Name": "GDOT-DMS-0205",
+  "Roadway": "I-285"
+ },
+ "GDOT--5473": {
+  "DeviceDescription": "I-285 NB past  SR6 (MM 2.9)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.66626,
+  "Longitude": -84.4976,
+  "Name": "GDOT-DMS-0210",
+  "Roadway": "I-285"
+ },
+ "GDOT--5475": {
+  "DeviceDescription": "I-285 NB past  US78 (MM 12.9)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.804512,
+  "Longitude": -84.49195,
+  "Name": "GDOT-DMS-0212",
+  "Roadway": "I-285"
+ },
+ "GDOT--5476": {
+  "DeviceDescription": "I-285 NB past  SAtlantaRd (MM 16.6)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.852173,
+  "Longitude": -84.48437,
+  "Name": "GDOT-DMS-0213",
+  "Roadway": "I-285"
+ },
+ "GDOT--5480": {
+  "DeviceDescription": "SR 400 SB before SidneyMarcusBlvd (MM 1.3)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 33.833843,
+  "Longitude": -84.35972,
+  "Name": "GDOT-DMS-0024",
+  "Roadway": "SR 400"
+ },
+ "GDOT--5482": {
+  "DeviceDescription": "I-285 EB past  SR139 (MM 59.9)",
+  "DirectionOfTravel": "Eastbound",
+  "Latitude": 33.61809,
+  "Longitude": -84.43439,
+  "Name": "GDOT-DMS-0244",
+  "Roadway": "I-285"
+ },
+ "GDOT--5483": {
+  "DeviceDescription": "I-285 EB before US23 (MM 53.9)",
+  "DirectionOfTravel": "Eastbound",
+  "Latitude": 33.662693,
+  "Longitude": -84.35229,
+  "Name": "GDOT-DMS-0246",
+  "Roadway": "I-285"
+ },
+ "GDOT--5485": {
+  "DeviceDescription": "I-285 NB past  SR10 (MM 40.3)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.790955,
+  "Longitude": -84.247215,
+  "Name": "GDOT-DMS-0248",
+  "Roadway": "I-285"
+ },
+ "GDOT--5486": {
+  "DeviceDescription": "I-285 NB before I-85 (MM 34.7)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.871067,
+  "Longitude": -84.2496,
+  "Name": "GDOT-DMS-0249",
+  "Roadway": "I-285"
+ },
+ "GDOT--5487": {
+  "DeviceDescription": "SR 400 SB before LenoxRd (MM 3.5)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 33.866386,
+  "Longitude": -84.36879,
+  "Name": "GDOT-DMS-0025",
+  "Roadway": "SR 400"
+ },
+ "GDOT--5489": {
+  "DeviceDescription": "I-285 WB past  RiversideDr (MM 22.5)",
+  "DirectionOfTravel": "Westbound",
+  "Latitude": 33.913986,
+  "Longitude": -84.42298,
+  "Name": "GDOT-DMS-0251",
+  "Roadway": "I-285"
+ },
+ "GDOT--5490": {
+  "DeviceDescription": "I-285 SB before SAtlantaRd (MM 16.6)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 33.85246,
+  "Longitude": -84.48456,
+  "Name": "GDOT-DMS-0252",
+  "Roadway": "I-285"
+ },
+ "GDOT--5493": {
+  "DeviceDescription": "I-285 SB past  SR154 (MM 3.3)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 33.670486,
+  "Longitude": -84.498276,
+  "Name": "GDOT-DMS-0255",
+  "Roadway": "I-285"
+ },
+ "GDOT--5498": {
+  "DeviceDescription": "I-75 NB before ClevelandAve (MM 240.0)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.66731,
+  "Longitude": -84.39701,
+  "Name": "GDOT-DMS-0003",
+  "Roadway": "I-75"
+ },
+ "GDOT--5506": {
+  "DeviceDescription": "75/85 NB at UniversityAve (MM 244.0)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.721027,
+  "Longitude": -84.39542,
+  "Name": "GDOT-DMS-0004",
+  "Roadway": "75/85"
+ },
+ "GDOT--5510": {
+  "DeviceDescription": "SR 400 SB past  NorthridgeRd (MM 11.1)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 33.97128,
+  "Longitude": -84.3474,
+  "Name": "GDOT-DMS-0403",
+  "Roadway": "SR 400"
+ },
+ "GDOT--5511": {
+  "DeviceDescription": "SR 400 SB past  MansellRd (MM 16.1)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 34.037235,
+  "Longitude": -84.31318,
+  "Name": "GDOT-DMS-0404",
+  "Roadway": "SR 400"
+ },
+ "GDOT--5512": {
+  "DeviceDescription": "SR 400 NB past  NorthridgeRd (MM 13.4)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 34.00143,
+  "Longitude": -84.33646,
+  "Name": "GDOT-DMS-0405",
+  "Roadway": "SR 400"
+ },
+ "GDOT--5513": {
+  "DeviceDescription": "SR 400 SB past  WindwardPkwy (MM 20.4)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 34.079334,
+  "Longitude": -84.26658,
+  "Name": "GDOT-DMS-0406",
+  "Roadway": "SR 400"
+ },
+ "GDOT--5514": {
+  "DeviceDescription": "SR 400 NB before KimballBridgeRd (MM 18.7)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 34.058136,
+  "Longitude": -84.278465,
+  "Name": "GDOT-DMS-0407",
+  "Roadway": "SR 400"
+ },
+ "GDOT--5515": {
+  "DeviceDescription": "SR 400 SB before McFarlandPkwy (MM 25.2)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 34.130283,
+  "Longitude": -84.21038,
+  "Name": "GDOT-DMS-0408",
+  "Roadway": "SR 400"
+ },
+ "GDOT--5517": {
+  "DeviceDescription": "I-75 NB past  SR280 (MM 261.3)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.925087,
+  "Longitude": -84.48654,
+  "Name": "GDOT-DMS-0042",
+  "Roadway": "I-75"
+ },
+ "GDOT--5518": {
+  "DeviceDescription": "I-75 SB before SR120A (MM 265.6)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 33.967937,
+  "Longitude": -84.52632,
+  "Name": "GDOT-DMS-0830",
+  "Roadway": "I-75"
+ },
+ "GDOT--5519": {
+  "DeviceDescription": "I-75 NB past  CantonRdConn (MM 267.2)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.98704,
+  "Longitude": -84.54447,
+  "Name": "GDOT-DMS-0044",
+  "Roadway": "I-75"
+ },
+ "GDOT--5520": {
+  "DeviceDescription": "I-75 SB past  ChastainRd (MM 272.1)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 34.046684,
+  "Longitude": -84.58394,
+  "Name": "GDOT-DMS-0045",
+  "Roadway": "I-75"
+ },
+ "GDOT--5521": {
+  "DeviceDescription": "I-75 NB past  WadeGreenRd (MM 273.1)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 34.056343,
+  "Longitude": -84.59735,
+  "Name": "GDOT-DMS-0046",
+  "Roadway": "I-75"
+ },
+ "GDOT--5523": {
+  "DeviceDescription": "I-75 SB before SR92 (MM 277.5)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 34.079605,
+  "Longitude": -84.66208,
+  "Name": "GDOT-DMS-0048",
+  "Roadway": "I-75"
+ },
+ "GDOT--5525": {
+  "DeviceDescription": "75/85 NB at TenthSt (MM 249.0)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.779594,
+  "Longitude": -84.390854,
+  "Name": "GDOT-DMS-0005",
+  "Roadway": "75/85"
+ },
+ "GDOT--5526": {
+  "DeviceDescription": "US 41 / NORTHSIDE DR SB past  I-75 (MM 3.0)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 33.799046,
+  "Longitude": -84.40785,
+  "Name": "GDOT-DMS-0050",
+  "Roadway": "US 41 / NORTHSIDE DR"
+ },
+ "GDOT--5527": {
+  "DeviceDescription": "I-575 NB past  BarrettPkwy (MM 2.0)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 34.02854,
+  "Longitude": -84.56049,
+  "Name": "GDOT-DMS-0051",
+  "Roadway": "I-575"
+ },
+ "GDOT--5528": {
+  "DeviceDescription": "I-575 SB CHASTAIN RD (MM 2.24)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 34.0285,
+  "Longitude": -84.56082,
+  "Name": "GDOT-CMS-052",
+  "Roadway": "I-575"
+ },
+ "GDOT--5531": {
+  "DeviceDescription": "I-575 SB HWY 92 (MM 6.3)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 34.077507,
+  "Longitude": -84.53914,
+  "Name": "GDOT-CMS-875",
+  "Roadway": "I-575"
+ },
+ "GDOT--5532": {
+  "DeviceDescription": "I-75 NB past  HowellMillRd (MM 252.6)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.813103,
+  "Longitude": -84.42031,
+  "Name": "GDOT-DMS-0006",
+  "Roadway": "I-75"
+ },
+ "GDOT--5534": {
+  "DeviceDescription": "I-20 WB past  SR155 (MM 63.9)",
+  "DirectionOfTravel": "Westbound",
+  "Latitude": 33.71246,
+  "Longitude": -84.28953,
+  "Name": "GDOT-DMS-0065",
+  "Roadway": "I-20"
+ },
+ "GDOT--5535": {
+  "DeviceDescription": "I-20 WB at JosephLoweryBlvd (MM 55.5)",
+  "DirectionOfTravel": "Westbound",
+  "Latitude": 33.741634,
+  "Longitude": -84.418564,
+  "Name": "GDOT-DMS-0066",
+  "Roadway": "I-20"
+ },
+ "GDOT--5536": {
+  "DeviceDescription": "I-20 WB before SR280 (MM 52.8)",
+  "DirectionOfTravel": "Westbound",
+  "Latitude": 33.752316,
+  "Longitude": -84.45987,
+  "Name": "GDOT-DMS-0067",
+  "Roadway": "I-20"
+ },
+ "GDOT--5538": {
+  "DeviceDescription": "I-20 EB before SR155 (MM 64.1)",
+  "DirectionOfTravel": "Eastbound",
+  "Latitude": 33.712166,
+  "Longitude": -84.286064,
+  "Name": "GDOT-DMS-0069",
+  "Roadway": "I-20"
+ },
+ "GDOT--5539": {
+  "DeviceDescription": "I-85 NB past  FlatShoalsRd (MM 66.7)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.59274,
+  "Longitude": -84.50019,
+  "Name": "GDOT-DMS-0007",
+  "Roadway": "I-85"
+ },
+ "GDOT--5540": {
+  "DeviceDescription": "I-75 SB before US41 (MM 236.0)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 33.603664,
+  "Longitude": -84.39339,
+  "Name": "GDOT-DMS-0071",
+  "Roadway": "I-75"
+ },
+ "GDOT--5542": {
+  "DeviceDescription": "I-75 SB past  MtZionBlvd (MM 229.1)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 33.55549,
+  "Longitude": -84.30218,
+  "Name": "GDOT-DMS-0073",
+  "Roadway": "I-75"
+ },
+ "GDOT--5543": {
+  "DeviceDescription": "I-75 SB past  I-675 (MM 225.4)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 33.51815,
+  "Longitude": -84.24596,
+  "Name": "GDOT-DMS-0074",
+  "Roadway": "I-75"
+ },
+ "GDOT--5544": {
+  "DeviceDescription": "US 78 EB before MountainIndustrialBlvd (MM 3.6)",
+  "DirectionOfTravel": "Eastbound",
+  "Latitude": 33.831024,
+  "Longitude": -84.22161,
+  "Name": "GDOT-DMS-0076",
+  "Roadway": "US 78"
+ },
+ "GDOT--5547": {
+  "DeviceDescription": "US 78 EB before I-285 (MM 0.6)",
+  "DirectionOfTravel": "Eastbound",
+  "Latitude": 33.809917,
+  "Longitude": -84.266365,
+  "Name": "GDOT-DMS-0079",
+  "Roadway": "US 78"
+ },
+ "GDOT--5548": {
+  "DeviceDescription": "I-85 NB before ClevelandAve (MM 75.4)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.674755,
+  "Longitude": -84.413635,
+  "Name": "GDOT-DMS-0008",
+  "Roadway": "I-85"
+ },
+ "GDOT--5551": {
+  "DeviceDescription": "US 78 EB before SilverHillRd (MM 7.4)",
+  "DirectionOfTravel": "Eastbound",
+  "Latitude": 33.82202,
+  "Longitude": -84.16104,
+  "Name": "GDOT-DMS-0082",
+  "Roadway": "US 78"
+ },
+ "GDOT--5552": {
+  "DeviceDescription": "US 78 WB past  ParkPlBlvd (MM 8.0)",
+  "DirectionOfTravel": "Westbound",
+  "Latitude": 33.823753,
+  "Longitude": -84.14053,
+  "Name": "GDOT-DMS-0083",
+  "Roadway": "US 78"
+ },
+ "GDOT--5553": {
+  "DeviceDescription": "I-85 NB before SR13 (MM 85.6)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.8007,
+  "Longitude": -84.389,
+  "Name": "GDOT-DMS-0009",
+  "Roadway": "I-85"
+ },
+ "GDOT--5556": {
+  "DeviceDescription": "I-95 NB before SR40 (MM 1.0)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 30.757969,
+  "Longitude": -81.65184,
+  "Name": "GDOT-DMS-0902",
+  "Roadway": "I-95"
+ },
+ "GDOT--5558": {
+  "DeviceDescription": "I-95 NB past  SR144 (MM 90.4)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 31.966074,
+  "Longitude": -81.322716,
+  "Name": "GDOT-DMS-0904",
+  "Roadway": "I-95"
+ },
+ "GDOT--5564": {
+  "DeviceDescription": "I-95 NB before US84 (MM 70.0)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 31.695215,
+  "Longitude": -81.390976,
+  "Name": "GDOT-DMS-0910",
+  "Roadway": "I-95"
+ },
+ "GDOT--5565": {
+  "DeviceDescription": "I-75 NB before SR3 (MM 327.0)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 34.674557,
+  "Longitude": -84.99804,
+  "Name": "GDOT-DMS-0911",
+  "Roadway": "I-75"
+ },
+ "GDOT--5566": {
+  "DeviceDescription": "I-75 SB before US41 (MM 337.0)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 34.81386,
+  "Longitude": -85.01787,
+  "Name": "GDOT-DMS-0912",
+  "Roadway": "I-75"
+ },
+ "GDOT--5567": {
+  "DeviceDescription": "I-75 SB past  US41 (MM 343.0)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 34.886635,
+  "Longitude": -85.06321,
+  "Name": "GDOT-DMS-0913",
+  "Roadway": "I-75"
+ },
+ "GDOT--5568": {
+  "DeviceDescription": "I-85 NB before SR100 (MM 21.0)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.07358,
+  "Longitude": -84.92681,
+  "Name": "GDOT-DMS-0914",
+  "Roadway": "I-85"
+ },
+ "GDOT--5569": {
+  "DeviceDescription": "I-75 NB past  SR42 (MM 188.0)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.061176,
+  "Longitude": -83.96143,
+  "Name": "GDOT-DMS-0915",
+  "Roadway": "I-75"
+ },
+ "GDOT--5570": {
+  "DeviceDescription": "I-20 EB past  SR92 (MM 15.0)",
+  "DirectionOfTravel": "Eastbound",
+  "Latitude": 33.694744,
+  "Longitude": -85.08545,
+  "Name": "GDOT-DMS-0916",
+  "Roadway": "I-20"
+ },
+ "GDOT--5571": {
+  "DeviceDescription": "I-20 WB past  SR388 (MM 189.0)",
+  "DirectionOfTravel": "Westbound",
+  "Latitude": 33.484898,
+  "Longitude": -82.21133,
+  "Name": "GDOT-DMS-0917",
+  "Roadway": "I-20"
+ },
+ "GDOT--5572": {
+  "DeviceDescription": "I-85 SB past  SR17 (MM 170.3)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 34.420868,
+  "Longitude": -83.165634,
+  "Name": "GDOT-DMS-0918",
+  "Roadway": "I-85"
+ },
+ "GDOT--5573": {
+  "DeviceDescription": "I-75 NB before US41 (MM 28.0)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 30.973658,
+  "Longitude": -83.38225,
+  "Name": "GDOT-DMS-0919",
+  "Roadway": "I-75"
+ },
+ "GDOT--5574": {
+  "DeviceDescription": "I-75 NB past  OldCoffeeRd (MM 33.0)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 31.054144,
+  "Longitude": -83.39696,
+  "Name": "GDOT-DMS-0920",
+  "Roadway": "I-75"
+ },
+ "GDOT--5575": {
+  "DeviceDescription": "I-75 SB before SR122 (MM 37.0)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 31.10824,
+  "Longitude": -83.42557,
+  "Name": "GDOT-DMS-0921",
+  "Roadway": "I-75"
+ },
+ "GDOT--5576": {
+  "DeviceDescription": "I-75 SB before SR37 (MM 40.0)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 31.153584,
+  "Longitude": -83.44554,
+  "Name": "GDOT-DMS-0922",
+  "Roadway": "I-75"
+ },
+ "GDOT--5577": {
+  "DeviceDescription": "I-985 NB 1 MI S OF HWY  (MI 15) ",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 34.216625,
+  "Longitude": -83.87912,
+  "Name": "GDOT-DMS-9851",
+  "Roadway": "I-985"
+ },
+ "GDOT--5580": {
+  "DeviceDescription": "I-985 SB SR 53 (MI 18.4) ",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 34.246838,
+  "Longitude": -83.83462,
+  "Name": "GDOT-DMS-9854",
+  "Roadway": "I-985"
+ },
+ "GDOT--5606": {
+  "DeviceDescription": "I-675 SB before AnvilblockRd (MM 8.3)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 33.64473,
+  "Longitude": -84.31583,
+  "Name": "GDOT-DMS-0059",
+  "Roadway": "I-675"
+ },
+ "GDOT--5607": {
+  "DeviceDescription": "I-675 NB past  US23 (MM 4.5)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.596416,
+  "Longitude": -84.28712,
+  "Name": "GDOT-DMS-0060",
+  "Roadway": "I-675"
+ },
+ "GDOT--5719": {
+  "DeviceDescription": "I-85 NB before SteveReynoldsBlvd (MM 103.0)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.94465,
+  "Longitude": -84.144966,
+  "Name": "GDOT-DMS-0108",
+  "Roadway": "I-85"
+ },
+ "GDOT--5720": {
+  "DeviceDescription": "I-85 SB before VirginiaAve (MM 74.2)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 33.662292,
+  "Longitude": -84.42626,
+  "Name": "GDOT-DMS-0084",
+  "Roadway": "I-85"
+ },
+ "GDOT--6743": {
+  "DeviceDescription": "I-185 NB past  US280 (MM 1.0)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 32.419777,
+  "Longitude": -84.92774,
+  "Name": "GDOT-DMS-0933",
+  "Roadway": "I-185"
+ },
+ "GDOT--8837": {
+  "DeviceDescription": "I-75 SB past  ArkwrightRd (MM 167.9)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 32.889297,
+  "Longitude": -83.67531,
+  "Name": "GDOT-DMS-0939",
+  "Roadway": "I-75"
+ },
+ "GDOT--9008": {
+  "DeviceDescription": "I-85 SB past  SR138 (MM 63.3)",
+  "DirectionOfTravel": "Southbound",
+  "Latitude": 33.560326,
+  "Longitude": -84.54506,
+  "Name": "GDOT-DMS-0099",
+  "Roadway": "I-85"
+ },
+ "GDOT--9041": {
+  "DeviceDescription": "US 41 / NORTHSIDE DR NB before I-75 (MM 3.0)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.798473,
+  "Longitude": -84.40785,
+  "Name": "GDOT-DMS-0049",
+  "Roadway": "US 41 / NORTHSIDE DR"
+ },
+ "GDOT--9053": {
+  "DeviceDescription": "75/85 NB before I-20 (MM 245.7)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.73481,
+  "Longitude": -84.39194,
+  "Name": "GDOT-DMS-0038",
+  "Roadway": "75/85"
+ },
+ "GDOT--9317": {
+  "DeviceDescription": "US 41 NB before SR138 (MM 7.5)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 33.526604,
+  "Longitude": -84.36324,
+  "Name": "GDOT-DMS-0965",
+  "Roadway": "US 41"
+ }
+}
