@@ -1,3 +1,6 @@
 {
-  "git": { "deploymentEnabled": { "traffic-log": false } }
+  "git": { "deploymentEnabled": { "traffic-log": false } },
+  "headers": [
+    { "source": "/(.*)\\.(json|bin\\.gz)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=600, must-revalidate" }] }
+  ]
 }

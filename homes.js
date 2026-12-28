@@ -127,8 +127,8 @@ $('hs-area').addEventListener('click',async()=>{if(BUSY)return;BUSY=true;msg='';
 const range=()=>{const a=+$('mh-pmin').value,b=+$('mh-pmax').value;return [a&&'min:'+a*1000,b&&'max:'+b*1000].filter(Boolean).join(', ')};
 $('hs-load').addEventListener('click',()=>{const b=map.getBounds();load(viewOf([b.getSouth(),b.getWest(),b.getNorth(),b.getEast()].map(v=>+v.toFixed(5))),range())});
 $('hs-key').addEventListener('submit',e=>{e.preventDefault();KEY=$('hs-k').value.trim();$('hs-k').value='';LS.set('key',KEY);msg='';ui()});
-$('hs-off').addEventListener('click',()=>{if(!confirm('Turn off homes for sale and erase your key, listings and saved homes from this browser?'))return;
-  Object.keys(localStorage).filter(k=>k.startsWith('ahm-fs-')).forEach(k=>localStorage.removeItem(k));location.hash='';location.reload()});
+$('hs-off').addEventListener('click',async()=>{if(!confirm('Turn off homes for sale and erase your key, listings and saved homes from this browser?'))return;
+  L0=null;SEL=null;await Promise.race([stash.drop('homes-'),new Promise(r=>setTimeout(r,1500))]);try{sessionStorage.removeItem('ahm-open')}catch(e){}Object.keys(localStorage).filter(k=>k.startsWith('ahm-fs-')).forEach(k=>localStorage.removeItem(k));location.hash='';location.reload()});
 
 // ---- each home scored like an area, but at its exact spot and with its own price
 let RK={},rkFor=null;
@@ -137,13 +137,24 @@ function rank(k,v){if(v==null)return null;if(!RK[k]){const A=T.filter(t=>t[k]!=n
   let lo=0,hi=A.length-1;while(hi-lo>1){const m=(lo+hi)>>1;A[m][0]<=v?lo=m:hi=m}const [a,ra]=A[lo],[b,rb]=A[hi];return b===a?ra:ra+(rb-ra)*(v-a)/(b-a)}
 const near=(L,la,lo)=>{let b=null,d=9;for(const t of L){const x=Math.hypot((t.lo-lo)*.83,t.la-la);if(x<d){d=x;b=t}}return d<.03?b:null};
 let LA=null; // the matching areas behind the current list
-async function build(){if(!L0){H=[];return}await hexLoad();if(!HX||!SA)return;LA=L0.ids?areasOf(L0.unit,L0.ids,L0.boxes):null;if(LA)Object.assign(LA.save,{key:L0.key,cm:L0.cm});
-  H=L0.homes.map(h=>{const C=HX.filter(t=>Math.abs(t.la-h.la)<.012&&Math.abs(t.lo-h.lo)<.014),inn=C.find(t=>t.geo.some(p=>pip(p,h.lo,h.la))),pc=inn||near(C.length?C:HX,h.la,h.lo),ar=SA.find(t=>t.geo.some(p=>pip(p,h.lo,h.la)));
-    if(!pc)return null; // outside the 15 counties
+// What a home takes from the hexagon it sits in. Kept in this browser with the list, so reopening the page doesn't need the
+// whole hexagon file (5 MB, and a lot of memory on a phone)
+const CK=['cr','tx','txr','txj','am','cv','c','inc','pov','ba','own','sch','z'];let PEND=!!L0,LOST=false;
+async function cells(){const r=await stash.get('homes-cells',60),d=r&&await r.json().catch(()=>null);if(d&&d.at===L0.at&&d.of.length===L0.homes.length)return d;
+  for(let n=0;!HX&&n<4;n++){if(n)await new Promise(r=>setTimeout(r,2500*n));await hexLoad()}if(!HX)return null;
+  const list=[],ix=new Map(),of=L0.homes.map(h=>{const C=HX.filter(t=>Math.abs(t.la-h.la)<.012&&Math.abs(t.lo-h.lo)<.014),inn=C.find(t=>t.geo.some(p=>pip(p,h.lo,h.la))),pc=inn||near(C.length?C:HX,h.la,h.lo);if(!pc)return -1;
+    if(!ix.has(pc)){ix.set(pc,list.length);list.push(Object.fromEntries(CK.map(k=>[k,pc[k]])))}return ix.get(pc)*2+(inn?1:0)});
+  if($('unit').value!=='hex'){HX=null;HXP=null}return {at:L0.at,of,list}}
+async function build(){if(!L0){H=[];return}PEND=true;LOST=false;const D=SA&&await cells();PEND=false;if(!D){LOST=true;return}LA=L0.ids?areasOf(L0.unit,L0.ids,L0.boxes):null;if(LA)Object.assign(LA.save,{key:L0.key,cm:L0.cm});
+  const fresh=!D.ar,byG=new Map(SA.map(t=>[t.g,t])),AR=L0.homes.map((h,i)=>D.ar&&(D.ar[i]?byG.get(D.ar[i]):0)||(D.ar&&!D.ar[i]?undefined:SA.find(t=>t.geo.some(p=>pip(p,h.lo,h.la)))));
+  H=L0.homes.map((h,i)=>{const k=D.of[i];if(k<0)return null; // outside the 15 counties
+    const pc=D.list[k>>1],inn=k&1,ar=AR[i];
     const s=inn||!ar?pc:ar;return {...h,area:ar,hv:h.$,sch:s.sch,z:s.z,cr:pc.cr,tx:pc.tx,txr:pc.txr,txj:pc.txj,am:pc.am,cv:pc.cv,c0:pc.c,inc:pc.inc,pov:pc.pov,ba0:pc.ba,own:pc.own,home:1,c:pc.c,city:h.c}}).filter(Boolean);
   // price per square foot against similar homes nearby in what was loaded
+  if(!fresh){const V=new Map(D.v);H.forEach(h=>{const v=V.get(h.id);h.vs=v?v[0]:null;if(v)h.vn=v[1]});return}
   H.forEach(h=>{h.vs=null;if(!h.sf)return;const N=H.filter(x=>x!==h&&x.sf&&x.k===h.k&&x.sf>h.sf*.7&&x.sf<h.sf*1.4).map(x=>[miles(h,x),x.$/x.sf]).filter(x=>x[0]<=3).sort((a,b)=>a[0]-b[0]).slice(0,12).map(x=>x[1]).sort((a,b)=>a-b);
-    if(N.length>=5){const m=N.length>>1,med=N.length%2?N[m]:(N[m-1]+N[m])/2;h.vs=h.$/h.sf/med-1;h.vn=N.length}})}
+    if(N.length>=5){const m=N.length>>1,med=N.length%2?N[m]:(N[m-1]+N[m])/2;h.vs=h.$/h.sf/med-1;h.vn=N.length}})
+  D.ar=AR.map(t=>t?t.g:0);D.v=H.filter(h=>h.vs!=null).map(h=>[h.id,[h.vs,h.vn]]);stash.put('homes-cells',JSON.stringify(D))}
 function scoreAll(){RK={};const ws=weights(),all=ws.reduce((a,x)=>a+x.w,0);H.forEach(h=>{h.cmp=WORK.ready?WORK.grids.map(G=>gridAt(G,h.la,h.lo)):null;h.cm=h.cmp?h.cmp.reduce((a,m)=>a+(m==null?150:m),0):null;
   const P=PARTS.map(p=>[p,rank(p.k,p.k==='ba'?h.ba0:h[p.k])]).filter(x=>x[1]!=null).map(([p,r])=>p.up?r:100-r);h.ec=P.length>1?P.reduce((a,b)=>a+b)/P.length:null;
   let s=0,w=0;ws.forEach(x=>{h['r_'+x.F.k]=rank(x.F.k,h[x.F.k]);const g=goodness(h,x);if(g!=null){s+=g*x.w;w+=x.w}});h.s=w&&w>=.6*all?s/w:null})}
@@ -159,6 +170,7 @@ function pick(){const so=$('hs-sort').value;
   if(so==='star'){const M=new Map(H.map(h=>[String(h.id),h]));return Object.entries(STAR).map(([id,h])=>M.get(id)||{...h,gone:!!(L0&&L0.full&&!L0.range&&fits(h,L0.flt||{})&&L0.at>h.at&&(L0.b?inB(h,L0.b):L0.homes.length&&LA&&LA.keep(h)))})}
   const f=flt(),M=musts(),R=H.filter(h=>fits(h,f)&&M.every(m=>m.ok(h)));
   return R.sort(so==='price'?(a,b)=>a.$-b.$:so==='new'?(a,b)=>age(a)-age(b):so==='value'?(a,b)=>(a.vs??9)-(b.vs??9):so==='sf'?(a,b)=>(b.sf||0)-(a.sf||0):so==='ac'?(a,b)=>(b.ac||0)-(a.ac||0):(a,b)=>(b.s??-1)-(a.s??-1))}
+const ago=(v,u)=>Math.round(v)+' '+u+(Math.round(v)===1?'':'s')+' ago';
 // days between automatic refreshes: daily for a small search, less often for a big one, to stay near 150 requests a month
 const every=()=>Math.max(20/24,(L0&&L0.cost||1)/5);
 function ui(){low();if(msg===NONE&&T.some(t=>!t.hidden))msg='';{const o=document.body.classList.contains('hs-edit');$('hs-edit').textContent=o?'Done':'Change';$('hs-edit').setAttribute('aria-expanded',o)}$('hs-key').hidden=!!KEY;$('hs-ctl').hidden=!KEY;const any=musts().length>0,nA=any&&T.length&&MODE==='score'?T.filter(t=>!t.hidden).length:0;
@@ -167,11 +179,11 @@ function ui(){low();if(msg===NONE&&T.some(t=>!t.hidden))msg='';{const o=document
     $('hs-wt').textContent=any?`${nA?nA.toLocaleString()+' area'+(nA===1?'':'s')+' match':'No areas match'}${w?': '+w:''}.`:'Anywhere in the metro. Tap Change to set schools, crime, commute or county.'}
   $('hs-area').hidden=!any;$('hs-area').disabled=$('hs-load').disabled=!!BUSY;$('hs-load').textContent=BUSY?BUSY===true?'Loading…':BUSY:'Load homes in this view';$('hs-area').textContent=nA===1?'Load homes in the matching area':`Load homes in ${nA?'all '+nA.toLocaleString():'the'} matching areas`;
   const bits=[msg];if(!KEY)bits.push('Your key stays in this browser. It is sent only to RealtyAPI.');
-  else if(L0){const h=(Date.now()-L0.at)/36e5;bits.push(`Loaded ${h<1?'just now':h<24?Math.round(h)+' hours ago':Math.round(h/24)+' days ago'}.`);if(!BUSY&&!covered())bits.push('Your limits are wider now, so load again to catch every match.');if(L0.ids)bits.push(`Homes cover ${L0.ids.length===1?'the area':'the '+L0.ids.length.toLocaleString()+' areas'} that matched.${every()>1.5?` Refreshes itself about every ${Math.round(every())} days when you open the map.`:''}`)}
+  else if(L0){const h=(Date.now()-L0.at)/36e5;bits.push(`Loaded ${h<1?'just now':h<24?ago(h,'hour'):ago(h/24,'day')}.`);if(!BUSY&&!PEND&&!(WORK.places.length&&!WORK.ready)&&!covered())bits.push('Your limits are wider now, so load again to catch every match.');if(L0.ids)bits.push(`Homes cover ${L0.ids.length===1?'the area':'the '+L0.ids.length.toLocaleString()+' areas'} that matched.${every()>1.5?` Refreshes itself about every ${Math.round(every())} days when you open the map.`:''}`)}
   if(KEY&&left!=null)bits.push(`${left} free requests left this month.`);$('hs-msg').textContent=bits.filter(Boolean).join(' ')}
 function render(){if(!on()){SEL=null;if(map.hasLayer(layer))map.removeLayer(layer);return}if(!map.hasLayer(layer))layer.addTo(map);
   if(H.length&&SA)scoreAll();SHOWN=pick();$('hs-n').textContent=H.length||SHOWN.length?'('+SHOWN.length+($('hs-sort').value==='star'?' saved':H.length!==SHOWN.length?' of '+H.length:'')+')':'';
-  $('hs-list').innerHTML=SHOWN.slice(0,MORE).map(h=>`<li data-h="${esc(String(h.id))}" tabindex="0" role="button" class="${SEL===String(h.id)?'sel':''}"><div class="nm"><b>${full$(h.$)}${tags(h)}</b><span>${esc(facts(h))}</span><span>${esc(h.a||'Address not shown')}, ${esc(h.city||h.c||'')}</span></div><div class="sc">${h.s==null?'—':Math.round(h.s)}</div></li>`).join('')+(SHOWN.length>MORE?`<li data-more="1" role="button" tabindex="0"><div class="nm"><span>Show more</span></div></li>`:!SHOWN.length&&(L0||$('hs-sort').value==='star')?`<li><div class="nm"><span>${$('hs-sort').value==='star'?'No saved homes yet. Open a home and tap ☆ to save it.':H.length?'No homes pass your limits.':'No homes for sale found there with these limits.'}</span></div></li>`:'');
+  $('hs-list').innerHTML=SHOWN.slice(0,MORE).map(h=>`<li data-h="${esc(String(h.id))}" tabindex="0" role="button" class="${SEL===String(h.id)?'sel':''}"><div class="nm"><b>${full$(h.$)}${tags(h)}</b><span>${esc(facts(h))}</span><span>${esc(h.a||'Address not shown')}, ${esc(h.city||h.c||'')}</span></div><div class="sc">${h.s==null?'—':Math.round(h.s)}</div></li>`).join('')+(SHOWN.length>MORE?`<li data-more="1" role="button" tabindex="0"><div class="nm"><span>Show more</span></div></li>`:!SHOWN.length&&(L0||$('hs-sort').value==='star')?`<li><div class="nm"><span>${PEND?'Loading your homes…':LOST?'Your homes are saved, but the map data did not finish loading. Check your connection and reload the page.':$('hs-sort').value==='star'?'No saved homes yet. Open a home and tap ☆ to save it.':H.length?'No homes pass your limits.':'No homes for sale found there with these limits.'}</span></div></li>`:'');
   pins();if(SEL&&!sel){const h=find(SEL);if(h)homeCard(h);else SEL=null}}
 const find=id=>SHOWN.find(h=>String(h.id)===id)||H.find(h=>String(h.id)===id);
 let DOTS=[]; // homes drawn as dots now

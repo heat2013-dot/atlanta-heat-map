@@ -104,3 +104,5 @@ python3 scripts/update_feeders.py   # after update_zones.py
 ```
 
 The sliders, must-haves and work addresses are remembered in the browser for everyone (`MEM` in `index.html`, stored as `ahm-set`). They win over settings in an old bookmark. A link from **Copy link** (it carries `sh=1`) shows its own settings instead, and isn't remembered until the person changes something.
+
+Phones drop background pages from memory, so finished work is kept in the browser's Cache storage (`stash` in `index.html`): commute grids per work address, and the figures each loaded home takes from its hexagon. Raise `GRID_V` when `roads.bin.gz` is rebuilt.

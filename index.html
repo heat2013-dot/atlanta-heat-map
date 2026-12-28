@@ -821,7 +821,7 @@ function init(data){T=TR=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,mi
     WORK.places=parts.map((x,i)=>{const [la,lo]=x.split(',').map(Number);return {la,lo,label:labs[i]||'Work location'}}).filter(p=>p.la&&p.lo).slice(0,2);if(WORK.places.length)workCompute()}
   workList();dtUI();READY=true;
   if(ST.t&&ST.t[0]==='h'&&!ST.unit)$('unit').value='hex'; // links made before school areas
-  fetch('school.json').then(r=>r.json()).then(d=>{SA=reprice(saBuild(d));if(useSet()){setView();draw()}
+  (SAF||fetch('school.json').then(r=>r.json())).then(d=>{SAF=null;SA=reprice(saBuild(d));if(useSet()){setView();draw()}
     if(ST.t&&ST.t[0]==='s'&&!sel){const t=SA.find(x=>x.g===ST.t);if(t&&T===SA){sel=t;draw()}}}).catch(e=>console.warn('school areas not loaded',e));
   if($('unit').value==='hex')hexLoad();
   if($('unit').value==='bg')bgLoad()}
@@ -1023,7 +1023,8 @@ $('sform').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value
 // --- shareable links: the view lives in the URL after #
 const CTRL=['mh-pmin','mh-pmax','mh-sch','mh-cr','mh-cm','w-ec','w-hv','d-hv','w-sch','w-cr','w-tx','w-cv','w-cm','bg','unit','rf','fl','op','zl','dt-max','dt-scale','cty','minscore','view','smin','cmin'];
 const DEF={};CTRL.forEach(i=>DEF[i]=$(i).value);
-const ST=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+// A change made just before a reload doesn't reach the address in time, so this tab also keeps its last view for reloads
+const ST=Object.fromEntries(new URLSearchParams((()=>{try{if(performance.getEntriesByType('navigation')[0].type==='reload'&&!/[#&]homes=1/.test(location.hash))return sessionStorage.getItem('ahm-last')||location.hash.slice(1)}catch(e){}return location.hash.slice(1)})()));
 // The sliders, limits and work addresses are remembered in this browser. They win over the ones in the
 // address, so an old bookmark or home screen icon doesn't bring back old sliders. A set-up link (#homes=1) only sets what it
 // mentions. A link from Copy link ("sh") or from another browser's address bar ("me" differs) shows as sent, and is only
@@ -1049,6 +1050,7 @@ function save(){saveT=null;const q=new URLSearchParams();if(HTAB||MODE!=='score'
     if(store.set('ahm-set',m.toString())&&me)q.set('me',me)}else q.set('sh',1);
   if(FAV.length)q.set('fav',favStr());
   const c=map.getCenter();q.set('m',c.lat.toFixed(4)+','+c.lng.toFixed(4)+','+map.getZoom());
+  try{sessionStorage.setItem('ahm-last',q)}catch(e){}
   try{history.replaceState(null,'','#'+q.toString())}catch(e){}} // Safari limits how often
 function restore(){CTRL.forEach(i=>{if(ST[i]!=null&&[...($(i).options||[{value:ST[i]}])].some(o=>o.value===ST[i]))$(i).value=ST[i]});
   FACT.forEach(F=>$('o-'+F.k).textContent=$(F.w).value);$('o-op').textContent=$('op').value+'%';$('o-min').textContent=$('minscore').value;$('o-smin').textContent=$('smin').value;
@@ -1246,10 +1248,22 @@ $('dt-hide').addEventListener('change',()=>{if(MODE==='score')draw();saveSoon()}
 const WORK={places:[],peak:1,grids:[],ready:false};
 function workMarks(){(WORK.mk||[]).forEach(m=>map.removeLayer(m));
   WORK.mk=WORK.places.map((p,i)=>L.marker([p.la,p.lo],{icon:L.divIcon({className:'wkm',html:'<span>'+(WORK.places.length>1?'W'+(i+1):'W')+'</span>',iconSize:[26,26]}),title:'Work: '+p.label,keyboard:false}).addTo(map))}
-async function workCompute(){workMarks();WORK.ready=false;WORK.grids=[];T.forEach(t=>{t.cm=null;t.cmp=null});
+// Finished work kept in this browser, so a phone that dropped the page from memory gets it back quickly when it reloads
+const stash={async get(k,days){try{const r=await(await caches.open('ahm-1')).match('/stash/'+k);if(!r||Date.now()-r.headers.get('x-at')>days*864e5)return null;return r}catch(e){return null}},
+  async put(k,b){try{await(await caches.open('ahm-1')).put('/stash/'+k,new Response(b,{headers:{'x-at':Date.now()}}))}catch(e){}},
+  async drop(p){try{const c=await caches.open('ahm-1');for(const r of await c.keys())if(new URL(r.url).pathname.startsWith('/stash/'+p))await c.delete(r)}catch(e){}}};
+const GRID_V='1'; // raise this when roads.bin.gz is rebuilt
+async function workGrids(){const P=WORK.places.slice(),pk=WORK.peak,key=p=>`grid-${GRID_V}-${pk}-${p.la.toFixed(5)}-${p.lo.toFixed(5)}`;
+  const G=await Promise.all(P.map(async p=>{const r=await stash.get(key(p),30);if(!r)return null;const a=new Float32Array(await r.arrayBuffer());return a.length===DT_W*DT_H?a:null}).map(p=>p.catch(()=>null)));
+  if(G.every(Boolean))return G;await dtLoad();await new Promise(r=>setTimeout(r,20));
+  if(DRV.net)P.forEach((p,i)=>{if(!G[i])G[i]=dtGrid(p,pk)});await stash.drop('grid-');P.forEach((p,i)=>stash.put(key(p),G[i]));
+  if(PHONE.matches&&MODE!=='drive'&&!DRV.from)DRV.net=null; // the road network is big; it downloads again if needed
+  return G}
+let workN=0;
+async function workCompute(){const run=++workN;workMarks();WORK.ready=false;WORK.grids=[];T.forEach(t=>{t.cm=null;t.cmp=null});
   if(WORK.places.length){$('wk-list').insertAdjacentHTML('beforeend','<div class="hint" id="wk-busy">Working out commutes…</div>');
-    try{await dtLoad()}catch(e){workList();$('wk-list').insertAdjacentHTML('beforeend','<div>Drive times are unavailable right now.</div>');return}
-    await new Promise(r=>setTimeout(r,20));WORK.grids=WORK.places.map(p=>dtGrid(p,WORK.peak));
+    let G;try{G=await workGrids()}catch(e){if(run!==workN)return;workList();$('wk-list').insertAdjacentHTML('beforeend','<div>Drive times are unavailable right now.</div>');return}
+    if(run!==workN)return;WORK.grids=G; // a newer change took over
     // an area more than 2 hours from a workplace counts as 150 minutes, so it ranks last rather than unscored
     T.forEach(t=>{t.cmp=WORK.grids.map(G=>gridAt(G,t.la,t.lo));t.cm=t.cmp.reduce((a,m)=>a+(m==null?150:m),0)});
     pctRanks('cm');WORK.ready=true}
@@ -1308,6 +1322,7 @@ $('cmp').addEventListener('click',e=>{if(e.target===$('cmp')){$('cmp').close();r
 // --- about panel
 ['about-open','about-open2'].forEach(i=>$(i).addEventListener('click',()=>$('about').showModal()));
 $('about').addEventListener('click',e=>{if(e.target===$('about'))$('about').close()});
+let SAF=fetch('school.json').then(r=>r.json());SAF.catch(()=>{});
 Promise.all([fetch('tracts.json').then(r=>r.json()),fetch('prices.json').then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,p])=>{PR=p;priceText();reprice(d);d.forEach(t=>{if(t.tx){t.txr=t.tx;t.tx=t.tx[0]+t.tx[1]}});init(d)}).catch(e=>{$('msg').textContent='Could not load data: '+e.message});
 </script>
 </body>
