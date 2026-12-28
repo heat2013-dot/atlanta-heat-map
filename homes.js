@@ -67,12 +67,14 @@ async function load(what,range,auto){if(BUSY||!KEY)return;BUSY=true;msg='';cost=
 const viewOf=b=>({boxes:[b],save:{b}});
 // ---- homes in the areas that pass the must-haves. The service only searches boxes, so cover the areas with a few
 // tight ones, sized by how many people live there, and keep only homes inside a matching area.
-const SETS=()=>({sch:SA,hex:HX,bg:BGS,tract:TR}),areaKey=()=>['pmin','pmax','sch','cr','cm'].map(k=>$('mh-'+k).value).concat($('cty').value,$('minscore').value,$('dt-hide').checked?$('dt-max').value:'').join('|');
-function areasOf(unit,ids){const S=SETS()[unit];if(!S)return null;const I=new Set(ids),A=S.filter(t=>I.has(t.g));if(!A.length)return null;
+const SETS=()=>({sch:SA,hex:HX,bg:BGS,tract:TR}),areaKey=()=>['pmin','pmax','sch','cr','cm'].map(k=>k==='cm'&&!WORK.ready?'':$('mh-'+k).value).concat(WORK.ready&&$('mh-cm').value?[WORK.peak,...WORK.places.map(p=>p.la.toFixed(4)+','+p.lo.toFixed(4))].join(' '):'',$('cty').value,$('minscore').value,$('dt-hide').checked?$('dt-max').value:'').join('|');
+function areasOf(unit,ids,boxes){const S=SETS()[unit];if(!S)return null;const I=new Set(ids),A=S.filter(t=>I.has(t.g));if(!A.length)return null;
   const C=.01,X0=-85.7,Y0=32.7,W=270,H1=230,g=new Uint8Array(W*H1),put=(x,y)=>{const i=Math.floor((x-X0)/C),j=Math.floor((y-Y0)/C);if(i>=0&&j>=0&&i<W&&j<H1)g[j*W+i]=1},B=[];
   for(const t of A){let bb=[9e9,9e9,-9e9,-9e9];for(const p of t.geo){for(const r of p)for(let i=0,j=r.length-1;i<r.length;j=i++){const [x,y]=r[i],[u,v]=r[j],n=Math.ceil(Math.max(Math.abs(x-u),Math.abs(y-v))/C*3)||1;for(let k=0;k<n;k++)put(x+(u-x)*k/n,y+(v-y)*k/n);
         bb=[Math.min(bb[0],x),Math.min(bb[1],y),Math.max(bb[2],x),Math.max(bb[3],y)]}}
     for(let x=X0+(Math.floor((bb[0]-X0)/C)+.5)*C;x<bb[2];x+=C)for(let y=Y0+(Math.floor((bb[1]-Y0)/C)+.5)*C;y<bb[3];y+=C)if(t.geo.some(p=>pip(p,x,y)))put(x,y);B.push([bb,t])}
+  // a commute limit also skips the parts of those areas that are too far
+  const cm=WORK.ready?+$('mh-cm').value:0;if(cm&&!boxes)for(let j=0;j<H1;j++)for(let i=0;i<W;i++)if(g[j*W+i]){let hit=false;for(let a=0;a<6&&!hit;a++)for(let b=0;b<6&&!hit;b++){const x=Math.floor((X0+(i+a/5)*C-DT_BOX[0])/DT_DX),y=Math.floor((Y0+(j+b/5)*C-DT_BOX[1])/DT_DY);hit=x>=0&&y>=0&&x<DT_W&&y<DT_H&&inReach(y*DT_W+x,cm)}if(!hit)g[j*W+i]=0}
   const S2=new Float64Array((W+1)*(H1+1)),pop=new Float64Array(W*H1);(HX||TR).forEach(t=>{const i=Math.floor((t.lo-X0)/C),j=Math.floor((t.la-Y0)/C);if(i>=0&&j>=0&&i<W&&j<H1)pop[j*W+i]+=t.p||0});
   for(let j=0;j<H1;j++)for(let i=0;i<W;i++)S2[(j+1)*(W+1)+i+1]=pop[j*W+i]+S2[j*(W+1)+i+1]+S2[(j+1)*(W+1)+i]-S2[j*(W+1)+i];
   const fit=(a,b,c,d)=>{let x0=W,y0=H1,x1=-1,y1=-1;for(let j=b;j<=d;j++)for(let i=a;i<=c;i++)if(g[j*W+i]){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}return x1<0?null:[x0,y0,x1,y1]};
@@ -82,11 +84,11 @@ function areasOf(unit,ids){const S=SETS()[unit];if(!S)return null;const I=new Se
   const memo=new Map(),t0=performance.now(),cut=(q,n)=>{const own=price(q),key=n+':'+q;if(!n||own<1)return [own,[q]];if(memo.has(key))return memo.get(key);const T2=[],t=(a,b)=>{if(a&&b)T2.push([price(a)+price(b),a,b])};
     for(let x=q[0];x<q[2];x++)t(fit(q[0],q[1],x,q[3]),fit(x+1,q[1],q[2],q[3]));for(let y=q[1];y<q[3];y++)t(fit(q[0],q[1],q[2],y),fit(q[0],y+1,q[2],q[3]));
     let r=[own,[q]];T2.sort((a,b)=>a[0]-b[0]).slice(0,performance.now()-t0>300?1:n>4?4:2).forEach(([,a,b])=>{const l=cut(a,n-1),m=cut(b,n-1);if(l[0]+m[0]<r[0])r=[l[0]+m[0],l[1].concat(m[1])]});memo.set(key,r);return r};
-  const q=fit(0,0,W-1,H1-1);if(!q)return null;const boxes=cut(q,7)[1].map(q=>[Y0+q[1]*C,X0+q[0]*C,Y0+(q[3]+1)*C,X0+(q[2]+1)*C].map(v=>+v.toFixed(4)));
-  return {boxes,keep:h=>B.some(([b,t])=>h.lo>=b[0]&&h.lo<=b[2]&&h.la>=b[1]&&h.la<=b[3]&&t.geo.some(p=>pip(p,h.lo,h.la))),save:{unit,ids,key:areaKey()}}}
+  const q=fit(0,0,W-1,H1-1);if(!q)return null;if(!boxes)boxes=cut(q,7)[1].map(q=>[Y0+q[1]*C,X0+q[0]*C,Y0+(q[3]+1)*C,X0+(q[2]+1)*C].map(v=>+v.toFixed(4)));
+  return {boxes,keep:h=>boxes.some(b=>inB(h,b))&&B.some(([b,t])=>h.lo>=b[0]&&h.lo<=b[2]&&h.la>=b[1]&&h.la<=b[3]&&t.geo.some(p=>pip(p,h.lo,h.la))),save:{unit,ids,boxes,key:areaKey()}}}
 $('hs-area').addEventListener('click',async()=>{if(BUSY)return;BUSY=true;msg='';ui();let w=null,none=false;
   // the page may still be downloading the chosen kind of area
-  try{await hexLoad();for(let i=0;i<100&&(!T.length||SETS()[$('unit').value]!==T);i++)await new Promise(r=>setTimeout(r,200));
+  try{await hexLoad();for(let i=0;i<100&&(!T.length||SETS()[$('unit').value]!==T||WORK.places.length&&!WORK.ready);i++)await new Promise(r=>setTimeout(r,200));
     const ids=T.filter(t=>!t.hidden).map(t=>t.g);none=!ids.length;w=areasOf($('unit').value,ids)}catch(e){}
   BUSY=false;if(w)load(w,range());else{msg=none?'No areas match. Loosen a must-have.':'The map is still loading. Try again in a moment.';ui()}});
 const range=()=>{const a=+$('mh-pmin').value,b=+$('mh-pmax').value;return [a&&'min:'+a*1000,b&&'max:'+b*1000].filter(Boolean).join(', ')};
@@ -102,7 +104,7 @@ function rank(k,v){if(v==null)return null;if(!RK[k]){const A=T.filter(t=>t[k]!=n
   let lo=0,hi=A.length-1;while(hi-lo>1){const m=(lo+hi)>>1;A[m][0]<=v?lo=m:hi=m}const [a,ra]=A[lo],[b,rb]=A[hi];return b===a?ra:ra+(rb-ra)*(v-a)/(b-a)}
 const near=(L,la,lo)=>{let b=null,d=9;for(const t of L){const x=Math.hypot((t.lo-lo)*.83,t.la-la);if(x<d){d=x;b=t}}return d<.03?b:null};
 let LA=null; // the matching areas behind the current list
-async function build(){if(!L0){H=[];return}await hexLoad();if(!HX||!SA)return;LA=L0.ids?areasOf(L0.unit,L0.ids):null;if(LA)LA.save.key=L0.key;
+async function build(){if(!L0){H=[];return}await hexLoad();if(!HX||!SA)return;LA=L0.ids?areasOf(L0.unit,L0.ids,L0.boxes):null;if(LA)LA.save.key=L0.key;
   H=L0.homes.map(h=>{const C=HX.filter(t=>Math.abs(t.la-h.la)<.012&&Math.abs(t.lo-h.lo)<.014),inn=C.find(t=>t.geo.some(p=>pip(p,h.lo,h.la))),pc=inn||near(C.length?C:HX,h.la,h.lo),ar=SA.find(t=>t.geo.some(p=>pip(p,h.lo,h.la)));
     if(!pc)return null; // outside the 15 counties
     const s=inn||!ar?pc:ar;return {...h,area:ar,hv:h.$,sch:s.sch,z:s.z,cr:pc.cr,tx:pc.tx,txr:pc.txr,txj:pc.txj,am:pc.am,cv:pc.cv,c0:pc.c,inc:pc.inc,pov:pc.pov,ba0:pc.ba,own:pc.own,home:1,c:pc.c,city:h.c}}).filter(Boolean);

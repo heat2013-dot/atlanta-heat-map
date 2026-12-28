@@ -26,7 +26,7 @@ School attendance zones: 2026–27 zones from [Georgia Civic Data](https://georg
 
 ## Score, must-haves and shortlist
 
-- **Must-haves** (`musts()` in `index.html`): yes-or-no limits on home price, school score, crime, commute and county. Areas that miss one are faded and leave the ranking. An area with no figure for a limit counts as missing it.
+- **Must-haves** (`musts()` in `index.html`): yes-or-no limits on home price, school score, crime, commute and county. Areas that miss one are faded and leave the ranking. An area with no figure for a limit counts as missing it. The commute limit is checked at every ~230 m square inside an area (`reach()`): an area stays if at least 5% of its land is close enough, and the rest of it is grayed out (`trimPaint()`).
 - **Score** (`score()`): the weighted average of each measure's percentile, weighted by residents and flipped where lower is better. The average resident sits at 50 on every measure, so a score is 50 plus each measure's points, which the area card shows as bars. Areas missing a measure are scored on the rest if at least 60% of the weight remains.
 - Income, poverty, education and homeownership are averaged into one measure (`ec`) because they overlap heavily.
 - **Colors**: cutoffs move so about a fifth of residents fall in each color.
