@@ -189,9 +189,11 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .leaflet-touch .leaflet-bar,.leaflet-bar{border:.5px solid var(--line)!important;border-radius:12px!important;box-shadow:var(--shadow)!important;overflow:hidden;background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
 .leaflet-bar a{background:transparent!important;color:var(--ink)!important;border-bottom:.5px solid var(--line)!important;width:34px!important;height:34px!important;line-height:34px!important;font-weight:400}
 .leaflet-bar a:hover{background:var(--fill)!important}
-.shd{display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);width:max-content;font:700 10.5px/1 -apple-system,system-ui,sans-serif;padding:3px 5px;border-radius:5px;background:#fff;color:#1d1d1f;border:1.5px solid #1d1d1f;box-shadow:0 1px 2px rgba(0,0,0,.25)}
-.shd.sm{font-size:9.5px;padding:2px 4px;border-width:1px;font-weight:600}
-.shd.i{background:#1f4e9c;color:#fff;border-color:#fff;border-radius:6px 6px 9px 9px}
+.shd{position:relative;transform:translate(-50%,-50%);width:27px;height:27px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}.shd.w{width:34px}
+.shd svg{z-index:0!important;position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.shd b{z-index:1;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 12px/1 "Roboto Condensed","Arial Narrow",-apple-system,system-ui,sans-serif;letter-spacing:-.4px;color:#111}
+.shd.s2 b{color:#fff;padding-top:6px}.shd.s3 b{padding-top:1px}.shd.s4{height:29px}.shd.s4 b{padding:4px 0 0 1px}.shd.s4.w{width:36px}
+.shd.sm{width:23px;height:23px}.shd.sm.w{width:29px}.shd.sm b{font-size:10.5px}.shd.sm.s4{height:26px}.shd.sm.s4.w{width:32px}
 .cnl{transform:translate(-50%,-50%);width:max-content;font:600 11px/1 -apple-system,system-ui,sans-serif;letter-spacing:.14em;opacity:.85;text-transform:uppercase;color:#2b2f36;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff}
 .loc a{display:flex!important;align-items:center;justify-content:center}.loc a.busy{opacity:.5}
 .loc{clear:both}@media (max-width:700px){.cnl{font-size:9.5px;letter-spacing:.08em}}
@@ -688,6 +690,12 @@ $('card').addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset
 const OP=()=>{const z=map?map.getZoom():10;return +$('op').value/100*(z<=11?1:z>=15?.5:1-(z-11)*.125)};
 // --- freeways, shields and county lines drawn above the colors (ref.json, built by scripts/build_ref.py)
 let REF=null;
+// highway signs: the interstate shield, the US highway shield, and Georgia's state route sign, a number in the outline of
+// the state (Census boundary, simplified)
+const SIGN={2:'<path d="M50 98C29 90 3 75 3 44 3 31 8 20 15 9c10 6 24 6 35-3 11 9 25 9 35 3 7 11 12 22 12 35 0 31-26 46-47 54Z" fill="#fff"/><path d="M50 92C31 84 8 71 8 44c0-4 .6-8 1.6-12h80.8c1 4 1.600 8 1.600 12 0 27-23 40-42 48Z" fill="#1d4f9e"/><path d="M11 27c1.600-4 3.600-8 6-11.500 11 4 23 3 33-3.500 10 6.500 22 7.500 33 3.500 2.400 3.500 4.400 7.500 6 11.500Z" fill="#c1272d"/>',
+  3:'<path d="M50 96C44 89 34 89 24 86 10 82 3 72 6 59 8 49 14 43 9 31L5 25 21 6C31 13 41 12 50 6 59 12 69 13 79 6L95 25 91 31C86 43 92 49 94 59 97 72 90 82 76 86 66 89 56 89 50 96Z" fill="#fff" stroke="#111" stroke-width="7" stroke-linejoin="round"/>',
+  4:'<path d="M0 .3 52.400 0 47.600 6.900 57.400 11.400 64 22.700 77.300 33.100 86.200 42.800 88.400 51.600 94.300 62.200 100 64.100 94 70.600 88.300 83.500 87.400 92.500 76.900 89.900 73.700 100 71.100 95.600 15.500 92.400 10.500 82.200 11.800 74.500 9.700 68.100 11.500 61.700 8.800 46.100Z" fill="#fff" stroke="#111" stroke-width="7" stroke-linejoin="round" vector-effect="none"/>'};
+const roadSign=(n,s,small)=>`<div class="shd s${s}${small?' sm':''}${String(n).length>2?' w':''}" role="img" aria-label="${s===2?'Interstate':s===3?'US':'Georgia'} ${n}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${SIGN[s]}</svg><b>${n}</b></div>`;
 function refLoad(){map.createPane('ref').style.cssText='z-index:440;pointer-events:none';map.createPane('refm').style.cssText='z-index:460;pointer-events:none';
   fetch('ref.json').then(r=>r.json()).then(d=>{const o={pane:'ref',interactive:false},lines=(c,st)=>L.polyline(c,{...o,...st});
     const co=L.layerGroup(),hw=L.layerGroup(),lab=L.layerGroup(),sh=L.layerGroup(),ar=L.layerGroup(),as=L.layerGroup();
@@ -695,18 +703,30 @@ function refLoad(){map.createPane('ref').style.cssText='z-index:440;pointer-even
       L.marker([c.la,c.lo],{pane:'refm',interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<div class="cnl">${c.n}</div>`,iconSize:[0,0]})}).addTo(lab)});
     d.hw.forEach(h=>{lines(h.c,{color:'#fff',weight:h.s===2?5:4,opacity:.85}).addTo(hw);lines(h.c,{color:'#4b505a',weight:h.s===2?2.4:1.8,opacity:.95}).addTo(hw)});
     (d.ar||[]).forEach(h=>{lines(h.c,{color:'#fff',weight:3,opacity:.75}).addTo(ar);lines(h.c,{color:'#5d626b',weight:1.3,opacity:.9}).addTo(ar)});
-    const shield=(g,small)=>([la,lo,n,s])=>L.marker([la,lo],{pane:'refm',interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<div class="shd${s===2?' i':''}${small?' sm':''}">${s===2?'I-':s===3?'US ':'GA '}${n}</div>`,iconSize:[0,0]})}).addTo(g);
+    const shield=(g,small)=>([la,lo,n,s])=>L.marker([la,lo],{pane:'refm',interactive:false,keyboard:false,icon:L.divIcon({className:'',html:roadSign(n,s,small),iconSize:[0,0]})}).addTo(g);
     d.sh.forEach(shield(sh));(d.as||[]).forEach(shield(as,1));
-    REF={co,ar,hw,lab,sh,as};map.on('zoomend',refShow);refShow()}).catch(()=>{})}
+    REF={co,ar,hw,lab,sh,as};REFD=[...d.hw,...(d.ar||[])];map.on('zoomend',refShow);map.on('moveend',streetSigns);refShow()}).catch(()=>{})}
 function refShow(){if(!REF)return;const on=$('rf').value==='on',z=map.getZoom(),
     want={co:on,ar:on&&z>=9.5&&z<12.5,hw:on&&z<12.5,sh:on&&z<12.5&&z>=9,as:on&&z>=10.75&&z<12.5,lab:on&&z<10.75};
   for(const k in want){const has=map.hasLayer(REF[k]);if(want[k]&&!has)REF[k].addTo(map);else if(!want[k]&&has)map.removeLayer(REF[k])}
-  refCull()}
+  streetSigns();refCull()}
 // hide shields that would overlap one already shown (interstates first), and keep them off county names
+// Zoomed in, the ready-made spots are too far apart, so place signs along whatever is in view: at bends of the simplified
+// lines, which lie exactly on the road, and at least a few inches of screen apart for the same route
+let REFD=[],STS=null;function streetSigns(){if(STS){map.removeLayer(STS);STS=null}if($('rf').value!=='on'||map.getZoom()<12.5||!REFD.length)return;
+  const S=map.getSize(),b=map.getBounds(),taken=[],on={};STS=L.layerGroup();
+  for(const h of REFD){const P=[];add=q=>{if(!b.contains(q))return;const p=map.latLngToContainerPoint(q);if(p.x>24&&p.y>24&&p.x<S.x-24&&p.y<S.y-24)P.push([p,q])};
+    // long straight stretches get spots in between too, except zoomed so far in that the simplified line leaves the road
+    for(const c of h.c)for(let i=0;i<c.length;i++){const a=c[i],z=c[i+1];add(a);if(z&&map.getZoom()<15.5&&b.intersects([a,z])){const n=Math.min(40,Math.floor(map.latLngToContainerPoint(a).distanceTo(map.latLngToContainerPoint(z))/110));for(let k=1;k<=n;k++)add([a[0]+(z[0]-a[0])*k/(n+1),a[1]+(z[1]-a[1])*k/(n+1)])}}
+    // start near the middle of the view, then work outward
+    P.sort((a,b)=>Math.hypot(a[0].x-S.x/2,a[0].y-S.y/2)-Math.hypot(b[0].x-S.x/2,b[0].y-S.y/2));const k=h.s+'-'+h.n,mine=on[k]=on[k]||[];
+    for(const [p,q] of P){if(mine.some(m=>Math.hypot(m.x-p.x,m.y-p.y)<320)||taken.some(m=>Math.abs(m.x-p.x)<42&&Math.abs(m.y-p.y)<34))continue;mine.push(p);taken.push(p);
+      L.marker(q,{pane:'refm',interactive:false,keyboard:false,icon:L.divIcon({className:'',html:roadSign(h.n,h.s),iconSize:[0,0]})}).addTo(STS)}}
+  STS.addTo(map)}
 function refCull(){if(!REF)return;const taken=[],hit=r=>taken.some(t=>r.x0<t.x1&&r.x1>t.x0&&r.y0<t.y1&&r.y1>t.y0);
   const box=(m,w,h)=>{const p=map.latLngToContainerPoint(m.getLatLng());return{x0:p.x-w/2,x1:p.x+w/2,y0:p.y-h/2,y1:p.y+h/2}};
   if(map.hasLayer(REF.lab))REF.lab.eachLayer(m=>taken.push(box(m,90,14)));
-  for(const k of ['sh','as']){if(!map.hasLayer(REF[k]))continue;REF[k].eachLayer(m=>{const el=m.getElement();if(!el)return;const r=box(m,k==='sh'?46:40,18);
+  for(const k of ['sh','as']){if(!map.hasLayer(REF[k]))continue;REF[k].eachLayer(m=>{const el=m.getElement();if(!el)return;const r=box(m,k==='sh'?34:30,k==='sh'?28:25);
     const ok=!hit(r);el.style.visibility=ok?'':'hidden';if(ok)taken.push({x0:r.x0-6,x1:r.x1+6,y0:r.y0-4,y1:r.y1+4})})}}
 // --- show my location
 function locCtl(){if(!navigator.geolocation)return;let me=null,acc=null;

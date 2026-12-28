@@ -71,7 +71,7 @@ where `acs_dir` holds the ACS 2019–2023 table-based summary files `b19013 b250
 
 ## Map lines
 
-`python3 scripts/build_ref.py cb_2023_us_county_500k.shp` writes `ref.json`: interstates, freeways and principal-arterial US and state routes (e.g. GA 92) from FHWA HPMS (Georgia 2018) with shield positions, and the 15 county outlines from Census, drawn above the colored areas.
+`python3 scripts/build_ref.py cb_2023_us_county_500k.shp` writes `ref.json`: interstates, freeways and principal-arterial US and state routes (e.g. GA 92) from FHWA HPMS (Georgia 2018) with shield positions, and the 15 county outlines from Census, drawn above the colored areas. Then run `python3 scripts/add_ga400.py segments.parquet` to add GA 400 north of I-285, which HPMS leaves out (from OpenStreetMap by way of Overture Maps). Routes are marked with their real sign shapes (`SIGN` in `index.html`); zoomed in past 12.5, `streetSigns()` places them along the roads in view.
 
 ## Property tax
 
