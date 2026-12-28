@@ -1024,14 +1024,28 @@ $('sform').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value
 const CTRL=['mh-pmin','mh-pmax','mh-sch','mh-cr','mh-cm','w-ec','w-hv','d-hv','w-sch','w-cr','w-tx','w-cv','w-cm','bg','unit','rf','fl','op','zl','dt-max','dt-scale','cty','minscore','view','smin','cmin'];
 const DEF={};CTRL.forEach(i=>DEF[i]=$(i).value);
 const ST=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+// The sliders, limits and work addresses are remembered in this browser. They come back when the address has no settings, or
+// is this browser's own (its "me" matches), so an old bookmark doesn't bring back old sliders. A set-up link (#homes=1) keeps
+// what it doesn't mention. Anyone else's link shows as sent, and is only remembered once the person changes something.
+const MEM=['mh-pmin','mh-pmax','mh-sch','mh-cr','mh-cm','cty','w-ec','w-hv','d-hv','w-sch','w-cr','w-tx','w-cv','w-cm','op','dt-max','minscore','smin','cmin'],
+  store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}};
+let MINE=true;(()=>{const own=!!ST.me&&ST.me===store.get('ahm-me'),setup=ST.homes==='1',plain=!Object.keys(ST).some(k=>k&&k!=='homes'&&k!=='tab');MINE=own||setup||plain;
+  let v=store.get('ahm-set');if(v==null)try{const m=JSON.parse(store.get('ahm-fs-must'));if(m){const q=new URLSearchParams(MEM.filter(k=>m.v[k]!=null&&m.v[k]!==DEF[k]).map(k=>[k,m.v[k]]));
+    if((m.w||[]).length){q.set('w',m.w.map(p=>p.la+','+p.lo).join(';')+(m.p?'':';0'));q.set('wl',m.w.map(p=>p.label).join('|'))}v=q.toString();store.set('ahm-set',v)}localStorage.removeItem('ahm-fs-must')}catch(e){} // kept there until December 2026
+  if(v==null||!MINE)return;const old=Object.fromEntries(new URLSearchParams(v));
+  if(own)[...MEM,'w','wl','fav'].forEach(k=>delete ST[k]);if(ST.w)delete old.wl;
+  for(const k of [...MEM,'w','wl'])if(ST[k]==null&&old[k]!=null)ST[k]=old[k]})();
+const touched=e=>{if(e.target.closest&&(e.target.closest('#mhbox,#rankbox,#hs-ctl')&&(e.type!=='click'||e.target.closest('button'))||e.type!=='click'&&MEM.includes(e.target.id))){MINE=true;saveSoon()}};
 let READY=false,SP=Promise.resolve(),saveT=null;
 function saveSoon(){if(!READY)return;clearTimeout(saveT);saveT=setTimeout(save,250)}
-function save(){const q=new URLSearchParams();if(HTAB||MODE!=='score')q.set('tab',HTAB?'homes':MODE);
+function save(){saveT=null;const q=new URLSearchParams();if(HTAB||MODE!=='score')q.set('tab',HTAB?'homes':MODE);
   CTRL.forEach(i=>{if($(i).value!==DEF[i])q.set(i,$(i).value)});if(sLevel!=='h')q.set('sl',sLevel);
   if(MODE==='schools'&&sSel)q.set('s',sSel.n);else if(MODE!=='schools'&&sel)q.set('t',sel.g);
   if(PIN){q.set('p',PIN.la.toFixed(5)+','+PIN.lo.toFixed(5));q.set('a',PIN.a)}
   if(WORK.places.length){q.set('w',WORK.places.map(p=>p.la.toFixed(5)+','+p.lo.toFixed(5)).join(';')+(WORK.peak?'':';0'));q.set('wl',WORK.places.map(p=>p.label).join('|'))}
   if(DRV.from){q.set('d',DRV.from.la.toFixed(5)+','+DRV.from.lo.toFixed(5)+','+DRV.peak+($('dt-hide').checked?',1':''));q.set('dl',DRV.from.label)}
+  if(MINE){const m=new URLSearchParams();for(const k of [...MEM,'w','wl'])if(q.has(k))m.set(k,q.get(k));let me=store.get('ahm-me');if(!me){me=Math.random().toString(36).slice(2,10);if(!store.set('ahm-me',me))me=''}
+    if(store.set('ahm-set',m.toString())&&me)q.set('me',me)}
   if(FAV.length)q.set('fav',favStr());
   const c=map.getCenter();q.set('m',c.lat.toFixed(4)+','+c.lng.toFixed(4)+','+map.getZoom());
   history.replaceState(null,'','#'+q.toString())}
@@ -1041,9 +1055,12 @@ function restore(){CTRL.forEach(i=>{if(ST[i]!=null&&[...($(i).options||[{value:S
   if(ST.sl in LVN){sLevel=ST.sl;document.querySelectorAll('#slv button').forEach(x=>{x.classList.toggle('on',x.dataset.k===sLevel);x.setAttribute('aria-pressed',x.dataset.k===sLevel)});lvClass()}
   if(['score','schools','demo','drive'].includes(ST.tab))MODE=ST.tab}
 document.addEventListener('input',saveSoon);document.addEventListener('change',saveSoon);
+['input','change','click','submit'].forEach(e=>document.addEventListener(e,touched,true));
+// don't lose the last change when the page closes right after it
+const flush=()=>{if(READY&&saveT){clearTimeout(saveT);save()}};addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 const SHARE0=$('share').innerHTML;
-$('share').addEventListener('click',()=>{save();const done=()=>{$('share').textContent='Link copied';setTimeout(()=>$('share').innerHTML=SHARE0,2000)};
-  if(navigator.clipboard)navigator.clipboard.writeText(location.href).then(done,()=>prompt('Copy this link:',location.href));else prompt('Copy this link:',location.href)});
+$('share').addEventListener('click',()=>{save();const url=location.href.replace(/([#&])me=[^&]*&?/,'$1').replace(/[&#]$/,'');const done=()=>{$('share').textContent='Link copied';setTimeout(()=>$('share').innerHTML=SHARE0,2000)};
+  if(navigator.clipboard)navigator.clipboard.writeText(url).then(done,()=>prompt('Copy this link:',url));else prompt('Copy this link:',url)});
 // --- starting points for the weight sliders
 const PRESETS={bal:{ec:3,hv:5,sch:8,cr:6,tx:1,cv:3,d:'low'},sch:{ec:2,hv:2,sch:10,cr:4,tx:0,cv:1,d:'low'},
   aff:{ec:1,hv:10,sch:5,cr:4,tx:3,cv:2,d:'low'},safe:{ec:2,hv:2,sch:4,cr:10,tx:0,cv:2,d:'low'}};

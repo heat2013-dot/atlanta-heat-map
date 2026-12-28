@@ -204,13 +204,8 @@ async function flood(h){const id=String(h.id);if(!FL.has(id))FL.set(id,fetch('ht
 $('hs-list').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;if(li.dataset.more){MORE+=50;render()}else if(li.dataset.h)open(li.dataset.h,true)});
 $('hs-list').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.target.click()}});
 $('card').addEventListener('click',e=>{if(!e.target.closest('#hs-star')||!SEL)return;const h=find(SEL);if(!h)return;if(STAR[h.id])delete STAR[h.id];else{const {area,z,vs,vn,cmp,...x}=h;STAR[h.id]={...x,z,at:Date.now()}}LS.set('star',STAR);render()});
-window.HOMES={redraw(){if(sel)SEL=null;keepM();ui();render()},close(){if(!SEL)return false;SEL=null;$('card').innerHTML=pinBox(null)+CARD0;render();return true},_t:()=>({H,SHOWN,left,L0,areasOf})};
+window.HOMES={redraw(){if(sel)SEL=null;ui();render()},close(){if(!SEL)return false;SEL=null;$('card').innerHTML=pinBox(null)+CARD0;render();return true},_t:()=>({H,SHOWN,left,L0,areasOf})};
 // a set-up link can carry the home filters too: hs=beds:4,baths:2,type:singleFamily
 if(ST.hs){const S=Object.fromEntries(ST.hs.split(',').map(x=>x.split(':')));FK.forEach(k=>{const e=$('hs-'+k),v=S[k]||'';e.value=[...e.options].some(o=>o.value===v)?v:''});FK.forEach(k=>F[k]=$('hs-'+k).value);LS.set('f',F)}
-// the area limits are remembered in this browser, and used when the page is opened without any settings in its address
-const MK=['mh-pmin','mh-pmax','mh-sch','mh-cr','mh-cm','cty','minscore','d-hv',...FACT.map(F=>F.w)],linked=Object.keys(ST).some(k=>k&&k!=='homes'&&k!=='tab');let kept='',keep=false,mine=!linked||ST.homes==='1'; // settings from a link are not remembered until the person changes something
-['change','click','submit'].forEach(e=>document.addEventListener(e,x=>{if(x.target.closest&&x.target.closest('#mhbox,#rankbox,#hs-ctl'))mine=true},true));
-const keepM=()=>{if(!keep||!mine)return;const m={v:Object.fromEntries(MK.map(k=>[k,$(k).value])),w:WORK.places,p:WORK.peak},j=JSON.stringify(m);if(j!==kept){kept=j;LS.set('must',m)}};
-{const m=LS.get('must',null);if(m&&!linked){MK.forEach(k=>{if(m.v[k]!=null)$(k).value=m.v[k]});FACT.forEach(F=>$('o-'+F.k).textContent=$(F.w).value);$('o-min').textContent=$('minscore').value;rangeFill();presetMark();if(m.w&&m.w.length){WORK.peak=m.p;WORK.places=m.w;workCompute()}else workList();draw()}}
-keep=true;if(ST.tab==='homes'||ST.homes==='1')setMode('homes');ui();keepM();const ready=setInterval(async()=>{if(!SA||T===TR&&MODE==='score'&&$('unit').value!=='tract')return;clearInterval(ready);if(L0){await build();render();low();const w=L0.ids?LA:L0.b&&viewOf(L0.b);if(w&&KEY&&Date.now()-L0.at>every()*864e5&&(left==null||left-(L0.cost||1)>50))load(w,L0.range,true,L0.flt||{})}},200);
+if(ST.tab==='homes'||ST.homes==='1')setMode('homes');ui();const ready=setInterval(async()=>{if(!SA||T===TR&&MODE==='score'&&$('unit').value!=='tract')return;clearInterval(ready);if(L0){await build();render();low();const w=L0.ids?LA:L0.b&&viewOf(L0.b);if(w&&KEY&&Date.now()-L0.at>every()*864e5&&(left==null||left-(L0.cost||1)>50))load(w,L0.range,true,L0.flt||{})}},200);
 })();
