@@ -1,4 +1,5 @@
 # Every 15 minutes, save Georgia 511 travel-time sign messages to the traffic-log branch.
+# GitHub starts scheduled runs hours late, so each run keeps logging for up to 5 hours 40 minutes, and the next one waits its turn.
 # Needs the repository secret GA511_KEY (a free 511ga.org developer key).
 name: Log 511 travel times
 on:
@@ -13,7 +14,7 @@ concurrency:
 jobs:
   log:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,19 +23,11 @@ jobs:
         run: |
           git clone --quiet --single-branch --branch traffic-log \
             "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" log
-      - name: Log the signs
+      - name: Log the signs every 15 minutes
         env:
           GA511_KEY: ${{ secrets.GA511_KEY }}
         run: |
           if [ -z "$GA511_KEY" ]; then echo "No GA511_KEY secret yet: nothing to log."; exit 0; fi
-          python3 main/scripts/log_511.py log
-      - name: Save
-        run: |
-          cd log
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git diff --cached --quiet && exit 0
-          git commit --quiet -m "511 log $(date -u +%Y-%m-%dT%H:%MZ)"
-          for i in 1 2 3; do git pull --quiet --rebase && git push --quiet && exit 0; sleep 5; done
-          exit 1
+          git -C log config user.name "github-actions[bot]"
+          git -C log config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          bash main/scripts/log_511_loop.sh log 20400
