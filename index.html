@@ -362,8 +362,8 @@ select:not([value=""]):disabled{opacity:.5;cursor:default}
         <button type="button" class="pill" id="wk-pin">Use searched address</button>
         <div class="seg" id="wk-when" role="group" aria-label="Commute time of day"><button data-p="1" class="on" aria-pressed="true">Rush hour</button><button data-p="0" aria-pressed="false">Off-peak</button></div></div>
     </div>
-    <div class="sel"><label for="cty">County</label>
-      <select id="cty"><option value="">all</option></select></div>
+    <div class="sel"><label for="cty-s">County</label><input type="hidden" id="cty" value="">
+      <select id="cty-s"></select></div>
     </div>
     <div class="match only-score" id="match" aria-live="polite"></div>
     <div class="hint only-score mhn"><span class="px" data-old="Home price is the Census median for 2019–2023; today's listings run higher." data-now="Home price is a typical home, estimated for {d}."></span> Areas stay if any typical part of them fits. Half the metro lives where crime is about 11 or less.</div>
@@ -533,13 +533,17 @@ function pctRanks(only){if(only){rankK(only);return}
   PARTS.forEach(P=>rankK(P.k));T.forEach(t=>{const v=PARTS.filter(P=>t['r_'+P.k]!=null).map(P=>P.up?t['r_'+P.k]:100-t['r_'+P.k]);t.ec=v.length>1?v.reduce((a,b)=>a+b)/v.length:null});
   FACT.forEach(F=>rankK(F.k))}
 // Must-haves: each is a yes/no test an area has to pass, whatever its score.
+// one or more counties, kept as a comma list; picking one from the menu adds it, picking it again takes it out
+let CTYS=[];const ctyL=()=>$('cty').value.split(',').filter(c=>CTYS.includes(c));
+function ctyUI(){const L=ctyL(),k=CTYS.length+':'+L,e=$('cty-s');if(e._k===k)return;e._k=k;
+  e.innerHTML=`<option value="" selected>${L.length>2?L.length+' counties':L.length?L.join(', '):'all'}</option>${L.length?'<option value="*">Show all counties</option>':''}`+CTYS.map(c=>`<option value="${c}">${L.includes(c)?'✓ ':''}${c}</option>`).join('');e.title=L.join(', ')}
 function musts(){const v=i=>+$(i).value||0,M=[],k=x=>x>=1e6?'$'+x/1e6+'M':'$'+Math.round(x/1000)+'k',lo=v('mh-pmin')*1000,hi=v('mh-pmax')*1000;
   if(lo||hi)M.push({n:'price',ids:['mh-pmin','mh-pmax'],ok:t=>t.sa&&t.hr?(!lo||t.hr[1]>=lo)&&(!hi||t.hr[0]<=hi):t.hv!=null&&(!lo||t.hv>=lo)&&(!hi||t.hv<=hi),why:t=>t.hv==null?'home price unknown':t.sa&&t.hr?'homes mostly '+k(t.hr[0])+'–'+k(t.hr[1])+(hi&&t.hr[0]>hi?', over '+k(hi):', under '+k(lo)):'typical home '+k(t.hv)+(hi&&t.hv>hi?', over '+k(hi):', under '+k(lo))});
   const sc=v('mh-sch');if(sc)M.push({n:'schools',ids:['mh-sch'],ok:t=>t.sch!=null&&Math.round(t.sch)>=sc,why:t=>t.sch==null?'no school score':'schools '+Math.round(t.sch)+', below '+sc});
   const cr=v('mh-cr');if(cr)M.push({n:'crime',ids:['mh-cr'],ok:t=>t.cr!=null&&t.cr<=cr,why:t=>t.cr==null?'crime unknown':'crime '+t.cr.toFixed(1)+' per 1,000, above '+cr});
   const cm=v('mh-cm');if(cm&&WORK.ready)M.push({n:'commute',ids:['mh-cm'],ok:t=>t.home?!!t.cmp&&t.cmp.every(m=>m!=null&&m<=cm):reach(t,cm)>=.05,why:t=>'commute '+(t.cmp||[]).map(m=>m==null?'2+ hours':m+' min').join(' and ')+', over '+cm});
   if(DRV.ready&&$('dt-hide').checked){const mx=+$('dt-max').value;M.push({n:'drive-time limit',ids:['dt-hide'],ok:t=>{const m=dtMin(t);return m!=null&&m<=mx},why:()=>'more than '+mx+' min from '+DRV.from.label})}
-  const c=$('cty').value;if(c)M.push({n:'county',ids:['cty'],ok:t=>t.sa?t.cl.includes(c):t.c===c,why:t=>t.c+' County, not '+c});
+  const c=ctyL();if(c.length)M.push({n:'county',ids:['cty'],ok:t=>t.sa?t.cl.some(x=>c.includes(x)):c.includes(t.c),why:t=>t.c+' County, not '+c.join(' or ')});
   const ms=+$('minscore').value;if(ms)M.push({n:'lowest score',ids:['minscore'],ok:t=>t.s!=null&&t.s>=ms,why:t=>'score '+(t.s==null?'unknown':Math.round(t.s))+', below '+ms});
   return M}
 // The score: each measure's percentile (flipped where lower is better), averaged by weight. The average resident
@@ -592,7 +596,7 @@ let selM=null;function selMark(){const on=sel&&MODE!=='schools'&&MODE!=='drive'?
   if(!map.getPane('selp')){map.createPane('selp').style.cssText='z-index:440;pointer-events:none';selMark.r=L.svg({pane:'selp'})}
   const o=(color,weight)=>L.polygon(on.layer.getLatLngs(),{renderer:selMark.r,pane:'selp',interactive:false,fill:false,color,weight,opacity:1,lineJoin:'round'});
   selM=L.layerGroup([o('#fff',6),o('#1d1d1f',3)]).addTo(map);selM._t=on}
-function draw(){selMark();score();const SC=MODE==='score';if(SC)scoreLegend();
+function draw(){ctyUI();selMark();score();const SC=MODE==='score';if(SC)scoreLegend();
   T.forEach(t=>{const L=t.layer;if(t.hidden){L.setStyle({fillOpacity:SC?.2:.05,color:'#8e8e93',opacity:SC?t.hex?.1:t.sa?.35:0:0,weight:1,fillColor:'#8e8e93'});return}
     if(MODE==='drive'){L.setStyle({fillOpacity:DRV.ready?0:.04,fillColor:'#999',color:'#fff',weight:.3});return}
     const fc=VS?vcolor(t):stepC(t.s==null?null:Math.round(t.s),SBR);
@@ -784,7 +788,7 @@ function init(data){T=TR=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,mi
   group=L.featureGroup().addTo(map);
   T.forEach(t=>group.addLayer(mkLayer(t)));
   if(ST.m){const m=ST.m.split(',').map(Number);map.setView([m[0],m[1]],m[2])}else map.fitBounds(group.getBounds());
-  [...new Set(T.map(t=>t.c))].sort().forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;$('cty').appendChild(o)});
+  CTYS=[...new Set(T.map(t=>t.c))].sort();ctyUI();
   restore();presetMark();favInit();pctRanks();$('msg').remove();map.on('zoomend',()=>{zLabShow();sLabShow()});map.on('moveend',()=>{saveSoon();if(trimL||WORK.ready)trimSoon()});
   const done=setMode(MODE);
   // an optional private layer (homes.js), only in a browser where #homes=1 has been opened
@@ -809,7 +813,8 @@ function draw1(t){if(t.hidden){t.layer.setStyle({color:'#8e8e93',opacity:MODE===
 // hexagon borders only show when zoomed in; tract borders always
 const BW=()=>T===SA?(map&&map.getZoom()>=11?1.6:.9):T===TR?.4:map&&map.getZoom()>=12.5?.3:0;
 FACT.forEach(F=>$(F.w).addEventListener('input',()=>{$('o-'+F.k).textContent=$(F.w).value;draw()}));
-['d-hv','cty'].forEach(i=>$(i).addEventListener('change',draw));
+$('d-hv').addEventListener('change',draw);
+$('cty-s').addEventListener('change',e=>{const v=e.target.value,L=ctyL();if(!v)return;$('cty').value=v==='*'?'':(L.includes(v)?L.filter(c=>c!==v):[...L,v]).sort().join(',');e.target._k=null;draw()});
 $('view').addEventListener('change',()=>{if(!T.length)return;setView();draw()});
 const CARD0=$('card').innerHTML;
 // the optional Homes tab (homes.js) is the score map with a different panel

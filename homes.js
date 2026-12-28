@@ -109,8 +109,9 @@ function areasOf(unit,ids,boxes){const S=SETS()[unit];if(!S)return null;const I=
   const S2=new Float64Array((W+1)*(H1+1)),pop=new Float64Array(W*H1);(HX||TR).forEach(t=>{const i=Math.floor((t.lo-X0)/C),j=Math.floor((t.la-Y0)/C);if(i>=0&&j>=0&&i<W&&j<H1)pop[j*W+i]+=t.p||0});
   for(let j=0;j<H1;j++)for(let i=0;i<W;i++)S2[(j+1)*(W+1)+i+1]=pop[j*W+i]+S2[j*(W+1)+i+1]+S2[(j+1)*(W+1)+i]-S2[j*(W+1)+i];
   const fit=(a,b,c,d)=>{let x0=W,y0=H1,x1=-1,y1=-1;for(let j=b;j<=d;j++)for(let i=a;i<=c;i++)if(g[j*W+i]){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}return x1<0?null:[x0,y0,x1,y1]};
-  // about one request per 50,000 people, plus a half-empty last page for every box
-  const price=q=>.5+(S2[(q[3]+1)*(W+1)+q[2]+1]-S2[q[1]*(W+1)+q[2]+1]-S2[(q[3]+1)*(W+1)+q[0]]+S2[q[1]*(W+1)+q[0]])/5e4;
+  // about one request per 50,000 people (more people when the filters rule out many homes), plus a half-empty last page for every box
+  const f=flt(),per=5e4/((f.type==='singleFamily'?.6:f.type?.25:1)*(+f.beds>=5?.25:+f.beds===4?.6:1)*(+$('mh-pmax').value?.6:1));
+  const price=q=>.5+(S2[(q[3]+1)*(W+1)+q[2]+1]-S2[q[1]*(W+1)+q[2]+1]-S2[(q[3]+1)*(W+1)+q[0]]+S2[q[1]*(W+1)+q[0]])/per;
   // split a box where it saves the most, trying the few best cuts at each level
   const memo=new Map(),t0=performance.now(),cut=(q,n)=>{const own=price(q),key=n+':'+q;if(!n||own<1)return [own,[q]];if(memo.has(key))return memo.get(key);const T2=[],t=(a,b)=>{if(a&&b)T2.push([price(a)+price(b),a,b])};
     for(let x=q[0];x<q[2];x++)t(fit(q[0],q[1],x,q[3]),fit(x+1,q[1],q[2],q[3]));for(let y=q[1];y<q[3];y++)t(fit(q[0],q[1],q[2],y),fit(q[0],y+1,q[2],q[3]));
@@ -161,7 +162,7 @@ function pick(){const so=$('hs-sort').value;
 const every=()=>Math.max(20/24,(L0&&L0.cost||1)/5);
 function ui(){low();{const o=document.body.classList.contains('hs-edit');$('hs-edit').textContent=o?'Done':'Change';$('hs-edit').setAttribute('aria-expanded',o)}$('hs-key').hidden=!!KEY;$('hs-ctl').hidden=!KEY;const any=musts().length>0,nA=any&&T.length&&MODE==='score'?T.filter(t=>!t.hidden).length:0;
   seat();$('hs-clear').hidden=!FK.some(k=>$('hs-'+k).value)&&!range();{const o=i=>{const e=$(i);return e.value?e.options[e.selectedIndex].text:''},a=o('mh-pmin'),b=o('mh-pmax');
-    const w=[a||b?a&&b?a+'–'+b:a?'over '+a:'under '+b:'',o('mh-sch')&&'schools '+o('mh-sch'),o('mh-cr')&&'crime '+o('mh-cr'),cmNow()&&'commute '+o('mh-cm'),o('cty'),+$('minscore').value&&'score '+$('minscore').value+'+'].filter(Boolean).join(', ');
+    const w=[a||b?a&&b?a+'–'+b:a?'over '+a:'under '+b:'',o('mh-sch')&&'schools '+o('mh-sch'),o('mh-cr')&&'crime '+o('mh-cr'),cmNow()&&'commute '+o('mh-cm'),ctyL().join(', ')+(ctyL().length>1?' counties':ctyL().length?' County':''),+$('minscore').value&&'score '+$('minscore').value+'+'].filter(Boolean).join(', ');
     $('hs-wt').textContent=any?`${nA?nA.toLocaleString()+' area'+(nA===1?'':'s')+' match':'No areas match'}${w?': '+w:''}.`:'Anywhere in the metro. Tap Change to set schools, crime, commute or county.'}
   $('hs-area').hidden=!any;$('hs-area').disabled=$('hs-load').disabled=!!BUSY;$('hs-load').textContent=BUSY?BUSY===true?'Loading…':BUSY:'Load homes in this view';$('hs-area').textContent=nA===1?'Load homes in the matching area':`Load homes in ${nA?'all '+nA.toLocaleString():'the'} matching areas`;
   const bits=[msg];if(!KEY)bits.push('Your key stays in this browser. It is sent only to RealtyAPI.');
@@ -197,6 +198,12 @@ $('hs-list').addEventListener('click',e=>{const li=e.target.closest('li');if(!li
 $('hs-list').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.target.click()}});
 $('card').addEventListener('click',e=>{if(!e.target.closest('#hs-star')||!SEL)return;const h=find(SEL);if(!h)return;if(STAR[h.id])delete STAR[h.id];else{const {area,z,vs,vn,cmp,...x}=h;STAR[h.id]={...x,z,at:Date.now()}}LS.set('star',STAR);render()});
 new MutationObserver(render).observe(document.body,{attributes:true,attributeFilter:['class']});
-window.HOMES={redraw(){if(sel)SEL=null;ui();render()},close(){if(!SEL)return false;SEL=null;$('card').innerHTML=pinBox(null)+CARD0;render();return true},_t:()=>({H,SHOWN,left,L0,areasOf})};
-if(ST.tab==='homes'||ST.homes==='1')setMode('homes');ui();const ready=setInterval(async()=>{if(!SA||T===TR&&MODE==='score'&&$('unit').value!=='tract')return;clearInterval(ready);if(L0){await build();render();low();const w=L0.ids?LA:L0.b&&viewOf(L0.b);if(w&&KEY&&Date.now()-L0.at>every()*864e5&&(left==null||left-(L0.cost||1)>50))load(w,L0.range,true,L0.flt||{})}},200);
+window.HOMES={redraw(){if(sel)SEL=null;keepM();ui();render()},close(){if(!SEL)return false;SEL=null;$('card').innerHTML=pinBox(null)+CARD0;render();return true},_t:()=>({H,SHOWN,left,L0,areasOf})};
+// a set-up link can carry the home filters too: hs=beds:4,baths:2,type:singleFamily
+if(ST.hs){const S=Object.fromEntries(ST.hs.split(',').map(x=>x.split(':')));FK.forEach(k=>{const e=$('hs-'+k),v=S[k]||'';e.value=[...e.options].some(o=>o.value===v)?v:''});FK.forEach(k=>F[k]=$('hs-'+k).value);LS.set('f',F)}
+// the area limits are remembered in this browser, and used when the page is opened without any settings in its address
+const MK=['mh-pmin','mh-pmax','mh-sch','mh-cr','mh-cm','cty'];let kept='',keep=false;
+const keepM=()=>{if(!keep)return;const m={v:Object.fromEntries(MK.map(k=>[k,$(k).value])),w:WORK.places,p:WORK.peak},j=JSON.stringify(m);if(j!==kept){kept=j;LS.set('must',m)}};
+{const m=LS.get('must',null);if(m&&!Object.keys(ST).some(k=>k&&k!=='homes'&&k!=='tab')){MK.forEach(k=>{$(k).value=m.v[k]||''});if(m.w&&m.w.length){WORK.peak=m.p;WORK.places=m.w;workCompute()}else workList();draw()}}
+keep=true;if(ST.tab==='homes'||ST.homes==='1')setMode('homes');ui();keepM();const ready=setInterval(async()=>{if(!SA||T===TR&&MODE==='score'&&$('unit').value!=='tract')return;clearInterval(ready);if(L0){await build();render();low();const w=L0.ids?LA:L0.b&&viewOf(L0.b);if(w&&KEY&&Date.now()-L0.at>every()*864e5&&(left==null||left-(L0.cost||1)>50))load(w,L0.range,true,L0.flt||{})}},200);
 })();
