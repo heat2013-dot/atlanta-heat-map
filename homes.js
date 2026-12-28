@@ -204,8 +204,11 @@ async function flood(h){const id=String(h.id);if(!FL.has(id))FL.set(id,fetch('ht
 $('hs-list').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;if(li.dataset.more){MORE+=50;render()}else if(li.dataset.h)open(li.dataset.h,true)});
 $('hs-list').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.target.click()}});
 $('card').addEventListener('click',e=>{if(!e.target.closest('#hs-star')||!SEL)return;const h=find(SEL);if(!h)return;if(STAR[h.id])delete STAR[h.id];else{const {area,z,vs,vn,cmp,...x}=h;STAR[h.id]={...x,z,at:Date.now()}}LS.set('star',STAR);render()});
+// after a reload, open the home that was open before
+let OPEN=null;try{OPEN=sessionStorage.getItem('ahm-open')}catch(e){}
+{const keepOpen=()=>{try{SEL?sessionStorage.setItem('ahm-open',SEL):sessionStorage.removeItem('ahm-open')}catch(e){}};addEventListener('pagehide',keepOpen);document.addEventListener('visibilitychange',()=>{if(document.hidden)keepOpen()})}
 window.HOMES={redraw(){if(sel)SEL=null;ui();render()},close(){if(!SEL)return false;SEL=null;$('card').innerHTML=pinBox(null)+CARD0;render();return true},_t:()=>({H,SHOWN,left,L0,areasOf})};
 // a set-up link can carry the home filters too: hs=beds:4,baths:2,type:singleFamily
 if(ST.hs){const S=Object.fromEntries(ST.hs.split(',').map(x=>x.split(':')));FK.forEach(k=>{const e=$('hs-'+k),v=S[k]||'';e.value=[...e.options].some(o=>o.value===v)?v:''});FK.forEach(k=>F[k]=$('hs-'+k).value);LS.set('f',F)}
-if(ST.tab==='homes'||ST.homes==='1')setMode('homes');ui();const ready=setInterval(async()=>{if(!SA||T===TR&&MODE==='score'&&$('unit').value!=='tract')return;clearInterval(ready);if(L0){await build();render();low();const w=L0.ids?LA:L0.b&&viewOf(L0.b);if(w&&KEY&&Date.now()-L0.at>every()*864e5&&(left==null||left-(L0.cost||1)>50))load(w,L0.range,true,L0.flt||{})}},200);
+if(ST.tab==='homes'||ST.homes==='1')setMode('homes');ui();const ready=setInterval(async()=>{if(!SA||T===TR&&MODE==='score'&&$('unit').value!=='tract')return;clearInterval(ready);if(L0){await build();render();low();if(HTAB&&!sel&&OPEN&&find(OPEN))open(OPEN);const w=L0.ids?LA:L0.b&&viewOf(L0.b);if(w&&KEY&&Date.now()-L0.at>every()*864e5&&(left==null||left-(L0.cost||1)>50))load(w,L0.range,true,L0.flt||{})}},200);
 })();

@@ -103,4 +103,4 @@ python3 scripts/update_zips.py
 python3 scripts/update_feeders.py   # after update_zones.py
 ```
 
-The sliders, must-haves and work addresses are remembered in the browser for everyone (`MEM` in `index.html`, stored as `ahm-set`). A link from **Copy link** shows its own settings instead, and isn't remembered until the person changes something.
+The sliders, must-haves and work addresses are remembered in the browser for everyone (`MEM` in `index.html`, stored as `ahm-set`). They win over settings in an old bookmark. A link from **Copy link** (it carries `sh=1`) shows its own settings instead, and isn't remembered until the person changes something.

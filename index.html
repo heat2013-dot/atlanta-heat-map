@@ -1024,16 +1024,17 @@ $('sform').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value
 const CTRL=['mh-pmin','mh-pmax','mh-sch','mh-cr','mh-cm','w-ec','w-hv','d-hv','w-sch','w-cr','w-tx','w-cv','w-cm','bg','unit','rf','fl','op','zl','dt-max','dt-scale','cty','minscore','view','smin','cmin'];
 const DEF={};CTRL.forEach(i=>DEF[i]=$(i).value);
 const ST=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
-// The sliders, limits and work addresses are remembered in this browser. They come back when the address has no settings, or
-// is this browser's own (its "me" matches), so an old bookmark doesn't bring back old sliders. A set-up link (#homes=1) keeps
-// what it doesn't mention. Anyone else's link shows as sent, and is only remembered once the person changes something.
+// The sliders, limits and work addresses are remembered in this browser. They win over the ones in the
+// address, so an old bookmark or home screen icon doesn't bring back old sliders. A set-up link (#homes=1) only sets what it
+// mentions. A link from Copy link ("sh") or from another browser's address bar ("me" differs) shows as sent, and is only
+// remembered once the person changes something.
 const MEM=['mh-pmin','mh-pmax','mh-sch','mh-cr','mh-cm','cty','w-ec','w-hv','d-hv','w-sch','w-cr','w-tx','w-cv','w-cm','op','dt-max','minscore','smin','cmin'],
   store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}};
-let MINE=true;(()=>{const own=!!ST.me&&ST.me===store.get('ahm-me'),setup=ST.homes==='1',plain=!Object.keys(ST).some(k=>k&&k!=='homes'&&k!=='tab');MINE=own||setup||plain;
+let MINE=true;(()=>{const own=!!ST.me&&ST.me===store.get('ahm-me'),setup=ST.homes==='1';MINE=own||setup||!ST.sh&&!ST.me;
   let v=store.get('ahm-set');if(v==null)try{const m=JSON.parse(store.get('ahm-fs-must'));if(m){const q=new URLSearchParams(MEM.filter(k=>m.v[k]!=null&&m.v[k]!==DEF[k]).map(k=>[k,m.v[k]]));
     if((m.w||[]).length){q.set('w',m.w.map(p=>p.la+','+p.lo).join(';')+(m.p?'':';0'));q.set('wl',m.w.map(p=>p.label).join('|'))}v=q.toString();store.set('ahm-set',v)}localStorage.removeItem('ahm-fs-must')}catch(e){} // kept there until December 2026
   if(v==null||!MINE)return;const old=Object.fromEntries(new URLSearchParams(v));
-  if(own)[...MEM,'w','wl','fav'].forEach(k=>delete ST[k]);if(ST.w)delete old.wl;
+  if(!setup)[...MEM,'w','wl'].forEach(k=>delete ST[k]);if(own)delete ST.fav;if(ST.w)delete old.wl;
   for(const k of [...MEM,'w','wl'])if(ST[k]==null&&old[k]!=null)ST[k]=old[k]})();
 const touched=e=>{if(e.target.closest&&(e.target.closest('#mhbox,#rankbox,#hs-ctl')&&(e.type!=='click'||e.target.closest('button'))||e.type!=='click'&&MEM.includes(e.target.id))){MINE=true;saveSoon()}};
 let READY=false,SP=Promise.resolve(),saveT=null;
@@ -1045,10 +1046,10 @@ function save(){saveT=null;const q=new URLSearchParams();if(HTAB||MODE!=='score'
   if(WORK.places.length){q.set('w',WORK.places.map(p=>p.la.toFixed(5)+','+p.lo.toFixed(5)).join(';')+(WORK.peak?'':';0'));q.set('wl',WORK.places.map(p=>p.label).join('|'))}
   if(DRV.from){q.set('d',DRV.from.la.toFixed(5)+','+DRV.from.lo.toFixed(5)+','+DRV.peak+($('dt-hide').checked?',1':''));q.set('dl',DRV.from.label)}
   if(MINE){const m=new URLSearchParams();for(const k of [...MEM,'w','wl'])if(q.has(k))m.set(k,q.get(k));let me=store.get('ahm-me');if(!me){me=Math.random().toString(36).slice(2,10);if(!store.set('ahm-me',me))me=''}
-    if(store.set('ahm-set',m.toString())&&me)q.set('me',me)}
+    if(store.set('ahm-set',m.toString())&&me)q.set('me',me)}else q.set('sh',1);
   if(FAV.length)q.set('fav',favStr());
   const c=map.getCenter();q.set('m',c.lat.toFixed(4)+','+c.lng.toFixed(4)+','+map.getZoom());
-  history.replaceState(null,'','#'+q.toString())}
+  try{history.replaceState(null,'','#'+q.toString())}catch(e){}} // Safari limits how often
 function restore(){CTRL.forEach(i=>{if(ST[i]!=null&&[...($(i).options||[{value:ST[i]}])].some(o=>o.value===ST[i]))$(i).value=ST[i]});
   FACT.forEach(F=>$('o-'+F.k).textContent=$(F.w).value);$('o-op').textContent=$('op').value+'%';$('o-min').textContent=$('minscore').value;$('o-smin').textContent=$('smin').value;
   zLevel=$('zl').value;setBG();setFlood();
@@ -1057,9 +1058,17 @@ function restore(){CTRL.forEach(i=>{if(ST[i]!=null&&[...($(i).options||[{value:S
 document.addEventListener('input',saveSoon);document.addEventListener('change',saveSoon);
 ['input','change','click','submit'].forEach(e=>document.addEventListener(e,touched,true));
 // don't lose the last change when the page closes right after it
-const flush=()=>{if(READY&&saveT){clearTimeout(saveT);save()}};addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+const flush=()=>{if(READY){clearTimeout(saveT);save()}};addEventListener('pagehide',flush);
+// Coming back from another tab or app: phones may have dropped a touch, cut a zoom short, or wiped the canvases meanwhile, which
+// leaves the map looking frozen. Let go of anything half done and draw the map again.
+function wake(){if(!READY)return;try{const D=L.Draggable._dragging;if(D)D.finishDrag(true);L.Draggable._dragging=false;map._stop();
+    if(map._animatingZoom){if(map._animateToCenter)map._onZoomTransitionEnd();map._animatingZoom=false;map.getPane('mapPane').classList.remove('leaflet-zoom-anim')}
+    if(map.touchZoom&&map.touchZoom._zooming)map.touchZoom._onTouchEnd()}catch(e){}
+  map.invalidateSize({animate:false,pan:false});
+  map.eachLayer(l=>{if(!(l instanceof L.Canvas))return;if(l._redrawRequest){L.Util.cancelAnimFrame(l._redrawRequest);l._redrawRequest=null}l._update()})}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else{wake();setTimeout(wake,400)}});addEventListener('pageshow',e=>{if(e.persisted)wake()});
 const SHARE0=$('share').innerHTML;
-$('share').addEventListener('click',()=>{save();const url=location.href.replace(/([#&])me=[^&]*&?/,'$1').replace(/[&#]$/,'');const done=()=>{$('share').textContent='Link copied';setTimeout(()=>$('share').innerHTML=SHARE0,2000)};
+$('share').addEventListener('click',()=>{save();const url=location.href.replace(/([#&])me=[^&]*&?/,'$1').replace(/&$/,'').replace(/&sh=1(?=&|$)/,'')+'&sh=1';const done=()=>{$('share').textContent='Link copied';setTimeout(()=>$('share').innerHTML=SHARE0,2000)};
   if(navigator.clipboard)navigator.clipboard.writeText(url).then(done,()=>prompt('Copy this link:',url));else prompt('Copy this link:',url)});
 // --- starting points for the weight sliders
 const PRESETS={bal:{ec:3,hv:5,sch:8,cr:6,tx:1,cv:3,d:'low'},sch:{ec:2,hv:2,sch:10,cr:4,tx:0,cv:1,d:'low'},
@@ -1210,7 +1219,8 @@ function dtPaint(){if(DRV.layer){map.removeLayer(DRV.layer);DRV.layer=null}if(DR
     if(Math.floor(r/ST)!==bnd||Math.floor(dn/ST)!==bnd){D[p]=c[0]*.45;D[p+1]=c[1]*.45;D[p+2]=c[2]*.45;D[p+3]=Math.max(A,210)}
     else{D[p]=c[0];D[p+1]=c[1];D[p+2]=c[2];D[p+3]=A}}
   ctx.putImageData(im,0,0);if($('legend').querySelector('.dtb'))setView();if(!map.getPane('drive'))map.createPane('drive').style.cssText='z-index:425;pointer-events:none';
-  DRV.layer=L.imageOverlay(cv.toDataURL(),[map.containerPointToLatLng([tl.x,br.y]),map.containerPointToLatLng([tl.x+W*K,tl.y])],{pane:'drive',interactive:false}).addTo(map);
+  DRV.layer=L.imageOverlay(cv.toDataURL(),[map.containerPointToLatLng([tl.x,br.y]),map.containerPointToLatLng([tl.x+W*K,tl.y])],{pane:'drive',interactive:false}).addTo(map);cv.width=cv.height=0; // Safari is slow to free canvases
+
   if(!DRV.mk)DRV.mk=L.circleMarker([DRV.from.la,DRV.from.lo],{pane:'drive',radius:7,color:'#fff',weight:3,fillColor:'#0a84ff',fillOpacity:1}).addTo(map);else DRV.mk.setLatLng([DRV.from.la,DRV.from.lo])}
 function dtUI(){$('dt-from').textContent=DRV.from?DRV.from.label:'no starting point yet';$('dt-clear').hidden=!DRV.from;$('dt-pin').disabled=!PIN;
   $('dt-pick').setAttribute('aria-pressed',DRV.pick==='drive');$('dt-pick').textContent=DRV.pick==='drive'?'Tap the map…':'Pick on map';
@@ -1273,7 +1283,7 @@ function trimPaint(){if(trimL){map.removeLayer(trimL);trimL=null}if(MODE!=='scor
   x.putImageData(im,0,0);x.globalCompositeOperation='destination-in';x.beginPath();
   for(const t of A)for(const p of t.geo)for(const r of p){r.forEach((q,i)=>{const z=map.latLngToContainerPoint([q[1],q[0]]);x[i?'lineTo':'moveTo']((z.x-tl.x)/K,(z.y-tl.y)/K)});x.closePath()}x.fill('evenodd');
   if(!map.getPane('trim'))map.createPane('trim').style.cssText='z-index:426;pointer-events:none';
-  trimL=L.imageOverlay(cv.toDataURL(),[map.containerPointToLatLng([tl.x,tl.y+H*K]),map.containerPointToLatLng([tl.x+W*K,tl.y])],{pane:'trim',interactive:false}).addTo(map)}
+  trimL=L.imageOverlay(cv.toDataURL(),[map.containerPointToLatLng([tl.x,tl.y+H*K]),map.containerPointToLatLng([tl.x+W*K,tl.y])],{pane:'trim',interactive:false}).addTo(map);cv.width=cv.height=0}
 $('wk-form').addEventListener('submit',e=>{e.preventDefault();const q=$('wk-q').value.trim();if(!q||!T.length)return;$('wk-q').value='';$('wk-q').placeholder='Searching…';
   const fail=m=>{$('wk-q').value=q;workList();$('wk-list').insertAdjacentHTML('beforeend',`<div class="hint">${m}</div>`)};
   fetch(GEO(q)).then(r=>r.json()).then(d=>{const c=(d.candidates||[])[0];
