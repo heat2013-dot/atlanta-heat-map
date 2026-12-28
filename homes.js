@@ -85,7 +85,7 @@ function areasOf(unit,ids){const S=SETS()[unit];if(!S)return null;const I=new Se
   const q=fit(0,0,W-1,H1-1);if(!q)return null;const boxes=cut(q,7)[1].map(q=>[Y0+q[1]*C,X0+q[0]*C,Y0+(q[3]+1)*C,X0+(q[2]+1)*C].map(v=>+v.toFixed(4)));
   return {boxes,keep:h=>B.some(([b,t])=>h.lo>=b[0]&&h.lo<=b[2]&&h.la>=b[1]&&h.la<=b[3]&&t.geo.some(p=>pip(p,h.lo,h.la))),save:{unit,ids,key:areaKey()}}}
 $('hs-area').addEventListener('click',async()=>{if(BUSY)return;const unit=$('unit').value,ids=T.filter(t=>!t.hidden).map(t=>t.g);if(!ids.length){msg='No areas match. Loosen a must-have.';ui();return}
-  await hexLoad();const w=areasOf(unit,ids);if(w)load(w,range())});
+  BUSY=true;msg='';ui();let w=null;try{await hexLoad();w=areasOf(unit,ids)}catch(e){}BUSY=false;if(w)load(w,range());else{msg='Could not work out the matching areas. Try again.';ui()}});
 const range=()=>{const a=+$('mh-pmin').value,b=+$('mh-pmax').value;return [a&&'min:'+a*1000,b&&'max:'+b*1000].filter(Boolean).join(', ')};
 $('hs-load').addEventListener('click',()=>{const b=map.getBounds();load(viewOf([b.getSouth(),b.getWest(),b.getNorth(),b.getEast()].map(v=>+v.toFixed(5))),range())});
 $('hs-key').addEventListener('submit',e=>{e.preventDefault();KEY=$('hs-k').value.trim();$('hs-k').value='';LS.set('key',KEY);msg='';ui()});
@@ -124,7 +124,7 @@ function pick(){const so=$('hs-sort').value;
   return R.sort(so==='price'?(a,b)=>a.$-b.$:so==='new'?(a,b)=>age(a)-age(b):so==='value'?(a,b)=>(a.vs??9)-(b.vs??9):(a,b)=>(b.s??-1)-(a.s??-1))}
 // days between automatic refreshes: daily for a small search, less often for a big one, to stay near 150 requests a month
 const every=()=>Math.max(20/24,(L0&&L0.cost||1)/5);
-function ui(){$('hs-key').hidden=!!KEY;$('hs-ctl').hidden=!KEY;const any=musts().length>0,nA=any&&T.length&&MODE==='score'?T.filter(t=>!t.hidden).length:0;
+function ui(){low();$('hs-key').hidden=!!KEY;$('hs-ctl').hidden=!KEY;const any=musts().length>0,nA=any&&T.length&&MODE==='score'?T.filter(t=>!t.hidden).length:0;
   $('hs-area').hidden=!any;$('hs-area').disabled=$('hs-load').disabled=!!BUSY;$('hs-load').textContent=BUSY?BUSY===true?'Loading…':BUSY:'Load homes in this view';$('hs-area').textContent=nA===1?'Load homes in the matching area':`Load homes in ${nA?'all '+nA.toLocaleString():'the'} matching areas`;
   const bits=[msg];if(!KEY)bits.push('Your key stays in this browser. It is sent only to RealtyAPI.');
   else if(L0){const h=(Date.now()-L0.at)/36e5,r=range();bits.push(`Loaded ${h<1?'just now':h<24?Math.round(h)+' hours ago':Math.round(h/24)+' days ago'}.`);if(!BUSY&&(L0.ids?any&&areaKey()!==L0.key:r!==(L0.range||'')))bits.push(`Your ${L0.ids?'must-haves':'price limits'} changed since then, so load again to catch every match.`);if(L0.ids)bits.push(`Homes cover ${L0.ids.length===1?'the area':'the '+L0.ids.length.toLocaleString()+' areas'} that matched.${every()>1.5?` Refreshes itself about every ${Math.round(every())} days when you open the map.`:''}`)}
