@@ -61,6 +61,17 @@ button.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc
 .zl{margin-top:8px;font-size:12.5px}.zl b{display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}.zl div span{color:var(--mute);white-space:nowrap}
 .hsl{position:absolute;transform:translate(-50%,-50%);font-size:11px;font-weight:700;color:#5b1680;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;white-space:nowrap;cursor:pointer;padding:1px 5px;border-radius:4px}
 .hsl:hover{text-decoration:underline}
+/* school buildings: the pentagon of a school crossing sign */
+.sbm{display:grid;place-items:center;cursor:pointer}
+.sbm::before{content:'';position:absolute;inset:-5px}
+.sbm svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45))}
+.sbm path{fill:#16325c;stroke:#fff;stroke-width:1.6;stroke-linejoin:round}
+.sbm b{position:relative;z-index:201;color:#fff;font:800 11px/1 -apple-system,system-ui,sans-serif;padding-top:4px}
+.sbm.k8 b{font-size:9px;letter-spacing:-.4px}
+.sbm.on path{fill:#c2410c}
+.sbk{display:inline-grid;place-items:center;width:16px;height:16px;margin:0 4px 0 0;background:#16325c;color:#fff;font-size:10px;font-weight:800;clip-path:polygon(50% 0,100% 38%,100% 100%,0 100%,0 38%);padding-top:3px;box-sizing:border-box}
+.sbp h4{margin:0 18px 2px 0;font-size:14px;line-height:1.25}.sbp div{font-size:12.5px;line-height:1.45}
+.sbp .go{display:flex;gap:14px;margin-top:6px}.sbp .go .link,.sbp .go a{font-size:13px;font-weight:600;padding:6px 0;color:var(--acc,#0071e3)}
 .hsl.on{color:#fff;background:#e85d04;text-shadow:none}
 .zn,.card button.zn{color:inherit;text-decoration:underline dotted;text-underline-offset:2px;text-align:left}
 .card .c{color:var(--mute);font-size:12px;margin-bottom:8px}
@@ -404,7 +415,7 @@ select:not([value=""]):disabled{opacity:.5;cursor:default}
     </div>
     <div class="only-schools"><h2><span id="stoph">Highest-scoring schools</span> <span id="stopn"></span></h2><ol id="stop" class="toplist"></ol></div>
 
-    <p class="note">Sources: Census, Georgia GOSA, FBI via Georgia Civic Data, NCES, CMS, FHWA, Georgia Dept. of Revenue, Atlanta Regional Commission, OpenStreetMap, Overture Maps, Esri. <button type="button" class="link" id="about-open2">How the numbers work and their limits</button>.</p>
+    <p class="note">Sources: Census, Georgia GOSA, FBI via Georgia Civic Data, NCES (zones and school locations), CMS, FHWA, Georgia Dept. of Revenue, Atlanta Regional Commission, OpenStreetMap, Overture Maps, Esri. <button type="button" class="link" id="about-open2">How the numbers work and their limits</button>.</p>
   </aside>
   <div class="mapwrap"><div id="map"></div><div id="msg">Loading tracts…</div>
     <div id="layers" class="layers" hidden><button type="button" class="lbtn" aria-expanded="false" aria-controls="lpanel">Layers</button>
@@ -423,6 +434,9 @@ select:not([value=""]):disabled{opacity:.5;cursor:default}
         <div class="not-schools"><div class="sel"><label for="zl">School zone outlines</label>
           <select id="zl"><option value="" selected>off</option><option value="e">elementary</option><option value="m">middle</option><option value="h">high</option></select></div>
           <div class="hint">Click a school's name on the map to highlight its zone.</div></div>
+        <div class="sel"><label for="sb">School buildings</label>
+          <select id="sb"><option value="on" selected>show</option><option value="">off</option></select></div>
+        <div class="hint" id="sbkey"><span class="sbk">E</span>elementary <span class="sbk">M</span>middle <span class="sbk">H</span>high <span id="sbzoom">· zoom in to see them all</span></div>
       </div></div>
     <div class="card" id="card" aria-live="polite"><h3>Click any area</h3><div class="c">See its schools, prices, crime, taxes and what makes up its score. Save the ones you like to compare them.</div></div>
     <div class="legend" id="legend"></div>
@@ -460,6 +474,7 @@ select:not([value=""]):disabled{opacity:.5;cursor:default}
 <h3>Map</h3>
 <ul><li>School areas: on the Neighborhoods tab each area is one combination of elementary, middle and high school zone, about 820 in all. Around 30 list two schools at a level, where a district splits grades between them or zone maps overlap. Newton County publishes no current elementary or middle zones, so its areas are its 2015–16 high school zones. Zone maps don't line up exactly, so slivers and gaps join a neighbor: always confirm an address with the district, most of all near an edge.</li>
 <li>Figures for a school area are averages weighted by where people live, so one that crosses a city limit blends the crime and tax rates on each side. "Mostly $X–$Y" is the range of typical home values across the area, from the 10th to the 90th percentile of residents. The home price must-have keeps an area if that range overlaps yours. Commute times are from the middle of where people live. The commute must-have looks inside each area instead: it keeps one if at least 5% of its land is within your limit, and grays out the part that is too far.</li>
+<li>School building symbols come from the federal list of public schools (NCES, 2024–25), corrected for a few that have opened, moved or been renamed since. Elementary schools appear as you zoom in; the schools of whatever you select always show, in orange.</li>
 <li>Hexagons (Layers &gt; Areas) are a grid of hexagons about half a mile across (0.76 km²), so every cell is the same size. Hexagons with fewer than 5 residents (2020 Census blocks) are left blank. Hexagons crossed by an elementary, middle or high school zone line or a city limit (Census full-detail boundaries) are cut along it, so each piece has one zone per level and one city (where a district splits the same area by grade, such as a primary and an elementary school, both are listed); slivers under 3% of a hexagon join their neighbor, and pieces where nobody lives are left blank. Each piece's residents and Census figures come from the blocks inside it. Zoned schools, the police agency for crime, property tax and drive times are looked up inside each hexagon or piece. Newton County has no current elementary or middle zone maps, so its hexagons use the tract's schools for those levels. Income, home value, poverty, education and homeownership come from ACS 2019–2023 block groups, weighted by where the hexagon's residents live; a block group's figure is used only when it is reliable enough (for medians, a coefficient of variation of 40% or less; for rates, at least 300 people or 100 homes behind it), otherwise its tract's figure. Neighboring hexagons in the same block group share those Census figures. Switch back to Census tracts under Layers. The Demographics and Drive tabs always use tracts.</li><li>Block groups (Layers → Areas): the Census's own block groups instead of the grid, so every edge is a real boundary (a road, stream, school zone line or city limit) and Census figures are the block group's own rather than blended (the tract's where its estimate is too uncertain). Each is drawn from its populated 2020 blocks only, so parks and other empty land inside it are blank, and outlines are simplified to about 20 m. Areas vary in size: small in town, large in the country.</li><li>Map lines: interstates and freeways (GA 400, US 78, GA 316) and the US and state highways that are major roads (such as GA 92, GA 9 and US 41) from the Federal Highway Administration's highway inventory, and county lines from the Census Bureau, drawn above the colors when zoomed out. Turn them off under Layers.</li><li>Property tax: 2025 millage rates from the Georgia Department of Revenue tax digest (county, county service districts such as fire and police, school district, and city), weighted by how much of each area lies inside each city (Census city boundaries). Dollar estimates assume a home assessed at 40% of its market value with the statewide $2,000 homestead exemption. Many counties, cities and school districts add their own homestead exemptions or freeze assessed values for owner-occupants, so actual bills are often lower; tax allocation districts and other small special districts are left out. Check the county tax commissioner's estimator for a specific home.</li><li>Conveniences: off-peak drive time (same road estimates as the Drive tab) from each area's center to the nearest full-service grocery store (supermarket chains and large international markets) and park (Overture Maps places), urgent care clinic (Overture Maps), and hospital (Medicare-certified general, critical-access and children's hospitals from CMS, via the Atlanta Regional Commission). The score uses the average of grocery, park, and the nearer of hospital or urgent care. MARTA rail stations (ARC) are shown on cards only. Place listings can miss or misfile a store.</li><li>Commute: add one or two work locations under the Commute slider. Each area's commute is the estimated drive time from its center to each workplace (two commutes are added together), using the drive-time estimates described below; areas more than 2 hours away count as 150 minutes.</li><li>Drive times: estimated from the OpenStreetMap road network (via Overture Maps, December 2026). Off-peak speeds use posted speed limits from OpenStreetMap, filled in from the federal Highway Performance Monitoring System data Georgia DOT reports to FHWA (2018) where OpenStreetMap has none; roads with no known limit take the typical posted limit for their road type and distance from downtown. Speeds are then reduced for lights and turns. Rush-hour times use the Atlanta Regional Commission's measured peak-period Travel Time Index (from INRIX speed data, about 2024) for 344 interstate, expressway and main-road corridors; roads on a corridor take its own slowdown, and other main roads take ARC's typical slowdown for their road type and distance from downtown (for example, main roads about 50–70% slower at rush hour, interstates about 25–55%). Local streets get an assumed 5–10%. ARC data: <a href="https://opendata.atlantaregional.com/" target="_blank" rel="noopener">Atlanta Regional Commission</a>, CC BY 4.0. One value covers both rush hours and both directions. Times are from the starting point to the center of each area. Real trips vary with crashes, weather, school traffic and direction of travel, so treat these as a rough guide, not live traffic.</li><li>Background maps: Esri, HERE, Garmin, USGS, NGA, EPA, USDA, NPS, Maxar, Earthstar Geographics. Map library: Leaflet.</li><li>Flood zones (Layers menu): FEMA National Flood Hazard Layer, drawn live from FEMA's map server. Pink is the high-risk "100-year" floodplain (a 1% chance of flooding each year, where lenders require flood insurance). Orange is the moderate "500-year" zone (0.2% a year). Dark hatching marks the floodway, the stream channel itself. Flood zones show once you zoom in to neighborhood level. Maps can be years old and miss local drainage flooding. Confirm with FEMA's Flood Map Service Center and an insurer.</li></ul>
 </dialog>
 <dialog id="cmp" aria-labelledby="cmp-h"><form method="dialog"><button class="x" aria-label="Close">Close</button></form><h2 id="cmp-h">Compare your shortlist</h2><div id="cmp-b"></div></dialog>
@@ -598,7 +613,7 @@ let selM=null;function selMark(){const on=sel&&MODE!=='schools'&&MODE!=='drive'?
   if(!map.getPane('selp')){map.createPane('selp').style.cssText='z-index:440;pointer-events:none';selMark.r=L.svg({pane:'selp'})}
   const o=(color,weight)=>L.polygon(on.layer.getLatLngs(),{renderer:selMark.r,pane:'selp',interactive:false,fill:false,color,weight,opacity:1,lineJoin:'round'});
   selM=L.layerGroup([o('#fff',6),o('#1d1d1f',3)]).addTo(map);selM._t=on}
-function draw(){ctyUI();selMark();score();const SC=MODE==='score';if(SC)scoreLegend();
+function draw(){sbSoon();ctyUI();selMark();score();const SC=MODE==='score';if(SC)scoreLegend();
   T.forEach(t=>{const L=t.layer;if(t.hidden){L.setStyle({fillOpacity:SC?.2:.05,color:'#8e8e93',opacity:SC?t.hex?.1:t.sa?.35:0:0,weight:1,fillColor:'#8e8e93'});return}
     if(MODE==='drive'){L.setStyle({fillOpacity:DRV.ready?0:.04,fillColor:'#999',color:'#fff',weight:.3});return}
     const fc=VS?vcolor(t):stepC(t.s==null?null:Math.round(t.s),SBR);
@@ -818,7 +833,7 @@ function init(data){T=TR=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,mi
   T.forEach(t=>group.addLayer(mkLayer(t)));
   if(ST.m){const m=ST.m.split(',').map(Number);map.setView([m[0],m[1]],m[2])}else map.fitBounds(group.getBounds());
   CTYS=[...new Set(T.map(t=>t.c))].sort();ctyUI();
-  restore();presetMark();favInit();pctRanks();$('msg').remove();map.on('zoomend',()=>{zLabShow();sLabShow()});map.on('moveend',()=>{saveSoon();if(trimL||WORK.ready)trimSoon()});
+  restore();presetMark();favInit();pctRanks();$('msg').remove();map.on('zoomend',()=>{zLabShow();sLabShow()});map.on('moveend',()=>{saveSoon();sbShow();if(trimL||WORK.ready)trimSoon()});
   const done=setMode(MODE);
   // an optional private layer (homes.js), only in a browser where #homes=1 has been opened
   let hs=ST.homes==='1';try{hs=hs||localStorage.getItem('ahm-fs-on')}catch(e){}if(hs){const j=document.createElement('script');j.src='homes.js';document.head.appendChild(j)}
@@ -830,7 +845,7 @@ function init(data){T=TR=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,mi
     WORK.places=parts.map((x,i)=>{const [la,lo]=x.split(',').map(Number);return {la,lo,label:labs[i]||'Work location'}}).filter(p=>p.la&&p.lo).slice(0,2);if(WORK.places.length)workCompute()}
   workList();dtUI();READY=true;
   if(ST.t&&ST.t[0]==='h'&&!ST.unit)$('unit').value='hex'; // links made before school areas
-  saLoad();
+  saLoad();sbShow();
   if($('unit').value==='hex')hexLoad();
   if($('unit').value==='bg')bgLoad()}
 // School areas. SAX: the download failed for good, so try again when the page is next opened or back online.
@@ -864,7 +879,7 @@ let sLevel='h',sLayer=null,sLab=null,sSel=null;
 const LVN={e:'Elementary',m:'Middle',h:'High',c:'All three'};
 const sColor=v=>v==null?'#b9bec6':stepC(v,ZBR);
 function lvClass(){$('slv').closest('.only-schools').classList.toggle('lv-c',sLevel==='c')}
-function sClear(){if(sLayer){map.removeLayer(sLayer);map.removeLayer(sLab)}sLayer=sLab=null;sSel=null}
+function sClear(){sbSoon();if(sLayer){map.removeLayer(sLayer);map.removeLayer(sLab)}sLayer=sLab=null;sSel=null}
 function sLabShow(){if(!sLab)return;if(map.getZoom()>=ZMIN[sLevel])sLab.addTo(map);else map.removeLayer(sLab)}
 // --- download a school zone or feeder area outline as KML (Google Earth, Google My Maps) or GeoJSON
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -899,7 +914,7 @@ function zoneZips(z){if(z._zp)return z._zp;const rings=z.parts?z.parts.map(p=>p.
   return z._zp=[...W].sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0])}
 const zoneHomes=(z,what)=>{const zp=zoneZips(z);return homes(zp,zp.length>1?`ZIP codes in this ${what}, the most-populated first. Each link opens the whole ZIP on that site, which can reach beyond the ${what}, so check a home's assigned schools.`:`Opens a search of this ZIP code on that site. The ZIP can reach beyond the ${what}, so check a home's assigned schools.`)};
 function sSelect(z,fit){if(sSel&&sSel._pg){sSel._pg.setStyle({color:'#fff',weight:1});if(sSel.el)sSel.el.classList.remove('on')}
-  sSel=z;saveSoon();z._pg.setStyle({color:'#ff9500',weight:4});z._pg.bringToFront();if(z.el)z.el.classList.add('on');
+  sSel=z;saveSoon();sbSoon();z._pg.setStyle({color:'#ff9500',weight:4});z._pg.bringToFront();if(z.el)z.el.classList.add('on');
   if(fit)map.fitBounds(z._pg.getBounds(),FP(40,14));
   $('card').innerHTML=`${pinBox(null)}<button type="button" class="cx" aria-label="Deselect this area" title="Deselect (Esc)">✕</button><h3>${z.n}</h3><div class="c">${LVN[sLevel]} school · ${sLevel==='h'&&/^(Newton|Eastside|Alcovy) High/.test(z.n)?'2015–16':'2026–27'} attendance zone</div><div class="big">${z.s==null?'—':z.s}</div><div class="c">2025 CCRPI score (0–100)</div>${zoneHomes(z,'zone')}${dlBox('zone')}<div class="c" style="margin-top:8px">CCRPI is Georgia's school accountability score, combined here from the state's 2025 component scores (content mastery, progress, closing gaps, readiness${sLevel==='h'?', graduation':''}). Confirm the zone for any address with the district.</div>`;
   document.querySelectorAll('#stop li').forEach(li=>li.classList.toggle('sel',li.dataset.i==String(z._i)))}
@@ -914,7 +929,7 @@ function cData(){return Promise.all(['e','m','h','c'].map(loadZ)).then(()=>{cons
   return F})}
 const cBase=c=>({stroke:true,color:sColor(c.avg),weight:1,opacity:+$('op').value/200});
 function cSelect(c,fit){if(sSel&&sSel._pg)sSel._pg.setStyle(cBase(sSel));
-  sSel=c;saveSoon();c._pg.setStyle({stroke:true,color:'#ff9500',weight:3.5,opacity:1});c._pg.bringToFront();
+  sSel=c;saveSoon();sbSoon();c._pg.setStyle({stroke:true,color:'#ff9500',weight:3.5,opacity:1});c._pg.bringToFront();
   if(fit)map.fitBounds(c._pg.getBounds(),FP(40,14));
   const row=(lab,z)=>`<tr><td>${lab}<br><span style="color:var(--mute);font-size:12px">${z.n}</span></td><td>${z.s==null?'—':z.s}</td></tr>`;
   $('card').innerHTML=`${pinBox(null)}<button type="button" class="cx" aria-label="Deselect this area" title="Deselect (Esc)">✕</button><h3>${shortName(c.S[2].n)} feeder area</h3><div class="c" style="margin:0">Homes in the highlighted area are zoned for all three of these schools (2026–27 zones).</div><div class="hero"><i style="background:${sColor(c.avg)}"></i><b>${c.avg==null?'—':c.avg}</b><span>average of the three<br>2025 CCRPI scores</span></div><table>${row('Elementary',c.S[0])}${row('Middle',c.S[1])}${row('High',c.S[2])}</table>${zoneHomes(c,'area')}${dlBox('area')}<div class="c" style="margin-top:8px">Zone edges can be approximate. Confirm the zone for any address with the district.</div>`;
@@ -959,6 +974,7 @@ $('op').addEventListener('input',()=>{if(sLayer)sLayer.eachLayer(l=>l.setStyle({
 $('bg').addEventListener('change',()=>{if(map)setBG()});
 $('fl').addEventListener('change',()=>{if(map)setFlood()});
 $('rf').addEventListener('change',()=>{if(map)refShow()});
+$('sb').addEventListener('change',()=>{if(map)sbShow()});
 $('unit').addEventListener('change',()=>{if(!T.length)return;if($('unit').value==='bg'&&!BGS)bgLoad();if($('unit').value==='hex'&&!HX)hexLoad();if(useSet()){setView();draw()}saveSoon()});
 $('op').addEventListener('input',()=>{$('o-op').textContent=$('op').value+'%';if(T.length&&T[0].layer)draw();if(MODE==='drive')dtPaint()});
 $('minscore').addEventListener('input',()=>{$('o-min').textContent=$('minscore').value;draw()});
@@ -973,7 +989,7 @@ const ZC={},ZMIN={e:12,m:11,h:10,c:99};
 let zLevel=$('zl').value,zLayer=null,zLab=null,zHi=null,zSel=null;
 const zLL=z=>z.geo.map(r=>r.map(c=>[c[1],c[0]]));
 function shortName(n){return n.replace(/ Elementary( School)?$/,' ES').replace(/ Middle( School)?$/,' MS').replace(/ High( School)?$/,' HS')}
-function zClear(){if(zHi){map.removeLayer(zHi);zHi=null}if(zSel&&zSel.el)zSel.el.classList.remove('on');zSel=null}
+function zClear(){sbSoon();if(zHi){map.removeLayer(zHi);zHi=null}if(zSel&&zSel.el)zSel.el.classList.remove('on');zSel=null}
 function zHighlight(z,fit){const same=zSel===z;zClear();if(same&&!fit)return;zSel=z;
   zHi=L.polygon(zLL(z),{color:'#ff9500',weight:4,fillColor:'#ff9500',fillOpacity:.18,interactive:false}).addTo(map);
   if(z.el)z.el.classList.add('on');if(fit)map.fitBounds(zHi.getBounds(),FP(40,14))}
@@ -990,6 +1006,32 @@ $('card').addEventListener('click',e=>{const a=e.target.closest('.zn');if(!a||!s
   const k=a.dataset.k,name=sel.z[k][+a.dataset.j][0],t=sel;
   const find=()=>{const c=(ZC[k]||[]).filter(z=>z.n===name).sort((a,b)=>Math.hypot(a.la-t.la,a.lo-t.lo)-Math.hypot(b.la-t.la,b.lo-t.lo))[0];if(c)zHighlight(c,true)};
   if(zLevel!==k){zLevel=k;$('zl').value=k;zDraw().then(find)}else find()});
+// --- school buildings (sites.json, from scripts/add_school_sites.py): high schools show first, then middle, then elementary as you
+// zoom in. The schools of the selected area, zone or home always show, in orange.
+let SBS=null,SBP=null,SBT=0;const SBM=new Map(),SBZ={h:10.5,m:11.5,e:12.5};
+function sbLoad(){if(!SBP)SBP=grab('sites.json').then(d=>{SBS=d.map((r,i)=>({i,n:r[0],k:r[1],la:r[2],lo:r[3],a:r[4]+', '+r[5],s:r[6]}));sbShow()}).catch(e=>{SBP=null;console.warn('school buildings not loaded',e)})}
+// the building of a named school; where two share a name, the one closest to the place asked about
+const siteOf=(k,n,la,lo)=>SBS.filter(x=>x.n===n&&x.k.includes(k)).sort((a,b)=>Math.hypot(a.la-la,a.lo-lo)-Math.hypot(b.la-la,b.lo-lo))[0];
+function sbMine(){const S=new Set(),add=(k,n,la,lo)=>{const x=siteOf(k,n,la,lo);if(x)S.add(x)},zs=t=>['e','m','h'].forEach(k=>(t.z&&t.z[k]||[]).forEach(z=>add(k,z[0],t.la,t.lo)));
+  if(MODE==='schools'){if(sSel)(sSel.S||[sSel]).forEach((z,i)=>add(sSel.S?'emh'[i]:sLevel,z.n,z.la,z.lo))}
+  else{const h=HTAB&&window.HOMES&&HOMES.opened&&HOMES.opened();if(h)zs(h);else if(sel)zs(sel);if(zSel)add(zLevel,zSel.n,zSel.la,zSel.lo)}return S}
+const sbSoon=()=>{cancelAnimationFrame(SBT);SBT=requestAnimationFrame(sbShow)};
+function sbShow(){const on=$('sb').value==='on',z=map.getZoom(),one=MODE==='schools'&&sLevel!=='c'?sLevel:'';$('sbkey').hidden=!on;$('sbzoom').hidden=z>=(one?SBZ[one]-.5:SBZ.e);
+  if(on&&!SBS)sbLoad();const want=new Map();
+  if(on&&SBS){const b=map.getBounds().pad(.15),M=sbMine();
+    for(const x of SBS){const m=M.has(x);if((m?z>=8.5:one?x.k.includes(one)&&z>=SBZ[one]-.5:[...x.k].some(k=>z>=SBZ[k]))&&b.contains([x.la,x.lo]))want.set(x.i,m)}}
+  SBM.forEach((m,i)=>{if(want.get(i)!==m._mine){map.removeLayer(m);SBM.delete(i)}});
+  want.forEach((mine,i)=>{if(SBM.has(i))return;const x=SBS[i],w=PHONE.matches?24:21,k8=x.k.length>1;
+    const m=L.marker([x.la,x.lo],{keyboard:false,title:x.n,riseOnHover:true,zIndexOffset:mine?-400000:-500000,icon:L.divIcon({className:'sbm'+(k8?' k8':'')+(mine?' on':''),iconSize:[w,w],
+      html:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1 19 8.2V19H1V8.2Z"/></svg><b>'+(k8?'K8':x.k.toUpperCase())+'</b>'})});
+    m._mine=mine;m.on('click',e=>{if(dtTake(e))return;const q=MODE==='schools'&&sLevel!=='c'&&(ZC[sLevel]||[]).filter(q=>q.n===x.n&&q._pg&&sLayer&&sLayer.hasLayer(q._pg)).sort((a,b)=>Math.hypot(a.la-x.la,a.lo-x.lo)-Math.hypot(b.la-x.la,b.lo-x.lo))[0];if(q&&q!==sSel)sSelect(q);sbPop(x)}).addTo(map);SBM.set(i,m)})}
+function sbPop(x){const f=FP(20);L.popup({className:'sbp',maxWidth:250,offset:[0,-6],autoPanPaddingTopLeft:PHONE.matches?[15,95]:[20,20],autoPanPaddingBottomRight:f.paddingBottomRight||[20,20]}).setLatLng([x.la,x.lo])
+  .setContent(`<h4>${esc(x.n)}</h4>${[...x.k].map((k,j)=>`<div>${LVN[k]} · ${x.s[j]==null?'no 2025 score':x.s[j]+' / 100'}</div>`).join('')}<div>${esc(x.a)}</div><div class="go"><button type="button" class="link" data-site="${x.i}">Show its zone</button><a href="https://maps.apple.com/?daddr=${encodeURIComponent(/^\d/.test(x.a)?x.a+', GA':x.la+','+x.lo)}" target="_blank" rel="noopener">Directions</a></div>`).openOn(map)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-site]');if(!b)return;const x=SBS[+b.dataset.site],lv=MODE==='schools'?sLevel:zLevel,k=lv&&x.k.includes(lv)?lv:x.k[0];map.closePopup();
+  const near=()=>(ZC[k]||[]).filter(z=>z.n===x.n).sort((a,b)=>Math.hypot(a.la-x.la,a.lo-x.lo)-Math.hypot(b.la-x.la,b.lo-x.lo))[0];
+  loadZ(k).then(async()=>{const z=near();if(!z)return;
+    if(MODE==='schools'){if(sLevel!==k)document.querySelector('#slv button[data-k="'+k+'"]').click();if(z.s==null||z.s<+$('smin').value){$('smin').value=0;$('o-smin').textContent=0}await sDraw();if(z._pg)sSelect(z,true)}
+    else{if(zLevel!==k){zLevel=k;$('zl').value=k;await zDraw()}zHighlight(z,true);saveSoon()}}).catch(()=>{})},true); // popups keep clicks to themselves, so catch it on the way in
 // --- point in polygon (even-odd over all rings, [lon,lat] coords)
 function pip(rings,x,y){let c=false;for(const r of rings)for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
 // the tract containing a point; if it falls in a small gap between simplified tract shapes, the nearest tract within about 300 m
@@ -1033,7 +1075,7 @@ $('sform').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value
     $('sres').onclick=e=>{const li=e.target.closest('li');if(li)go(C[+li.dataset.i])}})
   .catch(()=>{$('smsg').textContent='Search is unavailable right now.'})});
 // --- shareable links: the view lives in the URL after #
-const CTRL=['mh-pmin','mh-pmax','mh-sch','mh-cr','mh-cm','w-ec','w-hv','d-hv','w-sch','w-cr','w-tx','w-cv','w-cm','bg','unit','rf','fl','op','zl','dt-max','dt-scale','cty','minscore','view','smin','cmin'];
+const CTRL=['mh-pmin','mh-pmax','mh-sch','mh-cr','mh-cm','w-ec','w-hv','d-hv','w-sch','w-cr','w-tx','w-cv','w-cm','bg','unit','rf','fl','op','zl','sb','dt-max','dt-scale','cty','minscore','view','smin','cmin'];
 // Defaults come from the page itself, not from what the controls show now: Safari puts back old positions when it restores a page
 const DEF={};CTRL.forEach(i=>{const e=$(i);DEF[i]=e.type==='hidden'?'':e.options?([...e.options].find(o=>o.defaultSelected)||e.options[0]).value:e.defaultValue;e.value=DEF[i]});$('dt-hide').checked=false;
 // A change made just before a reload doesn't reach the address in time, so this tab also keeps its last view for reloads
