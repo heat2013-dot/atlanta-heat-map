@@ -1263,6 +1263,14 @@
   "Name": "GDOT-DMS-0933",
   "Roadway": "I-185"
  },
+ "GDOT--8836": {
+  "DeviceDescription": "I-75 NB before ArkwrightRd (MM 168.8)",
+  "DirectionOfTravel": "Northbound",
+  "Latitude": 32.89645,
+  "Longitude": -83.68082,
+  "Name": "GDOT-DMS-0940",
+  "Roadway": "I-75"
+ },
  "GDOT--8837": {
   "DeviceDescription": "I-75 SB past  ArkwrightRd (MM 167.9)",
   "DirectionOfTravel": "Southbound",
