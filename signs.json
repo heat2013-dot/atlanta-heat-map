@@ -991,6 +991,14 @@
   "Name": "GDOT-DMS-0067",
   "Roadway": "I-20"
  },
+ "GDOT--5537": {
+  "DeviceDescription": "I-20 EB past  US23 (MM 60.8)",
+  "DirectionOfTravel": "Eastbound",
+  "Latitude": 33.745296,
+  "Longitude": -84.33987,
+  "Name": "GDOT-DMS-0068",
+  "Roadway": "I-20"
+ },
  "GDOT--5538": {
   "DeviceDescription": "I-20 EB before SR155 (MM 64.1)",
   "DirectionOfTravel": "Eastbound",
