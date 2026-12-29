@@ -11,6 +11,13 @@
 *{box-sizing:border-box}
 body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* home price: two sliders on one track, only their thumbs take touches */
+.prs{position:relative;height:24px;margin:8px 0 0;cursor:pointer}.prs::before{content:'';position:absolute;left:0;right:0;top:10px;height:4px;border-radius:2px;background:var(--track)}
+.prs i{position:absolute;top:10px;height:4px;border-radius:2px;background:var(--acc)}
+.group .f .prs input[type=range]{position:absolute;inset:0;margin:0;pointer-events:none}.prs input[type=range]::-webkit-slider-runnable-track{background:none}.prs input[type=range]::-moz-range-track,.prs input[type=range]::-moz-range-progress{background:none}
+.prs input[type=range]::-webkit-slider-thumb{pointer-events:auto}.prs input[type=range]::-moz-range-thumb{pointer-events:auto}
+.prb{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--mute)}.prb span{display:flex;align-items:center;gap:9px}
+.prb button{width:34px;height:30px;border:0;border-radius:8px;background:var(--fill);color:var(--ink);font-size:17px;line-height:1;cursor:pointer;touch-action:manipulation}.prb button:disabled{opacity:.35}
 </style>
 <style>
 .page{display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh}
@@ -366,7 +373,10 @@ select:not([value=""]):disabled{opacity:.5;cursor:default}
     <div class="not-schools" id="mhbox">
     <h2 class="hrow"><span class="only-score">Must-haves</span><span class="not-score">Filter</span><button type="button" class="link only-score" id="mh-clear" hidden>Clear</button></h2>
     <div class="group">
-    <div class="sel only-score"><label for="mh-pmax">Home price</label><span class="two"><select id="mh-pmin" aria-label="Lowest typical home price"><option value="" selected>no min</option><option value="200">$200k</option><option value="250">$250k</option><option value="300">$300k</option><option value="350">$350k</option><option value="400">$400k</option><option value="450">$450k</option><option value="500">$500k</option><option value="550">$550k</option><option value="600">$600k</option><option value="700">$700k</option><option value="800">$800k</option><option value="900">$900k</option><option value="1000">$1M</option><option value="1250">$1.25M</option></select><select id="mh-pmax" aria-label="Highest typical home price"><option value="" selected>no max</option><option value="200">$200k</option><option value="250">$250k</option><option value="300">$300k</option><option value="350">$350k</option><option value="400">$400k</option><option value="450">$450k</option><option value="500">$500k</option><option value="550">$550k</option><option value="600">$600k</option><option value="700">$700k</option><option value="800">$800k</option><option value="900">$900k</option><option value="1000">$1M</option><option value="1250">$1.25M</option></select></span></div>
+    <div class="f only-score" id="pr"><div class="row"><span id="pr-l">Home price</span><output id="pr-o">any</output></div>
+      <input type="hidden" id="mh-pmin" value=""><input type="hidden" id="mh-pmax" value="">
+      <div class="prs" role="group" aria-labelledby="pr-l"><i></i><input type="range" id="pr-lo" min="150" max="1500" step="10" value="150" aria-label="Lowest home price"><input type="range" id="pr-hi" min="150" max="1500" step="10" value="1500" aria-label="Highest home price"></div>
+      <div class="prb"><span><button type="button" data-pr="lo,-10" aria-label="Lowest price: $10k less">−</button>Min<button type="button" data-pr="lo,10" aria-label="Lowest price: $10k more">+</button></span><span><button type="button" data-pr="hi,-10" aria-label="Highest price: $10k less">−</button>Max<button type="button" data-pr="hi,10" aria-label="Highest price: $10k more">+</button></span></div></div>
     <div class="sel only-score"><label for="mh-sch">School score</label><select id="mh-sch"><option value="" selected>any</option><option value="60">60 or higher</option><option value="65">65 or higher</option><option value="70">70 or higher</option><option value="75">75 or higher</option><option value="80">80 or higher</option><option value="85">85 or higher</option><option value="90">90 or higher</option><option value="95">95 or higher</option></select></div>
     <div class="sel only-score"><label for="mh-cr">Crime per 1,000</label><select id="mh-cr"><option value="" selected>any</option><option value="5">5 or lower</option><option value="10">10 or lower</option><option value="15">15 or lower</option><option value="20">20 or lower</option><option value="30">30 or lower</option><option value="40">40 or lower</option></select></div>
     <div class="f only-score cmf"><div class="sel"><label for="mh-cm">Commute</label><select id="mh-cm"><option value="" selected>any</option><option value="15">15 min or less</option><option value="20">20 min or less</option><option value="25">25 min or less</option><option value="30">30 min or less</option><option value="35">35 min or less</option><option value="40">40 min or less</option><option value="45">45 min or less</option><option value="60">60 min or less</option><option value="75">75 min or less</option></select></div>
@@ -613,7 +623,7 @@ let selM=null;function selMark(){const on=sel&&MODE!=='schools'&&MODE!=='drive'?
   if(!map.getPane('selp')){map.createPane('selp').style.cssText='z-index:440;pointer-events:none';selMark.r=L.svg({pane:'selp'})}
   const o=(color,weight)=>L.polygon(on.layer.getLatLngs(),{renderer:selMark.r,pane:'selp',interactive:false,fill:false,color,weight,opacity:1,lineJoin:'round'});
   selM=L.layerGroup([o('#fff',6),o('#1d1d1f',3)]).addTo(map);selM._t=on}
-function draw(){sbSoon();ctyUI();selMark();score();const SC=MODE==='score';if(SC)scoreLegend();
+function draw(){sbSoon();ctyUI();clearTimeout(PRC.t);PRC.k=$('mh-pmin').value+'|'+$('mh-pmax').value;prUI();selMark();score();const SC=MODE==='score';if(SC)scoreLegend();
   T.forEach(t=>{const L=t.layer;if(t.hidden){L.setStyle({fillOpacity:SC?.2:.05,color:'#8e8e93',opacity:SC?t.hex?.1:t.sa?.35:0:0,weight:1,fillColor:'#8e8e93'});return}
     if(MODE==='drive'){L.setStyle({fillOpacity:DRV.ready?0:.04,fillColor:'#999',color:'#fff',weight:.3});return}
     const fc=VS?vcolor(t):stepC(t.s==null?null:Math.round(t.s),SBR);
@@ -644,6 +654,25 @@ $('mh-cm').addEventListener('change',()=>{if(WORK.places.length)return;workList(
 ['mh-pmin','mh-pmax','mh-sch','mh-cr','mh-cm'].forEach(i=>$(i).addEventListener('change',()=>{
   // keep the price range the right way round
   const a=$('mh-pmin'),b=$('mh-pmax');if(+a.value&&+b.value&&+a.value>=+b.value)(i==='mh-pmin'?b:a).value='';if(T.length)draw()}));
+// The home price limit: '' means no limit, otherwise thousands. The slider's two ends mean no limit.
+const PRC={lo:150,hi:1500,t:0},prK=v=>v>=1000?'$'+v/1000+'M':'$'+v+'k';
+function prTxt(){const a=+$('mh-pmin').value,b=+$('mh-pmax').value;return a&&b?prK(a)+'–'+prK(b):a?'over '+prK(a):b?'under '+prK(b):''}
+function prUI(){const c=v=>Math.min(PRC.hi,Math.max(PRC.lo,v)),a=c(+$('mh-pmin').value||PRC.lo),b=c(+$('mh-pmax').value||PRC.hi),L=$('pr-lo'),H=$('pr-hi'),x=v=>(v-PRC.lo)/(PRC.hi-PRC.lo);
+  if(+L.value!==a)L.value=a;if(+H.value!==b)H.value=b;$('pr-o').textContent=prTxt()||'any';
+  L.setAttribute('aria-valuetext',a===PRC.lo?'no minimum':prK(a));H.setAttribute('aria-valuetext',b===PRC.hi?'no maximum':prK(b));
+  // the thumbs travel the track less their own width; close together, the one with more room to move goes on top
+  const f=document.querySelector('.prs i');f.style.left=`calc(12px + (100% - 24px)*${x(a)})`;f.style.right=`calc(12px + (100% - 24px)*${1-x(b)})`;L.style.zIndex=x(a)>.5?2:1;H.style.zIndex=x(a)>.5?1:2;
+  document.querySelectorAll('.prb button').forEach(e=>{const[w,d]=e.dataset.pr.split(',');e.disabled=w==='lo'?(+d<0?a<=PRC.lo:a+10>=b):(+d>0?b>=PRC.hi:b-10<=a)})}
+// w: 'lo' or 'hi'. Moving waits a moment before the map redraws, so the slider stays smooth
+function prSet(w,v,now){v=Math.round(v/10)*10;
+  if(w==='lo'){v=Math.max(PRC.lo,Math.min(v,($('mh-pmax').value?+$('mh-pmax').value:PRC.hi)-10));$('mh-pmin').value=v<=PRC.lo?'':v}
+  else{v=Math.min(PRC.hi,Math.max(v,(+$('mh-pmin').value||PRC.lo)+10));$('mh-pmax').value=v>=PRC.hi?'':v}
+  $('pr-'+w).value=v;prUI();clearTimeout(PRC.t);const go=()=>{const k=$('mh-pmin').value+'|'+$('mh-pmax').value;if(k!==PRC.k&&T.length)draw()};if(now)go();else PRC.t=setTimeout(go,140)}
+['lo','hi'].forEach(w=>['input','change'].forEach(ev=>$('pr-'+w).addEventListener(ev,e=>prSet(w,+e.target.value,ev==='change'))));
+document.querySelector('.prb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const[w,d]=b.dataset.pr.split(',');prSet(w,+$('pr-'+w).value+ +d);saveSoon()});
+// a tap on the track moves the nearer end
+document.querySelector('.prs').addEventListener('click',e=>{if(e.target.type==='range')return;const r=e.currentTarget.getBoundingClientRect(),v=PRC.lo+(PRC.hi-PRC.lo)*Math.min(1,Math.max(0,(e.clientX-r.x-12)/(r.width-24))),a=+$('pr-lo').value,b=+$('pr-hi').value;
+  prSet(Math.abs(v-a)<Math.abs(v-b)?'lo':'hi',v,true);MINE=true;saveSoon()});
 const OPEN=new Set();
 // links to listing searches on other sites, by ZIP code
 const SITES=[['Zillow',z=>`https://www.zillow.com/homes/for_sale/${z}_rb/`],['Redfin',z=>`https://www.redfin.com/zipcode/${z}`],['Realtor.com',z=>`https://www.realtor.com/realestateandhomes-search/${z}`]];
@@ -1130,7 +1159,7 @@ $('share').addEventListener('click',()=>{save();const url=location.href.replace(
 // --- starting points for the weight sliders
 const PRESETS={bal:{ec:3,hv:5,sch:8,cr:6,tx:1,cv:3,d:'low'},sch:{ec:2,hv:2,sch:10,cr:4,tx:0,cv:1,d:'low'},
   aff:{ec:1,hv:10,sch:5,cr:4,tx:3,cv:2,d:'low'},safe:{ec:2,hv:2,sch:4,cr:10,tx:0,cv:2,d:'low'}};
-function rangeFill(){document.querySelectorAll('input[type=range]').forEach(e=>e.style.setProperty('--p',(e.value-e.min)/(e.max-e.min)*100+'%'))}
+function rangeFill(){prUI();document.querySelectorAll('input[type=range]').forEach(e=>e.style.setProperty('--p',(e.value-e.min)/(e.max-e.min)*100+'%'))}
 document.addEventListener('input',e=>{if(e.target.type==='range')rangeFill()});
 function presetMark(){rangeFill();document.querySelectorAll('#presets button').forEach(b=>{const P=PRESETS[b.dataset.p];
   const on=FACT.every(F=>P[F.k]==null||P[F.k]===+$(F.w).value)&&(P.hv===0||P.d===$('d-hv').value);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}

@@ -44,7 +44,7 @@ const tab=document.createElement('button');tab.dataset.mode='homes';tab.setAttri
 tab.addEventListener('click',()=>{setMode('homes');if(PHONE.matches&&SHEET==='peek')setSheet('half')});
 $('hs-edit').addEventListener('click',()=>{document.body.classList.toggle('hs-edit');ui()});
 // the price limit is one setting shown in both tabs: with the home's own filters here, with the must-haves in Areas
-const priceRow=$('mh-pmin').closest('.sel'),mhG=priceRow.parentNode,seat=()=>{const g=on()?box.querySelector('.group'):mhG;if(priceRow.parentNode!==g)g.prepend(priceRow)};
+const priceRow=$('pr'),mhG=priceRow.parentNode,seat=()=>{const g=on()?box.querySelector('.group'):mhG;if(priceRow.parentNode!==g)g.prepend(priceRow)};
 // ---- filters. They go to the service too, so a tighter search uses fewer requests; a looser one needs a new load
 const FK=FD.flatMap(d=>d[3]?[d[0],d[0]+'x']:[d[0]]).concat('type'),F=LS.get('f',{}),flt=()=>Object.fromEntries(FK.map(k=>[k,$('hs-'+k).value]));
 FK.concat('sort').forEach(k=>{const e=$('hs-'+k);e.value=F[k]&&[...e.options].some(o=>o.value===F[k])?F[k]:e.options[0].value;e.addEventListener('change',()=>{
@@ -183,8 +183,8 @@ const ago=(v,u)=>Math.round(v)+' '+u+(Math.round(v)===1?'':'s')+' ago';
 // days between automatic refreshes: daily for a small search, less often for a big one, to stay near 150 requests a month
 const every=()=>Math.max(20/24,(L0&&L0.cost||1)/5);
 function ui(){low();if(msg===NONE&&T.some(t=>!t.hidden))msg='';{const o=document.body.classList.contains('hs-edit');$('hs-edit').textContent=o?'Done':'Change';$('hs-edit').setAttribute('aria-expanded',o)}$('hs-key').hidden=!!KEY;$('hs-ctl').hidden=!KEY;const any=musts().length>0,nA=any&&T.length&&MODE==='score'?T.filter(t=>!t.hidden).length:0;
-  seat();$('hs-clear').hidden=!FK.some(k=>$('hs-'+k).value)&&!range();{const o=i=>{const e=$(i);return e.value?e.options[e.selectedIndex].text:''},a=o('mh-pmin'),b=o('mh-pmax');
-    const w=[a||b?a&&b?a+'–'+b:a?'over '+a:'under '+b:'',o('mh-sch')&&'schools '+o('mh-sch'),o('mh-cr')&&'crime '+o('mh-cr'),cmNow()&&'commute '+o('mh-cm'),ctyL().join(', ')+(ctyL().length>1?' counties':ctyL().length?' County':''),+$('minscore').value&&'score '+$('minscore').value+'+'].filter(Boolean).join(', ');
+  seat();$('hs-clear').hidden=!FK.some(k=>$('hs-'+k).value)&&!range();{const o=i=>{const e=$(i);return e.value?e.options[e.selectedIndex].text:''};
+    const w=[prTxt(),o('mh-sch')&&'schools '+o('mh-sch'),o('mh-cr')&&'crime '+o('mh-cr'),cmNow()&&'commute '+o('mh-cm'),ctyL().join(', ')+(ctyL().length>1?' counties':ctyL().length?' County':''),+$('minscore').value&&'score '+$('minscore').value+'+'].filter(Boolean).join(', ');
     $('hs-wt').textContent=any?`${nA?nA.toLocaleString()+' area'+(nA===1?'':'s')+' match':'No areas match'}${w?': '+w:''}.`:'Anywhere in the metro. Tap Change to set schools, crime, commute or county.'}
   $('hs-area').hidden=!any;$('hs-area').disabled=$('hs-load').disabled=!!BUSY;$('hs-load').textContent=BUSY?BUSY===true?'Loading…':BUSY:'Load homes in this view';$('hs-area').textContent=nA===1?'Load homes in the matching area':`Load homes in ${nA?'all '+nA.toLocaleString():'the'} matching areas`;
   const bits=[msg];if(!KEY)bits.push('Your key stays in this browser. It is sent only to RealtyAPI.');
