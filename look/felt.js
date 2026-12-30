@@ -45,7 +45,8 @@ return {land:n=>C[n?'dark':'light'].land,failed:false,
       if(layer&&layer._map){if(n!==night){night=n;gl().setStyle(style(n),{diff:false})}return}
       night=n;layer=L.maplibreGL({pane:'glp',style:style(n),padding:.08,interactive:false,fadeDuration:120,pixelRatio:Math.min(2,devicePixelRatio||1),maxTileCacheSize:40,attributionControl:{customAttribution:'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, Overture Maps'}});layer.addTo(map);
       map.on('moveend',FELT.keep);const see=new MutationObserver(FELT.keep);for(const n of ['markerPane','homes','refm']){const e=map.getPane(n);if(e)see.observe(e,{childList:true})}
-      const m=gl();m.on('styledata',boxes);m.on('error',e=>console.warn('background',e.error&&e.error.message));
+      const m=gl();m.on('styledata',boxes);m.on('style.load',()=>{boxes();put('keep',keep);put('county',county);kid='';FELT.keep()}); // markers and counties may have come before the style was ready
+      m.on('error',e=>console.warn('background',e.error&&e.error.message));
     }catch(e){console.warn('background map not available',e);FELT.failed=true;if(want)setBG()}},
   county(d){county=pts(d);put('county',county)},keep(){clearTimeout(kt);kt=setTimeout(()=>{if(!gl())return;const A=[],q=map.getContainer().getBoundingClientRect(),up=(v,n)=>Math.ceil(v/n)*n;
     document.querySelectorAll('.shd,.sbm,.hs-pin span,.hs-cl span,.favm,.wkm,.hsl,.me,.pin').forEach(e=>{const r=e.getBoundingClientRect();if(!r.width||r.right<q.left||r.left>q.right||r.bottom<q.top||r.top>q.bottom||getComputedStyle(e).visibility==='hidden')return;
