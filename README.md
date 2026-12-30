@@ -114,3 +114,7 @@ Phones drop background pages from memory, so finished work is kept in the browse
 `sync.js` (page) and `api/sync.mjs` (Vercel function) keep one owner's settings, work location, shortlist, homes and RealtyAPI key the same on all their devices. Everything is encrypted on the device with a key made from the password, so the server and database only hold unreadable text. The first password entered claims the site.
 
 It needs an Upstash Redis database (free plan) connected to the Vercel project under Storage, which adds the `…KV_REST_API_URL` and `…KV_REST_API_TOKEN` settings, then a redeploy. Until then the sign-in box says it isn't set up. A forgotten password can't be recovered: sign out on every device first (a signed-in one would claim the site again with the old password), empty the database, then choose a new one. This loses what was stored.
+
+## Preview of a new map look
+
+`preview.html` is a trial copy of `index.html` (not linked from it) whose Street background is drawn on the device by `look/felt.js` with MapLibre GL, above the area colors. `look/bg.pmtiles` holds roads, water, parks and place names for the metro: OpenStreetMap data by way of Overture Maps (ODbL, credited on the map), cut into tiles with tippecanoe. Fonts are Noto Sans (OFL). Nothing in it uses a paid service. If the look is not adopted, delete `preview.html` and `look/`.
