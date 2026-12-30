@@ -94,7 +94,7 @@ async function load(what,range,auto,f=flt()){if(BUSY||!KEY)return;BUSY=true;msg=
 const viewOf=b=>({boxes:[b],save:{b}});
 // ---- homes in the areas that pass the must-haves. The service only searches boxes, so cover the areas with a few
 // tight ones, sized by how many people live there, and keep only homes inside a matching area.
-const SETS=()=>({sch:SA,hex:HX,bg:BGS,tract:TR}),areaKey=()=>['pmin','pmax','sch','cr','cm'].map(k=>k==='cm'&&!WORK.ready?'':$('mh-'+k).value).concat(WORK.ready&&$('mh-cm').value?[WORK.peak,...WORK.places.map(p=>p.la.toFixed(4)+','+p.lo.toFixed(4))].join(' '):'',$('cty').value,$('minscore').value,$('dt-hide').checked?$('dt-max').value:'').join('|');
+const SETS=()=>({sch:SA,hex:HX,bg:BGS,tract:TR}),areaKey=()=>['pmin','pmax','sch','cr','cm'].map(k=>k==='cm'&&!WORK.ready?'':$('mh-'+k).value).concat(WORK.ready&&$('mh-cm').value?[WORK.peak,...WORK.places.map(p=>p.la.toFixed(4)+','+p.lo.toFixed(4))].join(' '):'',$('cty').value,$('minscore').value,'').join('|');
 const cmNow=()=>WORK.ready&&+$('mh-cm').value?{m:+$('mh-cm').value,w:[WORK.peak,...WORK.places.map(p=>p.la.toFixed(4)+','+p.lo.toFixed(4))].join(' ')}:null;
 // does the last load already hold every home the current settings could show?
 let idS=null,idF=null;function covered(){if(!coversR(L0.range,range())||!covers(L0.flt||{},flt()))return false;if(!L0.ids)return true;if(areaKey()===L0.key)return true;

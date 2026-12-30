@@ -228,8 +228,8 @@ dialog .x{border:0;background:var(--fill);border-radius:999px;padding:4px 12px;f
 
 .tx-s{display:none}
 .tabs button{flex:auto;padding:6px 3px;white-space:nowrap;letter-spacing:-.1px}
-.dtg{display:flex;flex-direction:column;gap:8px}.dtfrom{font-size:13px;color:var(--mute)}.dtfrom b{color:var(--ink,#1d1d1f);font-weight:600}
-.dtbtns{display:flex;flex-wrap:wrap;gap:6px}.dtg .pill{border:0;border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc);cursor:pointer}
+.dtg{display:flex;flex-direction:column;gap:8px}
+.dtg .pill{border:0;border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc);cursor:pointer}
 .dtg .pill[aria-pressed=true]{background:var(--acc);color:#fff}.dtg .pill:disabled{opacity:.45;cursor:default}
 .wkm span{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#1d1d1f;color:#fff;font:600 11px/1 -apple-system,system-ui,sans-serif;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}.tx{margin:10px 0 0;font-size:13px}.tx>span{color:var(--mute)}.tx div{margin-top:3px;color:var(--mute);line-height:1.4}.tx div b{color:var(--ink,#1d1d1f);font-weight:600}.am{margin:10px 0 4px;font-size:13px}.am>span{color:var(--mute)}.am div{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:5px}.am i{font-style:normal;background:var(--fill);border-radius:7px;padding:3px 8px;color:var(--mute)}.am i b{color:var(--ink,#1d1d1f);font-weight:600}.wk{margin-top:8px}.wkl{font-size:13px;color:var(--mute)}.wkl div{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--ink,#1d1d1f);padding:2px 0}.wkl button{border:0;background:none;color:var(--mute);font-size:15px;cursor:pointer;padding:0 4px}
 .chk{display:flex;gap:8px;align-items:center;font-size:13px}.dtl{margin:6px 0 0;font-size:13px;color:var(--ink,#1d1d1f)}.dtl b{font-weight:600}
@@ -244,7 +244,7 @@ body.m-score .not-score{display:none}
 .hrow{display:flex;justify-content:space-between;align-items:baseline}.hrow .link{font-size:13px;font-weight:500}
 .side .group>.sel{padding:9px 0}.two{display:flex;gap:6px}.side select:not([id=view]){max-width:170px}.two select{max-width:104px}
 select:not([value=""]):disabled{opacity:.5;cursor:default}
-.cmf .sel{margin:0 0 8px}.cmf .sel label{font-weight:400}.cmf .dtg{gap:6px}.cmf .seg{margin:0}
+.cmf .sel{margin:0 0 8px}.cmf .sel label{font-weight:400}.wk{gap:6px}#dt-seat .wk2{display:none}.cmf .seg{margin:0}
 #wk-form{display:flex;gap:6px;align-items:center}#wk-form .pill{white-space:nowrap;flex:none}#wk-pin{align-self:flex-start}
 #wk-q{flex:1;min-width:0;border:0;border-radius:9px;background:var(--fill);color:var(--ink);font:inherit;font-size:13.5px;padding:6px 11px;margin:0}#wk-q:focus{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}
 .wkl:empty{display:none}
@@ -337,17 +337,16 @@ select:not([value=""]):disabled{opacity:.5;cursor:default}
     <div class="peekhint" id="peekhint">Tap an area for details · swipe up for options</div>
     </div>
 
-    <div class="only-drive">
+    <div class="only-drive" id="dt-box">
     <h2>Drive time</h2>
     <div class="group dtg">
-      <div class="dtfrom"><span>From</span> <b id="dt-from">no starting point yet</b></div>
-      <div class="dtbtns"><button type="button" class="pill" id="dt-pin">Use searched address</button><button type="button" class="pill" id="dt-pick" aria-pressed="false">Pick on map</button><button type="button" class="pill" id="dt-clear" hidden>Clear</button></div>
-      <div class="seg" id="dt-when" role="group" aria-label="Time of day"><button data-p="0" class="on" aria-pressed="true">Off-peak</button><button data-p="1" aria-pressed="false">Rush hour</button></div>
+      <div id="dt-seat"></div>
+      <div class="seg" id="dt-which" role="group" aria-label="Which commute to show" hidden><button data-i="0" class="on" aria-pressed="true">Work 1</button><button data-i="1" aria-pressed="false">Work 2</button><button data-i="2" aria-pressed="false">Longer</button></div>
       <div class="f"><div class="row"><label for="dt-max">Within</label><output id="o-dt">60 min</output></div>
         <input type="range" id="dt-max" min="10" max="90" step="5" value="60"></div>
       <div class="sel"><label for="dt-scale">Colors</label><select id="dt-scale"><option value="fit" selected>stretch to what's in view</option><option value="fixed">fixed, 0 to the limit</option></select></div>
-      <label class="chk"><input type="checkbox" id="dt-hide"> Also hide farther areas on the Neighborhoods tab</label>
-      <div class="hint" id="dt-msg">Search an address or pick a spot on the map. The map shades drive time from green (closest) to purple (farthest). By default the colors stretch to the drive times in view, so zooming in shows finer differences; places farther away are grayed out. These are estimates from OpenStreetMap roads, not live traffic. Rush hour means weekday 7–9 AM and 4:30–6:30 PM.</div>
+      <div class="hint" id="dt-msg"></div>
+      <div class="hint">The work location is the same one the Commute limit and score use. To hide areas that are too far, set Commute under Must-haves.</div>
     </div>
     </div>
 
@@ -517,7 +516,7 @@ const HOVER=matchMedia('(hover:hover)').matches;
 let VS=null,MODE='score'; // current view scale and tab
 function setView(){const V=MODE==='demo'?VIEWS[$('view').value]:null;
   if(MODE==='drive'){const mx=+$('dt-max').value;VS={V:{n:'Drive time',get:t=>DRV.ready?dtMin(t):null,f:v=>Math.round(v)+' min'},lo:0,hi:mx,rev:true};
-    $('legend').innerHTML=DRV.ready?`<b>Drive time, ${dtWhen()} (minutes, estimate)</b><div class="bar dtb" style="background:linear-gradient(90deg,${DT_RAMP.join(',')})"></div>${dtLegend()}`:'<b>Drive time</b><div class="lab"><span>Pick a starting point in the panel</span></div>';return}
+    $('legend').innerHTML=DRV.ready?`<b>Drive time, ${dtWhen()} (minutes, estimate)</b><div class="bar dtb" style="background:linear-gradient(90deg,${DT_RAMP.join(',')})"></div>${dtLegend()}`:'<b>Drive time</b><div class="lab"><span>Add a work address in the panel</span></div>';return}
   if(MODE==='schools'){VS=null;$('legend').innerHTML=legendSteps(sLevel==='c'?'Average of the three school scores':'2025 CCRPI school score',['<60','60s','70s','80s','90+']);return}
   if(!V){VS=null;scoreLegend();return}
   const vals=T.map(V.get).filter(v=>v!=null).sort((a,b)=>a-b),q=p=>vals[Math.min(vals.length-1,Math.floor(p*vals.length))];
@@ -569,7 +568,6 @@ function musts(){const v=i=>+$(i).value||0,M=[],k=x=>x>=1e6?'$'+x/1e6+'M':'$'+Ma
   const sc=v('mh-sch');if(sc)M.push({n:'schools',ids:['mh-sch'],ok:t=>t.sch!=null&&Math.round(t.sch)>=sc,why:t=>t.sch==null?'no school score':'schools '+Math.round(t.sch)+', below '+sc});
   const cr=v('mh-cr');if(cr)M.push({n:'crime',ids:['mh-cr'],ok:t=>t.cr!=null&&t.cr<=cr,why:t=>t.cr==null?'crime unknown':'crime '+t.cr.toFixed(1)+' per 1,000, above '+cr});
   const cm=v('mh-cm');if(cm&&WORK.ready)M.push({n:'commute',ids:['mh-cm'],ok:t=>t.home?!!t.cmp&&t.cmp.every(m=>m!=null&&m<=cm):reach(t,cm)>=.05,why:t=>'commute '+(t.cmp||[]).map(m=>m==null?'2+ hours':m+' min').join(' and ')+', over '+cm});
-  if(DRV.ready&&$('dt-hide').checked){const mx=+$('dt-max').value;M.push({n:'drive-time limit',ids:['dt-hide'],ok:t=>{const m=dtMin(t);return m!=null&&m<=mx},why:()=>'more than '+mx+' min from '+DRV.from.label})}
   const c=ctyL();if(c.length)M.push({n:'county',ids:['cty'],ok:t=>t.sa?t.cl.some(x=>c.includes(x)):c.includes(t.c),why:t=>t.c+' County, not '+c.join(' or ')});
   const ms=+$('minscore').value;if(ms)M.push({n:'lowest score',ids:['minscore'],ok:t=>t.s!=null&&t.s>=ms,why:t=>'score '+(t.s==null?'unknown':Math.round(t.s))+', below '+ms});
   return M}
@@ -649,7 +647,7 @@ function matchLine(){const el=$('match'),tot=T.reduce((a,t)=>a+(t.p||0),0),L=T.f
   if(L.length){el.innerHTML=`<b>${n} area${L.length===1?'':'s'} match</b>${cut?`, ${cut===L.length?'all':cut.toLocaleString()} only in part because of the commute limit. The parts in reach are`:','} home to ${cut&&sh>=1?'about ':''}${sh<1?'under 1':Math.round(sh)}% of metro residents.`;return}
   const best=ML.map(m=>({m,c:T.filter(t=>ML.every(o=>o===m||o.ok(t))).length})).sort((a,b)=>b.c-a.c)[0];
   el.innerHTML='<b>Nothing matches everything.</b> '+(best.c?`Dropping the ${best.m.n} limit would leave ${best.c.toLocaleString()} area${best.c===1?'':'s'}.`:'Loosen at least two of your must-haves.')}
-$('mh-clear').addEventListener('click',()=>{['mh-pmin','mh-pmax','mh-sch','mh-cr','mh-cm','cty'].forEach(i=>$(i).value='');$('minscore').value=0;$('o-min').textContent='0';$('dt-hide').checked=false;rangeFill();draw()});
+$('mh-clear').addEventListener('click',()=>{['mh-pmin','mh-pmax','mh-sch','mh-cr','mh-cm','cty'].forEach(i=>$(i).value='');$('minscore').value=0;$('o-min').textContent='0';rangeFill();draw()});
 $('mh-cm').addEventListener('change',()=>{if(WORK.places.length)return;workList();if($('mh-cm').value&&!PHONE.matches)$('wk-q').focus()});
 ['mh-pmin','mh-pmax','mh-sch','mh-cr','mh-cm'].forEach(i=>$(i).addEventListener('change',()=>{
   // keep the price range the right way round
@@ -721,7 +719,7 @@ function card(t){sel=t;const c=$('card');c.hidden=false;
   const crime=t.cs?`<div class="c">${t.cs.map(x=>`${x[0]}: ${x[2].toFixed(1)} per 1,000 (${/this tract/.test(x[0])?'2023–25 reports, scaled to the '+x[1]+' city rate':x[1]})${t.cs.length>1?' · '+x[3]+'% of area':''}`).join('<br>')}</div>`:'';
   const res=`<div class="c">${t.kid==null?'':`${Math.round(t.kid)}% under 18 · ${Math.round(t.sen)}% 65+ · `}${t.den==null?'':`${t.den.toLocaleString()} people per sq mi`}${t.dm&&t.dm.r?`<br>${RN.map((n,i)=>`${n} ${Math.round(t.dm.r[i])}%`).join(' · ')}${t.dm.fb==null?'':` · foreign-born ${Math.round(t.dm.fb)}%`}`:''}</div>`;
   const schools=`<div class="c">${t.zv||'2015–16'} zones · 2025 CCRPI score</div>${zs('e','Elementary')}${zs('m','Middle')}${zs('h','High')}`;
-  c.innerHTML=`${pinBox(t)}<button type="button" class="cx" aria-label="Deselect this area" title="Deselect (Esc)">✕</button><h3>${nameOf(t)}</h3><div class="c" style="margin:0">${t.sa?t.cl.join(' and '):t.c} County · ${t.p.toLocaleString()} residents</div>${dtLine(t)}${workLine(t)}${t.sa?`<div class="vert">${[['e','Elementary'],['m','Middle'],['h','High']].filter(([k])=>t.z[k]).map(([k,n])=>`<div><span>${n}</span>${t.z[k].map((x,j)=>`<button type="button" class="zn link" data-k="${k}" data-j="${j}" title="Show this zone on the map">${esc(shortName(x[0]).replace(/ (ES|MS|HS)$/,''))}</button> <b>${x[1]??'—'}</b>`).join('<br>')}</div>`).join('')}</div>`:''}${hero}${save}${mh}${whyBox(t)}${tiles}${MODE==='score'?trend(t):''}${simBox(t)}${taxLine(t)}${amLine(t)}${homes(t.zp,t.zp&&t.zp.length>1?'This area spans more than one ZIP code. Each link opens that ZIP on the site, which can reach beyond this area.':'Opens a search of this ZIP code on that site. The ZIP can reach beyond this area.')}${t.sa?'':sec('sch','Zoned schools',schools)}${sec('all','All numbers',`<table>${rows}</table>`)}${sec('cr','Where these numbers come from','<div>'+crime+`${t.sa?`<div class="hxn">Figures are averages across this area, weighted by where people live. Commute times are from the middle of where people live. ${t.n?'Newton County publishes no current elementary or middle school zones, so this area is one high school zone from 2015–16.':'School zones are 2026–27.'}${t.pls.length>1?' Residents live in '+t.pls.map(x=>x[0]+' ('+x[1]+'%)').join(', ')+'.':''}</div>`:''}${t.hex?`<div class="hxn">${((t.bgu?['Income and other Census figures are this block group\'s own.','Census figures are this block group\'s own, except where its estimate is too uncertain and the tract\'s figure is used.','Census figures are the tract\'s; this block group\'s estimates are too uncertain.']:0)||['Income and other Census figures are for this area\'s block group.','Census figures blend this area\'s block groups, using tract figures where a block group\'s estimate is too uncertain.','Census figures are for the whole tract; the block-group estimates here are too uncertain.'])[t.src]} Schools, crime agency, taxes and drive times are for this spot.${t.part?` This is part of a ${t.bgu?'block group':'hexagon'} cut along a school zone or city line.`:''}</div>`:''}`+'</div>')}${t.sa?'':sec('res',t.hex?'Who lives here (whole tract)':'Who lives here',res)}<a class="aerial" href="https://www.google.com/maps/@${t.la},${t.lo},16z/data=!3m1!1e3" target="_blank" rel="noopener">View aerial imagery ↗</a>`}
+  c.innerHTML=`${pinBox(t)}<button type="button" class="cx" aria-label="Deselect this area" title="Deselect (Esc)">✕</button><h3>${nameOf(t)}</h3><div class="c" style="margin:0">${t.sa?t.cl.join(' and '):t.c} County · ${t.p.toLocaleString()} residents</div>${workLine(t)}${t.sa?`<div class="vert">${[['e','Elementary'],['m','Middle'],['h','High']].filter(([k])=>t.z[k]).map(([k,n])=>`<div><span>${n}</span>${t.z[k].map((x,j)=>`<button type="button" class="zn link" data-k="${k}" data-j="${j}" title="Show this zone on the map">${esc(shortName(x[0]).replace(/ (ES|MS|HS)$/,''))}</button> <b>${x[1]??'—'}</b>`).join('<br>')}</div>`).join('')}</div>`:''}${hero}${save}${mh}${whyBox(t)}${tiles}${MODE==='score'?trend(t):''}${simBox(t)}${taxLine(t)}${amLine(t)}${homes(t.zp,t.zp&&t.zp.length>1?'This area spans more than one ZIP code. Each link opens that ZIP on the site, which can reach beyond this area.':'Opens a search of this ZIP code on that site. The ZIP can reach beyond this area.')}${t.sa?'':sec('sch','Zoned schools',schools)}${sec('all','All numbers',`<table>${rows}</table>`)}${sec('cr','Where these numbers come from','<div>'+crime+`${t.sa?`<div class="hxn">Figures are averages across this area, weighted by where people live. Commute times are from the middle of where people live. ${t.n?'Newton County publishes no current elementary or middle school zones, so this area is one high school zone from 2015–16.':'School zones are 2026–27.'}${t.pls.length>1?' Residents live in '+t.pls.map(x=>x[0]+' ('+x[1]+'%)').join(', ')+'.':''}</div>`:''}${t.hex?`<div class="hxn">${((t.bgu?['Income and other Census figures are this block group\'s own.','Census figures are this block group\'s own, except where its estimate is too uncertain and the tract\'s figure is used.','Census figures are the tract\'s; this block group\'s estimates are too uncertain.']:0)||['Income and other Census figures are for this area\'s block group.','Census figures blend this area\'s block groups, using tract figures where a block group\'s estimate is too uncertain.','Census figures are for the whole tract; the block-group estimates here are too uncertain.'])[t.src]} Schools, crime agency, taxes and drive times are for this spot.${t.part?` This is part of a ${t.bgu?'block group':'hexagon'} cut along a school zone or city line.`:''}</div>`:''}`+'</div>')}${t.sa?'':sec('res',t.hex?'Who lives here (whole tract)':'Who lives here',res)}<a class="aerial" href="https://www.google.com/maps/@${t.la},${t.lo},16z/data=!3m1!1e3" target="_blank" rel="noopener">View aerial imagery ↗</a>`}
 function deselect(){
   if(MODE==='schools'){if(!sSel)return;if(sSel._pg)sSel._pg.setStyle(sSel.parts?cBase(sSel):{color:'#fff',weight:1});if(sSel.el)sSel.el.classList.remove('on');sSel=null;
     document.querySelectorAll('#stop li.sel').forEach(li=>li.classList.remove('sel'));
@@ -869,10 +867,13 @@ function init(data){T=TR=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,mi
   if(ST.t){const t=T.find(x=>x.g===ST.t);if(t){sel=t;draw()}}
   if(ST.p){const [la,lo]=ST.p.split(',').map(Number);placePin(la,lo,ST.a||'Searched location',false)}
   if(ST.s)done.then(()=>{const z=sList().find(z=>z.n===ST.s&&z._pg);if(z)sPick(z)});
-  if(ST.d){const d=ST.d.split(',').map(Number);if(d[0]&&d[1]){DRV.peak=d[2]?1:0;$('dt-hide').checked=!!d[3];dtSet({la:d[0],lo:d[1],label:ST.dl||'a saved spot'})}}
+  // links made when the Drive tab had a location of its own: use it if there is no work location
+  if(ST.d&&!ST.w){const d=ST.d.split(',').map(Number);if(d[0]&&d[1]){WORK.peak=d[2]?1:0;WORK.places=[{la:d[0],lo:d[1],label:ST.dl||'a saved spot'}];
+    if(d[3]&&!$('mh-cm').value)$('mh-cm').value=[...$('mh-cm').options].map(o=>+o.value).filter(v=>v&&v<=+$('dt-max').value).pop()||'';workCompute()}}
+  DRV.i=+ST.di||0;
   if(ST.w){const parts=ST.w.split(';'),labs=(ST.wl||'').split('|');if(parts[parts.length-1]==='0'){WORK.peak=0;parts.pop()}
     WORK.places=parts.map((x,i)=>{const [la,lo]=x.split(',').map(Number);return {la,lo,label:labs[i]||'Work location'}}).filter(p=>p.la&&p.lo).slice(0,2);if(WORK.places.length)workCompute()}
-  workList();dtUI();READY=true;
+  workList();if(!WORK.places.length)dtSync();READY=true;
   if(ST.t&&ST.t[0]==='h'&&!ST.unit)$('unit').value='hex'; // links made before school areas
   saLoad();sbShow();
   if($('unit').value==='hex')hexLoad();
@@ -895,7 +896,8 @@ $('view').addEventListener('change',()=>{if(!T.length)return;setView();draw()});
 const CARD0=$('card').innerHTML;
 // the optional Homes tab (homes.js) is the score map with a different panel
 let HTAB=false;
-function setMode(m){HTAB=m==='homes'&&!!window.HOMES;if(m==='homes')m='score';MODE=m;document.body.className='m-'+m+(HTAB?' hs-tab':'');if(T.length)useSet();document.querySelectorAll('.tabs button').forEach(b=>{const on=b.dataset.mode===(HTAB?'homes':m);b.classList.toggle('on',on);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
+const WKB=$('wk-list').parentNode,WKH=WKB.parentNode;
+function setMode(m){{const at=m==='drive'?$('dt-seat'):WKH;if(WKB.parentNode!==at)at.append(WKB)}HTAB=m==='homes'&&!!window.HOMES;if(m==='homes')m='score';MODE=m;document.body.className='m-'+m+(HTAB?' hs-tab':'');if(T.length)useSet();document.querySelectorAll('.tabs button').forEach(b=>{const on=b.dataset.mode===(HTAB?'homes':m);b.classList.toggle('on',on);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
   if(!T.length)return;
   if(m==='schools'){map.removeLayer(group);zDraw();SP=sDraw();$('card').innerHTML=pinBox(null)+'<h3>Click any school zone</h3><div class="c">Select a zone or a school\'s name to see its score.</div>'}
   else{if(!map.hasLayer(group))group.addTo(map);sClear();zDraw();if(sel)card(sel);else $('card').innerHTML=pinBox(null)+CARD0}
@@ -1106,7 +1108,7 @@ $('sform').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value
 // --- shareable links: the view lives in the URL after #
 const CTRL=['mh-pmin','mh-pmax','mh-sch','mh-cr','mh-cm','w-ec','w-hv','d-hv','w-sch','w-cr','w-tx','w-cv','w-cm','bg','unit','rf','fl','op','zl','sb','dt-max','dt-scale','cty','minscore','view','smin','cmin'];
 // Defaults come from the page itself, not from what the controls show now: Safari puts back old positions when it restores a page
-const DEF={};CTRL.forEach(i=>{const e=$(i);DEF[i]=e.type==='hidden'?'':e.options?([...e.options].find(o=>o.defaultSelected)||e.options[0]).value:e.defaultValue;e.value=DEF[i]});$('dt-hide').checked=false;
+const DEF={};CTRL.forEach(i=>{const e=$(i);DEF[i]=e.type==='hidden'?'':e.options?([...e.options].find(o=>o.defaultSelected)||e.options[0]).value:e.defaultValue;e.value=DEF[i]});
 // A change made just before a reload doesn't reach the address in time, so this tab also keeps its last view for reloads
 const ST=Object.fromEntries(new URLSearchParams((()=>{try{if(performance.getEntriesByType('navigation')[0].type==='reload'&&!/[#&]homes=1/.test(location.hash))return sessionStorage.getItem('ahm-last')||location.hash.slice(1)}catch(e){}return location.hash.slice(1)})()));
 // The sliders, limits and work addresses are remembered in this browser. They win over the ones in the
@@ -1121,7 +1123,7 @@ let MINE=true;(()=>{const own=!!ST.me&&ST.me===store.get('ahm-me'),setup=ST.home
   if(v==null||!MINE)return;const old=Object.fromEntries(new URLSearchParams(v));
   if(!setup)[...MEM,'w','wl'].forEach(k=>delete ST[k]);if(own)delete ST.fav;if(ST.w)delete old.wl;
   for(const k of [...MEM,'w','wl'])if(ST[k]==null&&old[k]!=null)ST[k]=old[k]})();
-const touched=e=>{if(e.target.closest&&(e.target.closest('#mhbox,#rankbox,#hs-ctl')&&(e.type!=='click'||e.target.closest('button'))||e.type!=='click'&&MEM.includes(e.target.id))){MINE=true;saveSoon()}};
+const touched=e=>{if(e.target.closest&&(e.target.closest('#mhbox,#rankbox,#hs-ctl,#dt-box')&&(e.type!=='click'||e.target.closest('button'))||e.type!=='click'&&MEM.includes(e.target.id))){MINE=true;saveSoon()}};
 let READY=false,SP=Promise.resolve(),saveT=null;
 function saveSoon(){if(!READY)return;clearTimeout(saveT);saveT=setTimeout(save,250)}
 function save(){saveT=null;const q=new URLSearchParams();if(HTAB||MODE!=='score')q.set('tab',HTAB?'homes':MODE);
@@ -1129,7 +1131,7 @@ function save(){saveT=null;const q=new URLSearchParams();if(HTAB||MODE!=='score'
   if(MODE==='schools'&&sSel)q.set('s',sSel.n);else if(MODE!=='schools'&&sel)q.set('t',sel.g);
   if(PIN){q.set('p',PIN.la.toFixed(5)+','+PIN.lo.toFixed(5));q.set('a',PIN.a)}
   if(WORK.places.length){q.set('w',WORK.places.map(p=>p.la.toFixed(5)+','+p.lo.toFixed(5)).join(';')+(WORK.peak?'':';0'));q.set('wl',WORK.places.map(p=>p.label).join('|'))}
-  if(DRV.from){q.set('d',DRV.from.la.toFixed(5)+','+DRV.from.lo.toFixed(5)+','+DRV.peak+($('dt-hide').checked?',1':''));q.set('dl',DRV.from.label)}
+  if(DRV.i&&WORK.places.length>1)q.set('di',DRV.i);
   if(MINE){const m=new URLSearchParams();for(const k of [...MEM,'w','wl'])if(q.has(k))m.set(k,q.get(k));let me=store.get('ahm-me');if(!me){me=Math.random().toString(36).slice(2,10);if(!store.set('ahm-me',me))me=''}
     if(store.set('ahm-set',m.toString())&&me)q.set('me',me)}else q.set('sh',1);
   if(FAV.length)q.set('fav',favStr());
@@ -1220,7 +1222,8 @@ let lastTap=null;
 // Off-peak times come from speed limits (or typical ones by road type) less signal delay. Rush-hour
 // times use the Atlanta Regional Commission's measured peak Travel Time Index (INRIX data) for its
 // 362 corridors, and ARC's medians by road type elsewhere: estimates, not live traffic.
-const DRV={ready:false,net:null,from:null,peak:0,grid:null,pick:false,layer:null,busy:false};
+// The Drive tab shows drive times from the work locations (WORK). i: 0 or 1 for that one, 2 for the longer of the two.
+const DRV={ready:false,net:null,i:0,grid:null,pick:false,layer:null};
 const DT_C=[33.749,-84.388],DT_BOX=[-85.25,33.15,-83.6,34.5],DT_DX=.0025,DT_DY=.002,ACCESS_MPS=6.7; // 15 mph to reach a road
 const DT_W=Math.ceil((DT_BOX[2]-DT_BOX[0])/DT_DX),DT_H=Math.ceil((DT_BOX[3]-DT_BOX[1])/DT_DY);
 async function dtLoad(){if(DRV.net)return DRV.net;
@@ -1261,14 +1264,16 @@ function dtGrid(from,peak){const g=DRV.net,{N,lon,lat,off,nb}=g,W=g.w[peak],la=f
     if(x<DT_W-1)v=Math.min(v,G[c+1]+ax);if(y<DT_H-1){v=Math.min(v,G[c+DT_W]+ay);if(x<DT_W-1)v=Math.min(v,G[c+DT_W+1]+ad);if(x>0)v=Math.min(v,G[c+DT_W-1]+ad)}G[c]=v}
   for(let c=0;c<G.length;c++)if(G[c]>LIM)G[c]=Infinity;
   return G}
-function dtRun(){DRV.grid=dtGrid(DRV.from,DRV.peak);DRV.ready=true}
+function dtSync(){const G=WORK.grids;DRV.ready=WORK.ready&&G.length>0;if(WORK.places.length<2)DRV.i=0;
+  DRV.grid=!DRV.ready?null:DRV.i===2?G[0].map((v,c)=>Math.max(v,G[1][c])):G[DRV.i];
+  $('dt-msg').textContent=DRV.ready?`Grayed-out places are more than ${$('dt-max').value} minutes away ${WORK.peak?'at rush hour':'off-peak'}${DRV.i===2?' from at least one of the two':''}. Estimates from OpenStreetMap roads and ARC congestion data, not live traffic.`:WORK.places.length?'Working out drive times…':'Add a work address or pick a spot on the map to shade it by drive time, from green (closest) to purple (farthest). Rush hour means weekday 7–9 AM and 4:30–6:30 PM.';
+  dtUI();dtPaint()}
 const gridAt=(G,la,lo)=>{const x=Math.floor((lo-DT_BOX[0])/DT_DX),y=Math.floor((la-DT_BOX[1])/DT_DY);
   if(!G||x<0||x>=DT_W||y<0||y>=DT_H)return null;const v=G[y*DT_W+x];return v<Infinity?Math.max(1,Math.round(v/60)):null};
 const dtAt=(la,lo)=>{if(!DRV.ready)return null;const x=Math.floor((lo-DT_BOX[0])/DT_DX),y=Math.floor((la-DT_BOX[1])/DT_DY);
   if(x<0||x>=DT_W||y<0||y>=DT_H)return null;const v=DRV.grid[y*DT_W+x];return v<Infinity?Math.max(1,Math.round(v/60)):null};
 const dtMin=t=>dtAt(t.la,t.lo);
-const dtWhen=()=>DRV.peak?'rush hour':'off-peak';
-const dtLine=t=>{if(!DRV.ready)return '';const m=dtMin(t);return `<div class="dtl">${m==null?'More than 2 hours':`About <b>${m} min</b>`} drive from ${esc(DRV.from.label)} (${dtWhen()}, estimate)</div>`};
+const dtWhen=()=>WORK.peak?'rush hour':'off-peak';
 // drive-time colors: distinct hues so time bands stand apart (green = close, purple = at the limit)
 const DT_RAMP=['#1a9641','#a6d96a','#ffe45c','#fdae61','#e8412c','#8e1d8f'];
 // color range [lo, hi, step] in minutes: fixed 0..limit, or stretched to the drive times inside the current view
@@ -1282,7 +1287,7 @@ function dtLegend(){const [lo,hi,st]=DRV.rng||dtRange(),t=[];for(let m=lo;m<hi-s
   const pos=m=>(m-lo)/(hi-lo)*100;
   return `<div class="lab dtl2">${k.map(m=>`<span style="left:${pos(m)}%;transform:translateX(${m===lo?0:m===hi?-100:-50}%)">${m}</span>`).join('')}</div><div class="lab"><span style="opacity:.75">lines every ${st} min${$('dt-scale').value==='fit'?' · colors fit to this view':''}</span></div>`}
 const dtStep=mx=>mx<=30?5:mx<=60?10:15; // minutes between contour lines
-function dtPaint(){if(DRV.layer){map.removeLayer(DRV.layer);DRV.layer=null}if(DRV.mk&&MODE!=='drive'){map.removeLayer(DRV.mk);DRV.mk=null}if(!DRV.ready||MODE!=='drive')return;
+function dtPaint(){if(DRV.layer){map.removeLayer(DRV.layer);DRV.layer=null}if(!DRV.ready||MODE!=='drive')return;
   // Drawn for the current view at half screen resolution, blending smoothly between the ~230 m drive-time grid points,
   // so colors and contour lines stay smooth when zoomed in. Repainted after the map moves (dtMoved).
   const RV=DT_RAMP.map(hex),PAL=Array.from({length:256},(_,i)=>{const u=i/255*(RV.length-1),k=Math.min(RV.length-2,Math.floor(u)),f=u-k;return RV[k].map((c,j)=>Math.round(c+(RV[k+1][j]-c)*f))}),A=Math.round(255*Math.min(.92,+$('op').value/100+.15)),RG=DRV.rng=dtRange(),R0=RG[0]*60,RS=Math.max(60,(RG[1]-RG[0])*60),ST=RG[2]*60;
@@ -1305,29 +1310,17 @@ function dtPaint(){if(DRV.layer){map.removeLayer(DRV.layer);DRV.layer=null}if(DR
     if(Math.floor(r/ST)!==bnd||Math.floor(dn/ST)!==bnd){D[p]=c[0]*.45;D[p+1]=c[1]*.45;D[p+2]=c[2]*.45;D[p+3]=Math.max(A,210)}
     else{D[p]=c[0];D[p+1]=c[1];D[p+2]=c[2];D[p+3]=A}}
   ctx.putImageData(im,0,0);if($('legend').querySelector('.dtb'))setView();if(!map.getPane('drive'))map.createPane('drive').style.cssText='z-index:425;pointer-events:none';
-  DRV.layer=L.imageOverlay(cv.toDataURL(),[map.containerPointToLatLng([tl.x,br.y]),map.containerPointToLatLng([tl.x+W*K,tl.y])],{pane:'drive',interactive:false}).addTo(map);cv.width=cv.height=0; // Safari is slow to free canvases
-
-  if(!DRV.mk)DRV.mk=L.circleMarker([DRV.from.la,DRV.from.lo],{pane:'drive',radius:7,color:'#fff',weight:3,fillColor:'#0a84ff',fillOpacity:1}).addTo(map);else DRV.mk.setLatLng([DRV.from.la,DRV.from.lo])}
-function dtUI(){$('dt-from').textContent=DRV.from?DRV.from.label:'no starting point yet';$('dt-clear').hidden=!DRV.from;$('dt-pin').disabled=!PIN;
-  $('dt-pick').setAttribute('aria-pressed',DRV.pick==='drive');$('dt-pick').textContent=DRV.pick==='drive'?'Tap the map…':'Pick on map';
-  $('wk-pick').setAttribute('aria-pressed',DRV.pick==='work');$('wk-pick').textContent=DRV.pick==='work'?'Tap the map…':'Pick on map';$('wk-pin').hidden=!PIN||WORK.places.length>=2;$('wk-pick').disabled=WORK.places.length>=2&&DRV.pick!=='work';document.body.classList.toggle('dt-picking',DRV.pick);
-  document.querySelectorAll('#dt-when button').forEach(b=>{const on=+b.dataset.p===DRV.peak;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('o-dt').textContent=$('dt-max').value+' min'}
-async function dtSet(from){DRV.from=from;DRV.pick=false;dtUI();if(!from){DRV.ready=false;dtPaint();if(DRV.mk){map.removeLayer(DRV.mk);DRV.mk=null}redraw();saveSoon();return}
-  $('dt-msg').textContent='Loading roads…';try{await dtLoad()}catch(e){$('dt-msg').textContent='Drive times are unavailable right now.';return}
-  $('dt-msg').textContent='Working out drive times…';await new Promise(r=>setTimeout(r,20));dtRun();dtPaint();
-  $('dt-msg').textContent=`Grayed-out areas are more than ${$('dt-max').value} minutes away at ${dtWhen()}. Estimates from OpenStreetMap roads and ARC congestion data, not live traffic.`;redraw();saveSoon()}
+  DRV.layer=L.imageOverlay(cv.toDataURL(),[map.containerPointToLatLng([tl.x,br.y]),map.containerPointToLatLng([tl.x+W*K,tl.y])],{pane:'drive',interactive:false}).addTo(map);cv.width=cv.height=0;} // Safari is slow to free canvases
+function dtUI(){$('wk-pick').setAttribute('aria-pressed',!!DRV.pick);$('wk-pick').textContent=DRV.pick?'Tap the map…':'Pick on map';$('wk-pin').hidden=!PIN||WORK.places.length>=2;$('wk-pick').disabled=WORK.places.length>=2&&!DRV.pick;document.body.classList.toggle('dt-picking',!!DRV.pick);
+  $('dt-which').hidden=WORK.places.length<2;document.querySelectorAll('#dt-which button').forEach(b=>{const on=+b.dataset.i===DRV.i;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('o-dt').textContent=$('dt-max').value+' min'}
 function redraw(){if(MODE==='drive')setView();if(MODE!=='schools')draw()}
 function dtTake(e){if(!DRV.pick)return false;if(e.originalEvent)L.DomEvent.stop(e);const p={la:e.latlng.lat,lo:e.latlng.lng};
-  if(DRV.pick==='work'){DRV.pick=false;dtUI();workAdd({...p,label:'Spot picked on map'})}else dtSet({...p,label:'the spot you picked'});return true}
-$('dt-pin').addEventListener('click',()=>{if(PIN)dtSet({la:PIN.la,lo:PIN.lo,label:PIN.a.split(',')[0]})});
-$('dt-pick').addEventListener('click',()=>{DRV.pick=DRV.pick==='drive'?false:'drive';dtUI();if(DRV.pick&&PHONE.matches)setSheet('peek')});
-$('dt-clear').addEventListener('click',()=>dtSet(null));
-$('dt-when').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||+b.dataset.p===DRV.peak)return;DRV.peak=+b.dataset.p;dtUI();if(DRV.from)dtSet(DRV.from)});
+  DRV.pick=false;dtUI();workAdd({...p,label:'Spot picked on map'});return true}
+$('dt-which').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;DRV.i=+b.dataset.i;dtSync();redraw();saveSoon()});
 $('dt-scale').addEventListener('change',()=>{if(DRV.ready&&MODE==='drive')dtPaint()});
 // the drive-time layer covers only the view, so redraw it after the map moves
 let dtMoveT=null;function dtMoved(){if(MODE!=='drive'||!DRV.ready)return;clearTimeout(dtMoveT);dtMoveT=setTimeout(dtPaint,100)}
-$('dt-max').addEventListener('input',()=>{dtUI();if(MODE==='drive'&&T.length){setView();draw()}if(DRV.ready){dtPaint();$('dt-msg').textContent=`Grayed-out areas are more than ${$('dt-max').value} minutes away at ${dtWhen()}. Estimates from OpenStreetMap roads and ARC congestion data, not live traffic.`;if($('dt-hide').checked&&MODE==='score')draw()}});
-$('dt-hide').addEventListener('change',()=>{if(MODE==='score')draw();saveSoon()});
+$('dt-max').addEventListener('input',()=>{dtUI();if(MODE==='drive'&&T.length){setView();draw()}if(DRV.ready)dtSync()});
 // --- commute: drive time from each area to up to two work locations, as a score factor
 const WORK={places:[],peak:1,grids:[],ready:false};
 function workMarks(){(WORK.mk||[]).forEach(m=>map.removeLayer(m));
@@ -1342,23 +1335,23 @@ async function workGrids(){const P=WORK.places.slice(),pk=WORK.peak,key=p=>`grid
   const G=await Promise.all(P.map(async p=>{const r=await stash.get(key(p),30);if(!r)return null;const a=new Float32Array(await soon(r.arrayBuffer(),4000));return a.length===DT_W*DT_H?a:null}).map(p=>p.catch(()=>null)));
   if(G.every(Boolean))return G;await dtLoad();await new Promise(r=>setTimeout(r,20));
   if(DRV.net)P.forEach((p,i)=>{if(!G[i])G[i]=dtGrid(p,pk)});stash.drop('grid-').then(()=>P.forEach((p,i)=>stash.put(key(p),G[i])));
-  if(PHONE.matches&&MODE!=='drive'&&!DRV.from)DRV.net=null; // the road network is big; it downloads again if needed
+  if(PHONE.matches)DRV.net=null; // the road network is big; it downloads again if needed
   return G}
 let workN=0;
-async function workCompute(){const run=++workN;workMarks();WORK.ready=false;WORK.grids=[];T.forEach(t=>{t.cm=null;t.cmp=null});
+async function workCompute(){const run=++workN;workMarks();WORK.ready=false;WORK.grids=[];dtSync();T.forEach(t=>{t.cm=null;t.cmp=null});
   if(WORK.places.length){$('wk-list').insertAdjacentHTML('beforeend','<div class="hint" id="wk-busy">Working out commutes…</div>');
-    let G;try{G=await workGrids()}catch(e){if(run!==workN)return;workList();$('wk-list').insertAdjacentHTML('beforeend','<div>Drive times are unavailable right now.</div>');return}
+    let G;try{G=await workGrids()}catch(e){if(run!==workN)return;workList();$('wk-list').insertAdjacentHTML('beforeend','<div>Drive times are unavailable right now.</div>');$('dt-msg').textContent='';return}
     if(run!==workN)return;WORK.grids=G; // a newer change took over
     // an area more than 2 hours from a workplace counts as 150 minutes, so it ranks last rather than unscored
     T.forEach(t=>{t.cmp=WORK.grids.map(G=>gridAt(G,t.la,t.lo));t.cm=t.cmp.reduce((a,m)=>a+(m==null?150:m),0)});
     pctRanks('cm');WORK.ready=true}
-  workList();dtUI();if(T.length&&MODE!=='schools')draw();saveSoon()}
-function workList(){const L=$('wk-list');L.innerHTML=WORK.places.length?WORK.places.map((p,i)=>`<div><span><b>Work${WORK.places.length>1?" "+(i+1):""}</b> ${esc(p.label)}</span><button type="button" data-i="${i}" aria-label="Remove this work location" title="Remove">✕</button></div>`).join('')+(WORK.places.length>1?'<div class="hint">Each commute has to fit the limit.</div>':''):$('mh-cm').value?'<div class="hint">Add where you work to use this limit.</div>':'';
+  workList();dtSync();if(T.length)redraw();saveSoon()}
+function workList(){const L=$('wk-list');L.innerHTML=WORK.places.length?WORK.places.map((p,i)=>`<div><span><b>Work${WORK.places.length>1?" "+(i+1):""}</b> ${esc(p.label)}</span><button type="button" data-i="${i}" aria-label="Remove this work location" title="Remove">✕</button></div>`).join('')+(WORK.places.length>1?'<div class="hint wk2">Each commute has to fit the limit.</div>':''):$('mh-cm').value?'<div class="hint">Add where you work to use this limit.</div>':'';
   $('wk-form').hidden=WORK.places.length>=2;$('wk-when').hidden=!WORK.places.length;$('wk-q').placeholder=WORK.places.length?'Add a second work address':'Add a work address';
   document.querySelectorAll('#wk-when button').forEach(b=>{const on=+b.dataset.p===WORK.peak;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
 function workAdd(p){if(WORK.places.length>=2)return;WORK.places.push(p);if(+$('w-cm').value===0){$('w-cm').value=6;$('o-cm').textContent=6;rangeFill();presetMark()}workCompute()}
 const workLine=t=>{if(!WORK.ready||!t.cmp)return '';const parts=t.cmp.map((m,i)=>`${m==null?'2+ hours':`<b>${m} min</b>`}${WORK.places.length>1?' to work '+(i+1):''}`);
-  const f=cmPart(t);return `<div class="dtl">Commute: ${parts.join(' + ')} (${WORK.peak?'rush hour':'off-peak'}, estimate${t.hex?'':', from the middle of where people live'})${f?`<br>About ${Math.max(5,Math.min(95,Math.round(f*20)*5))}% of this area is within ${$('mh-cm').value} min${WORK.places.length>1?' of both':''}. The rest is grayed out.`:''}</div>`};
+  const f=MODE==='score'?cmPart(t):null;return `<div class="dtl">Commute: ${parts.join(' + ')} (${WORK.peak?'rush hour':'off-peak'}, estimate${t.hex?'':', from the middle of where people live'})${f?`<br>About ${Math.max(5,Math.min(95,Math.round(f*20)*5))}% of this area is within ${$('mh-cm').value} min${WORK.places.length>1?' of both':''}. The rest is grayed out.`:''}</div>`};
 // ---- the commute limit cuts into areas: which of the ~230 m drive-time squares inside an area are close enough
 const inReach=(c,cm)=>WORK.grids.every(G=>G[c]<Infinity&&Math.round(G[c]/60)<=cm);
 function dtCells(t){if(t._dc)return t._dc;const C=[],mid=Math.floor((t.la-DT_BOX[1])/DT_DY)*DT_W+Math.floor((t.lo-DT_BOX[0])/DT_DX);
@@ -1390,7 +1383,7 @@ $('wk-form').addEventListener('submit',e=>{e.preventDefault();const q=$('wk-q').
     const {x,y}=c.location;if(x<DT_BOX[0]||x>DT_BOX[2]||y<DT_BOX[1]||y>DT_BOX[3]){fail('That address is outside the area with drive times.');return}
     workAdd({la:y,lo:x,label:c.address})}).catch(()=>fail('Address search is unavailable right now.'))});
 $('wk-pin').addEventListener('click',()=>{if(PIN)workAdd({la:PIN.la,lo:PIN.lo,label:PIN.a.split(',')[0]})});
-$('wk-pick').addEventListener('click',()=>{DRV.pick=DRV.pick==='work'?false:'work';dtUI();if(DRV.pick&&PHONE.matches)setSheet('peek')});
+$('wk-pick').addEventListener('click',()=>{DRV.pick=!DRV.pick;dtUI();if(DRV.pick&&PHONE.matches)setSheet('peek')});
 $('wk-list').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;WORK.places.splice(+b.dataset.i,1);workCompute()});
 $('wk-when').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||+b.dataset.p===WORK.peak)return;WORK.peak=+b.dataset.p;workList();if(WORK.places.length)workCompute();else saveSoon()});
 // --- shortlist: saved spots, kept in this browser and in the shared link; each shows whatever area holds that spot
