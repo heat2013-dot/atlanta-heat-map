@@ -333,13 +333,13 @@ select:not([value=""]):disabled{opacity:.5;cursor:default}
 .card{background:var(--panel);-webkit-backdrop-filter:none;backdrop-filter:none}
 .more{display:none}.legend{cursor:default}
 #theme svg{vertical-align:-4px}#theme .tx-l,.dark #theme .moon,:root:not(.dark) #theme .sun{display:none}
+@media (min-width:821px) and (max-width:1040px){.leaflet-control-attribution{font-size:10px}.legend{bottom:40px}}
 /* narrower screens, such as an upright iPad: the links go behind one button */
 @media (max-width:1040px){
   .more{display:grid;place-items:center;grid-column:2;grid-row:1;width:40px;height:40px;border:0;border-radius:10px;background:var(--fill);color:var(--acc);padding:0}
   .hdr .links{display:none;position:absolute;right:12px;top:calc(100% + 4px);z-index:1400;flex-direction:column;gap:0;min-width:220px;background:var(--panel);border:.5px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
   .hdr .links.open{display:flex}.hdr .links button{text-align:left;padding:13px 16px;font-size:16px;color:var(--ink);text-decoration:none}.hdr .links button+button{border-top:.5px solid var(--line)}
   .hdr .tx-l,.hdr #theme .tx-l{display:inline}.hdr .tx-s{display:none}.hdr #theme{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse}
-  .leaflet-control-attribution{font-size:10px}.legend{bottom:40px}
   .brand .sub{display:none}.brand h1{white-space:nowrap}.sbox{flex:1;max-width:none}
 }
 @media (max-width:820px){
