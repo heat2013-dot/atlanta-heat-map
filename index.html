@@ -285,7 +285,7 @@ select:not([value=""]):disabled{opacity:.5;cursor:default}
 .cmpw .best{font-weight:600;background:rgba(52,168,83,.16)}
 /* phones: full-screen map with a slide-up sheet for the controls and the selected area */
 @media (max-width:820px){
-  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+  html,body{height:100%;overflow:hidden;overflow:clip;overscroll-behavior:none}
   .page{display:flex;flex-direction:column;height:100vh;height:100dvh}
   .hdr{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:10px 14px;align-items:center}
   .brand{min-width:0}.brand h1{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brand .sub{display:none}
@@ -317,6 +317,26 @@ select:not([value=""]):disabled{opacity:.5;cursor:default}
   #sres,#smsg{z-index:1300}
 }
 @media (min-width:821px){.grab,.peekhint{display:none}}
+/* map names, and the dark map */
+.ctn{transform:translate(-50%,-50%);width:max-content;font:500 10.5px/1 -apple-system,system-ui,sans-serif;color:#5b616b;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff}
+.night #map{background:#232427}.night .flip{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.6)}
+.night .cnl{color:#eef0f4;opacity:.95;text-shadow:0 0 3px #000,0 0 3px #000,0 0 4px #000}.night .ctn{color:#c4c9d2;text-shadow:0 0 2px #000,0 0 2px #000,0 0 3px #000}
+.night .hsl:not(.on){color:#f1e3ff;text-shadow:0 0 3px #000,0 0 3px #000,0 0 3px #000}
+.night .leaflet-control-attribution{background:rgba(28,28,30,.7)!important;color:#98989d}.night .leaflet-control-attribution a{color:#6cb2ff}
+/* the card sits on a solid panel so small print stays readable */
+.card{background:var(--panel);-webkit-backdrop-filter:none;backdrop-filter:none}
+.more{display:none}.legend{cursor:default}
+@media (max-width:820px){
+  .hdr{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:8px 12px}
+  .brand{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .sbox{grid-column:1;grid-row:1}
+  .more{display:grid;place-items:center;grid-column:2;grid-row:1;width:40px;height:40px;border:0;border-radius:10px;background:var(--fill);color:var(--acc);padding:0}
+  .hdr .links{display:none;position:absolute;right:12px;top:calc(100% + 4px);z-index:1400;flex-direction:column;gap:0;min-width:220px;background:var(--panel);border:.5px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+  .hdr .links.open{display:flex}.hdr .links button{text-align:left;padding:13px 16px;font-size:16px;color:var(--ink);text-decoration:none}.hdr .links button+button{border-top:.5px solid var(--line)}
+  .hdr .tx-l{display:inline}.hdr .tx-s{display:none}
+  .legend{cursor:pointer}.legend:not(.full){padding:6px 8px 4px;border-radius:10px}.legend:not(.full)>b,.legend:not(.full) .fade{display:none}
+  .legend:not(.full) .steps{margin:0 0 2px}.legend:not(.full) .steps i{height:5px}.legend:not(.full) .bar{height:5px;margin:0 0 2px}
+}
 </style>
 </head>
 <body class="m-score">
@@ -325,7 +345,8 @@ select:not([value=""]):disabled{opacity:.5;cursor:default}
   <div class="brand"><h1>Atlanta neighborhood heat map</h1><div class="sub">15 metro counties · prices, schools, safety, commute</div></div>
   <div class="sbox"><form class="search" id="sform" role="search"><input id="q" type="search" placeholder="Search an address or place" aria-label="Search an address or place" autocomplete="street-address"><button class="primary">Go</button></form>
     <div id="smsg" hidden></div><ul id="sres" hidden></ul></div>
-  <div class="links"><button type="button" class="link" id="share"><span class="tx-l">Copy link to this view</span><span class="tx-s">Share</span></button><button type="button" class="link" id="about-open"><span class="tx-l">About the data</span><span class="tx-s">About</span></button><button type="button" class="link" id="acct-open" hidden><span class="tx-l">Sign in</span><span class="tx-s">Sign in</span></button></div>
+  <button type="button" class="more" id="more" aria-label="Menu" aria-expanded="false" aria-controls="links"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="16" cy="10" r="1.8"/></svg></button>
+  <div class="links" id="links"><button type="button" class="link" id="share"><span class="tx-l">Copy link to this view</span><span class="tx-s">Share</span></button><button type="button" class="link" id="about-open"><span class="tx-l">About the data</span><span class="tx-s">About</span></button><button type="button" class="link" id="acct-open" hidden><span class="tx-l">Sign in</span><span class="tx-s">Sign in</span></button></div>
 </header>
 <div class="app">
   <aside class="side">
@@ -489,6 +510,9 @@ select:not([value=""]):disabled{opacity:.5;cursor:default}
 <dialog id="cmp" aria-labelledby="cmp-h"><form method="dialog"><button class="x" aria-label="Close">Close</button></form><h2 id="cmp-h">Compare your shortlist</h2><div id="cmp-b"></div></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO" crossorigin="anonymous"></script>
 <script>
+// say "tap" on touch screens
+const TAP=matchMedia('(pointer:coarse)').matches?'Tap':'Click';
+if(TAP==='Tap')document.querySelectorAll('.hint,.card h3,.card .c').forEach(e=>{const w=document.createTreeWalker(e,4);for(let n;n=w.nextNode();)n.data=n.data.replace(/\bClick\b/g,'Tap').replace(/\bclick\b/g,'tap')});
 const FACT=[
  {k:'ec',w:'w-ec',label:'Income and education',fmt:v=>Math.round(v)+' / 100',dir:()=>1},
  {k:'hv',w:'w-hv',label:'Typical home price',fmt:v=>'$'+Math.round(v/1000)+'k',dir:()=>document.getElementById('d-hv').value==='low'?-1:1},
@@ -545,7 +569,11 @@ function setFlood(){const on=$('fl').value==='on';$('flkey').hidden=!on;
     FLOOD.on('tileerror',e=>{const im=e.tile,n=(im._try||0)+1;if(n>2)return;im._try=n;setTimeout(()=>{im.src=im.src.replace(/&try=\d+|&f=image$/g,'')+'&try='+n+'&f=image'},700*n)});map.on('zoomend',flHint)}
   if(FLOOD){if(on)FLOOD.addTo(map);else map.removeLayer(FLOOD)}flHint()}
 function flHint(){const z=$('flzoom');if(z)z.hidden=!($('fl').value==='on'&&map.getZoom()<12)}
-function setBG(){Object.values(BG).forEach(l=>map.removeLayer(l));const b=BG[$('bg').value];if(b)b.addTo(map)}
+// In dark mode the street map turns dark too, and the lines and names drawn on it swap light for dark. Satellite stays as it is.
+const DARK=matchMedia('(prefers-color-scheme:dark)');let NIGHT=false;const EC=()=>!NIGHT?'#fff':map.getZoom()>=12.5?'#ccd3de':'#15181d';
+function setBG(){const v=$('bg').value,was=NIGHT;NIGHT=DARK.matches&&(v==='street'||v==='none');document.documentElement.classList.toggle('night',NIGHT);
+  Object.values(BG).forEach(l=>map.removeLayer(l));const b=BG[v==='street'&&NIGHT?'night':v];if(b)b.addTo(map);refNight();cityShow();return was!==NIGHT}
+const bgChange=()=>{if(!map||!setBG()||!T.length||!T[0].layer)return;if(MODE==='schools')setMode('schools');else draw()};DARK.addEventListener('change',bgChange);
 const $=i=>document.getElementById(i);
 const nameOf=t=>t.sa?(lvl(t,t.z.e?'e':'h')+' · '+t.pl):(t.pl||t.c+' County')+' · Tract '+t.t+(t.bgu?', block group '+t.bgn:'');
 function hex(h){return [1,3,5].map(i=>parseInt(h.substr(i,2),16))}
@@ -622,12 +650,12 @@ let selM=null;function selMark(){const on=sel&&MODE!=='schools'&&MODE!=='drive'?
   const o=(color,weight)=>L.polygon(on.layer.getLatLngs(),{renderer:selMark.r,pane:'selp',interactive:false,fill:false,color,weight,opacity:1,lineJoin:'round'});
   selM=L.layerGroup([o('#fff',6),o('#1d1d1f',3)]).addTo(map);selM._t=on}
 function draw(){sbSoon();ctyUI();clearTimeout(PRC.t);PRC.k=$('mh-pmin').value+'|'+$('mh-pmax').value;prUI();selMark();score();const SC=MODE==='score';if(SC)scoreLegend();
-  T.forEach(t=>{const L=t.layer;if(t.hidden){L.setStyle({fillOpacity:SC?.2:.05,color:'#8e8e93',opacity:SC?t.hex?.1:t.sa?.35:0:0,weight:1,fillColor:'#8e8e93'});return}
-    if(MODE==='drive'){L.setStyle({fillOpacity:DRV.ready?0:.04,fillColor:'#999',color:'#fff',weight:.3});return}
+  T.forEach(t=>{const L=t.layer;if(t.hidden){L.setStyle({fillOpacity:SC?NIGHT?.1:.2:.05,color:'#8e8e93',opacity:SC?t.hex?.1:t.sa?.35:0:0,weight:1,fillColor:'#8e8e93'});return}
+    if(MODE==='drive'){L.setStyle({fillOpacity:DRV.ready?0:.04,fillColor:'#999',color:EC(),weight:.3});return}
     const fc=VS?vcolor(t):stepC(t.s==null?null:Math.round(t.s),SBR);
-    if(t.hex){const z=map.getZoom()>=12.5,f=fc||'#b9bec6';L.setStyle({fillColor:f,fillOpacity:fc?1:.55,color:z?'#fff':f,weight:z?.4:1.6,opacity:1});return}
+    if(t.hex){const z=map.getZoom()>=12.5,f=fc||'#b9bec6';L.setStyle({fillColor:f,fillOpacity:fc?1:.55,color:z?EC():f,weight:z?.4:1.6,opacity:1});return}
     const op=OP(),bw=BW();
-    L.setStyle(fc==null?{fillColor:'#b9bec6',fillOpacity:op*.53,color:'#fff',weight:bw,opacity:1}:{fillColor:fc,fillOpacity:op,color:'#fff',weight:bw,opacity:1})});
+    L.setStyle(fc==null?{fillColor:'#b9bec6',fillOpacity:op*.53,color:EC(),weight:bw,opacity:1}:{fillColor:fc,fillOpacity:op,color:EC(),weight:bw,opacity:1})});
   if(HXR)map.getPane('hexp').style.opacity=T!==TR?OP():1;
   if(sel&&(!sel.hidden||SC)){sel.layer.setStyle({weight:2.5,color:'#1c2430',opacity:1});sel.layer.bringToFront()}
   const seen=new Set(),top=T.filter(t=>!t.hidden&&t.s!=null).sort((a,b)=>b.s-a.s).filter(t=>!t.hex||(!seen.has(t.tr.g)&&seen.add(t.tr.g))).slice(0,15);
@@ -721,9 +749,9 @@ function card(t){sel=t;const c=$('card');c.hidden=false;
   const schools=`<div class="c">${t.zv||'2015–16'} zones · 2025 CCRPI score</div>${zs('e','Elementary')}${zs('m','Middle')}${zs('h','High')}`;
   c.innerHTML=`${pinBox(t)}<button type="button" class="cx" aria-label="Deselect this area" title="Deselect (Esc)">✕</button><h3>${nameOf(t)}</h3><div class="c" style="margin:0">${t.sa?t.cl.join(' and '):t.c} County · ${t.p.toLocaleString()} residents</div>${workLine(t)}${t.sa?`<div class="vert">${[['e','Elementary'],['m','Middle'],['h','High']].filter(([k])=>t.z[k]).map(([k,n])=>`<div><span>${n}</span>${t.z[k].map((x,j)=>`<button type="button" class="zn link" data-k="${k}" data-j="${j}" title="Show this zone on the map">${esc(shortName(x[0]).replace(/ (ES|MS|HS)$/,''))}</button> <b>${x[1]??'—'}</b>`).join('<br>')}</div>`).join('')}</div>`:''}${hero}${save}${mh}${whyBox(t)}${tiles}${MODE==='score'?trend(t):''}${simBox(t)}${taxLine(t)}${amLine(t)}${homes(t.zp,t.zp&&t.zp.length>1?'This area spans more than one ZIP code. Each link opens that ZIP on the site, which can reach beyond this area.':'Opens a search of this ZIP code on that site. The ZIP can reach beyond this area.')}${t.sa?'':sec('sch','Zoned schools',schools)}${sec('all','All numbers',`<table>${rows}</table>`)}${sec('cr','Where these numbers come from','<div>'+crime+`${t.sa?`<div class="hxn">Figures are averages across this area, weighted by where people live. Commute times are from the middle of where people live. ${t.n?'Newton County publishes no current elementary or middle school zones, so this area is one high school zone from 2015–16.':'School zones are 2026–27.'}${t.pls.length>1?' Residents live in '+t.pls.map(x=>x[0]+' ('+x[1]+'%)').join(', ')+'.':''}</div>`:''}${t.hex?`<div class="hxn">${((t.bgu?['Income and other Census figures are this block group\'s own.','Census figures are this block group\'s own, except where its estimate is too uncertain and the tract\'s figure is used.','Census figures are the tract\'s; this block group\'s estimates are too uncertain.']:0)||['Income and other Census figures are for this area\'s block group.','Census figures blend this area\'s block groups, using tract figures where a block group\'s estimate is too uncertain.','Census figures are for the whole tract; the block-group estimates here are too uncertain.'])[t.src]} Schools, crime agency, taxes and drive times are for this spot.${t.part?` This is part of a ${t.bgu?'block group':'hexagon'} cut along a school zone or city line.`:''}</div>`:''}`+'</div>')}${t.sa?'':sec('res',t.hex?'Who lives here (whole tract)':'Who lives here',res)}<a class="aerial" href="https://www.google.com/maps/@${t.la},${t.lo},16z/data=!3m1!1e3" target="_blank" rel="noopener">View aerial imagery ↗</a>`}
 function deselect(){
-  if(MODE==='schools'){if(!sSel)return;if(sSel._pg)sSel._pg.setStyle(sSel.parts?cBase(sSel):{color:'#fff',weight:1});if(sSel.el)sSel.el.classList.remove('on');sSel=null;
+  if(MODE==='schools'){if(!sSel)return;if(sSel._pg)sSel._pg.setStyle(sSel.parts?cBase(sSel):{color:EC(),weight:1});if(sSel.el)sSel.el.classList.remove('on');sSel=null;
     document.querySelectorAll('#stop li.sel').forEach(li=>li.classList.remove('sel'));
-    $('card').innerHTML=pinBox(null)+'<h3>Click any school zone</h3><div class="c">Select a zone or a school\'s name to see its score.</div>'}
+    $('card').innerHTML=pinBox(null)+'<h3>'+TAP+' any school zone</h3><div class="c">Select a zone or a school\'s name to see its score.</div>'}
   else{if(!sel){if(window.HOMES&&HOMES.close()&&PHONE.matches)setSheet('peek');return}const t=sel;sel=null;if(typeof zClear==='function')zClear();draw();draw1(t);$('card').innerHTML=pinBox(null)+CARD0}
   userAct=0;saveSoon();if(PHONE.matches)setSheet('peek')}
 $('card').addEventListener('click',e=>{if(e.target.closest('.cx'))deselect()});
@@ -739,19 +767,29 @@ const SIGN={2:'<path d="M50 98C29 90 3 75 3 44 3 31 8 20 15 9c10 6 24 6 35-3 11 
   4:'<path d="M0 .3 52.400 0 47.600 6.900 57.400 11.400 64 22.700 77.300 33.100 86.200 42.800 88.400 51.600 94.300 62.200 100 64.100 94 70.600 88.300 83.500 87.400 92.500 76.900 89.900 73.700 100 71.100 95.600 15.500 92.400 10.500 82.200 11.800 74.500 9.700 68.100 11.500 61.700 8.800 46.100Z" fill="#fff" stroke="#111" stroke-width="7" stroke-linejoin="round" vector-effect="none"/>'};
 const roadSign=(n,s,small)=>`<div class="shd s${s}${small?' sm':''}${String(n).length>2?' w':''}" role="img" aria-label="${s===2?'Interstate':s===3?'US':'Georgia'} ${n}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${SIGN[s]}</svg><b>${n}</b></div>`;
 function refLoad(){map.createPane('ref').style.cssText='z-index:440;pointer-events:none';map.createPane('refm').style.cssText='z-index:460;pointer-events:none';
-  grab('ref.json').then(d=>{const o={pane:'ref',interactive:false},lines=(c,st)=>L.polyline(c,{...o,...st});
+  grab('ref.json').then(d=>{const o={pane:'ref',interactive:false},lines=(c,st,night)=>L.polyline(c,{...o,...st,by:[st.color,night]});
     const co=L.layerGroup(),hw=L.layerGroup(),lab=L.layerGroup(),sh=L.layerGroup(),ar=L.layerGroup(),as=L.layerGroup();
-    d.co.forEach(c=>{lines(c.c,{color:'#fff',weight:3.5,opacity:.75}).addTo(co);lines(c.c,{color:'#2b2f36',weight:1.3,opacity:.85,dashArray:'6 4'}).addTo(co);
+    d.co.forEach(c=>{lines(c.c,{color:'#fff',weight:3.5,opacity:.75},'#0c0e11').addTo(co);lines(c.c,{color:'#2b2f36',weight:1.3,opacity:.85,dashArray:'6 4'},'#c3c9d3').addTo(co);
       L.marker([c.la,c.lo],{pane:'refm',interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<div class="cnl">${c.n}</div>`,iconSize:[0,0]})}).addTo(lab)});
-    d.hw.forEach(h=>{lines(h.c,{color:'#fff',weight:h.s===2?5:4,opacity:.85}).addTo(hw);lines(h.c,{color:'#4b505a',weight:h.s===2?2.4:1.8,opacity:.95}).addTo(hw)});
-    (d.ar||[]).forEach(h=>{lines(h.c,{color:'#fff',weight:3,opacity:.75}).addTo(ar);lines(h.c,{color:'#5d626b',weight:1.3,opacity:.9}).addTo(ar)});
+    d.hw.forEach(h=>{lines(h.c,{color:'#fff',weight:h.s===2?5:4,opacity:.85},'#0c0e11').addTo(hw);lines(h.c,{color:'#4b505a',weight:h.s===2?2.4:1.8,opacity:.95},'#aab2bf').addTo(hw)});
+    (d.ar||[]).forEach(h=>{lines(h.c,{color:'#fff',weight:3,opacity:.75},'#0c0e11').addTo(ar);lines(h.c,{color:'#5d626b',weight:1.3,opacity:.9},'#8b93a1').addTo(ar)});
     const shield=(g,small)=>([la,lo,n,s])=>L.marker([la,lo],{pane:'refm',interactive:false,keyboard:false,icon:L.divIcon({className:'',html:roadSign(n,s,small),iconSize:[0,0]})}).addTo(g);
     d.sh.forEach(shield(sh));(d.as||[]).forEach(shield(as,1));
-    REF={co,ar,hw,lab,sh,as};REFD=[...d.hw,...(d.ar||[])];map.on('zoomend',refShow);map.on('moveend',streetSigns);refShow()}).catch(()=>{})}
+    REF={co,ar,hw,lab,sh,as};REFD=[...d.hw,...(d.ar||[])];map.on('zoomend',refShow);map.on('moveend',streetSigns);refNight();refShow()}).catch(()=>{})}
+function refNight(){if(REF)['co','hw','ar'].forEach(k=>REF[k].eachLayer(l=>l.setStyle({color:l.options.by[NIGHT?1:0]})))}
+// Zoomed out, the background's own city names land on top of county names, so the page writes them itself: biggest first, just
+// below or above the spot when it is taken, and left out where there is no room
+const CITY=[['Atlanta',33.749,-84.388],['Marietta',33.9526,-84.5499],['Roswell',34.0232,-84.3616],['Alpharetta',34.0754,-84.2941],['Woodstock',34.1015,-84.5194],['Canton',34.2368,-84.4908],['Cumming',34.2073,-84.1402],['Lawrenceville',33.9562,-83.988],['Newnan',33.3807,-84.7997],['Peachtree City',33.3968,-84.596],['Cartersville',34.1651,-84.7999],['Douglasville',33.7515,-84.7477],['McDonough',33.4473,-84.1469],['Conyers',33.6676,-84.0177],['Covington',33.5968,-83.8602],['Dallas',33.9237,-84.8408],['Johns Creek',34.0289,-84.1986],['Sandy Springs',33.9304,-84.3733],['Smyrna',33.884,-84.5144],['Decatur',33.7748,-84.2963],['Fayetteville',33.4487,-84.4549],['Kennesaw',34.0234,-84.6155],['Acworth',34.0659,-84.6769],['Gainesville',34.2979,-83.8241]];
+let CTYL=null;function cityShow(){if(CTYL){map.removeLayer(CTYL);CTYL=null}if(!map._loaded||$('bg').value!=='street'||map.getZoom()>=10.5)return;
+  const taken=[],P=q=>map.latLngToContainerPoint(q),hit=r=>taken.some(t=>r[0]<t[2]&&r[2]>t[0]&&r[1]<t[3]&&r[3]>t[1]),box=(p,w)=>[p.x-w/2,p.y-7,p.x+w/2,p.y+7];
+  if(REF&&map.hasLayer(REF.lab))REF.lab.eachLayer(m=>taken.push(box(P(m.getLatLng()),92)));
+  if(REF)for(const k of ['sh','as'])if(map.hasLayer(REF[k]))REF[k].eachLayer(m=>{const e=m.getElement();if(e&&e.style.visibility!=='hidden'){const p=P(m.getLatLng());taken.push([p.x-17,p.y-14,p.x+17,p.y+14])}});CTYL=L.layerGroup();
+  for(const [n,la,lo] of CITY){const p=P([la,lo]),w=n.length*6+8,dy=[0,13,-13].find(d=>!hit(box({x:p.x,y:p.y+d},w)));if(dy==null)continue;taken.push(box({x:p.x,y:p.y+dy},w));
+    L.marker([la,lo],{pane:'labels',interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<div class="ctn" style="margin-top:${dy}px">${n}</div>`,iconSize:[0,0]})}).addTo(CTYL)}CTYL.addTo(map)}
 function refShow(){if(!REF)return;const on=$('rf').value==='on',z=map.getZoom(),
-    want={co:on,ar:on&&z>=9.5&&z<12.5,hw:on&&z<12.5,sh:on&&z<12.5&&z>=9,as:on&&z>=10.75&&z<12.5,lab:on&&z<10.75};
+    want={co:on,ar:on&&z>=9.5&&z<12.5,hw:on&&z<12.5,sh:on&&z<12.5&&z>=9,as:on&&z>=10.75&&z<12.5,lab:on&&z<10.5};
   for(const k in want){const has=map.hasLayer(REF[k]);if(want[k]&&!has)REF[k].addTo(map);else if(!want[k]&&has)map.removeLayer(REF[k])}
-  streetSigns();refCull()}
+  streetSigns();refCull();cityShow()}
 // hide shields that would overlap one already shown (interstates first), and keep them off county names
 // Zoomed in, the ready-made spots are too far apart, so place signs along whatever is in view: at bends of the simplified
 // lines, which lie exactly on the road, and at least a few inches of screen apart for the same route
@@ -842,19 +880,21 @@ function init(data){T=TR=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,mi
   const E='https://server.arcgisonline.com/ArcGIS/rest/services/',tl=(n,a,o)=>L.tileLayer(E+n+'/MapServer/tile/{z}/{y}/{x}',Object.assign({maxZoom:19,attribution:'Tiles &copy; Esri &mdash; '+a},o));
   map.createPane('labels').style.cssText='z-index:450;pointer-events:none';
   // Street map: zoomed out, a plain gray base with city names above the colors; zoomed in, the full street map with roads and street names above the colors.
-  BG={street:L.layerGroup([tl('Canvas/World_Light_Gray_Base','Source: Esri, HERE, Garmin, USGS, NGA, EPA, USDA, NPS',{maxZoom:12.49}),tl('Canvas/World_Light_Gray_Reference','',{pane:'labels',maxZoom:12.49}),
-      tl('World_Street_Map','',{minZoom:12.5}),tl('Reference/World_Transportation','',{pane:'labels',opacity:.55,minZoom:12.5})]),
+  // World_Street_Map has no dark version, so its light one is turned over by the browser (.flip).
+  const E0='Source: Esri, HERE, Garmin, USGS, NGA, EPA, USDA, NPS',street=(n,flip)=>L.layerGroup([tl('Canvas/World_'+n+'_Gray_Base',E0,{maxZoom:12.49}),tl('Canvas/World_'+n+'_Gray_Reference','',{pane:'labels',minZoom:10.5,maxZoom:12.49}),
+      tl('World_Street_Map','',{minZoom:12.5,className:flip}),tl('Reference/World_Transportation','',{pane:'labels',opacity:.55,minZoom:12.5,className:flip})]);
+  BG={street:street('Light',''),night:street('Dark','flip'),
       sat:L.layerGroup([tl('World_Imagery','Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'),tl('Reference/World_Boundaries_and_Places','',{pane:'labels'})]),
       hyb:L.layerGroup([tl('World_Imagery','Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'),tl('Reference/World_Transportation','',{pane:'labels'}),tl('Reference/World_Boundaries_and_Places','',{pane:'labels'})])};
   setBG();
   map.on('moveend',dtMoved);
-  refLoad();
+  refLoad();map.on('zoomend',cityShow);
   map.on('zoomend',()=>{if(!T.length||!T[0].layer)return;draw();if(sLayer)sLayer.eachLayer(l=>l.setStyle({fillOpacity:OP()}))});
   const LC=L.Control.extend({onAdd(){const el=$('layers');el.hidden=false;L.DomEvent.disableClickPropagation(el);L.DomEvent.disableScrollPropagation(el);return el}});
   new LC({position:'topleft'}).addTo(map);locCtl();
   const lb=document.querySelector('#layers .lbtn'),lp=$('lpanel'),lset=o=>{lp.hidden=!o;lb.setAttribute('aria-expanded',o)};
   lb.addEventListener('click',()=>lset(lp.hidden));map.on('click',e=>{lset(false);lastTap=e.latlng;dtTake(e)});document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!lp.hidden){lset(false);return}if(!e.target.closest('input,select,textarea')&&!$('about').open)deselect()});
-  const lg=$('legend');map.getContainer().appendChild(lg);L.DomEvent.disableClickPropagation(lg);L.DomEvent.disableScrollPropagation(lg);
+  const lg=$('legend'),lk=()=>{lg.setAttribute('aria-expanded',lg.classList.toggle('full'))};lg.tabIndex=0;lg.setAttribute('role','button');lg.setAttribute('aria-label','Color key');lg.addEventListener('click',lk);lg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();lk()}});map.getContainer().appendChild(lg);L.DomEvent.disableClickPropagation(lg);L.DomEvent.disableScrollPropagation(lg);
   const bz=document.createElement('div');bz.id='busy';bz.className='busy';bz.hidden=true;bz.setAttribute('role','status');map.getContainer().appendChild(bz);busy();
   group=L.featureGroup().addTo(map);
   T.forEach(t=>group.addLayer(mkLayer(t)));
@@ -886,7 +926,7 @@ let SAX=false;function saLoad(){const p=SAF||grab('school.json');SAF=null;SAX=fa
 function bgLoad(){if(BGP)return BGP;
   BGP=grab('bg.json').then(d=>{BGS=reprice(hexBuild(d));if(useSet()){setView();draw()}
     if(ST.t&&ST.t[0]==='b'&&!sel){const t=BGS.find(x=>x.g===ST.t);if(t&&T===BGS){sel=t;draw()}}}).catch(e=>{BGP=null;console.warn('block groups not loaded',e)});return BGP}
-function draw1(t){if(t.hidden){t.layer.setStyle({color:'#8e8e93',opacity:MODE==='score'?t.hex?.1:t.sa?.35:0:0,weight:1});return}if(t.hex){const z=map.getZoom()>=12.5;t.layer.setStyle({color:z?'#fff':t.layer.options.fillColor,weight:z?.4:1.6});return}t.layer.setStyle({color:'#fff',weight:BW()})}
+function draw1(t){if(t.hidden){t.layer.setStyle({color:'#8e8e93',opacity:MODE==='score'?t.hex?.1:t.sa?.35:0:0,weight:1});return}if(t.hex){const z=map.getZoom()>=12.5;t.layer.setStyle({color:z?EC():t.layer.options.fillColor,weight:z?.4:1.6});return}t.layer.setStyle({color:EC(),weight:BW()})}
 // hexagon borders only show when zoomed in; tract borders always
 const BW=()=>T===SA?(map&&map.getZoom()>=11?1.6:.9):T===TR?.4:map&&map.getZoom()>=12.5?.3:0;
 FACT.forEach(F=>$(F.w).addEventListener('input',()=>{$('o-'+F.k).textContent=$(F.w).value;draw()}));
@@ -899,7 +939,7 @@ let HTAB=false;
 const WKB=$('wk-list').parentNode,WKH=WKB.parentNode;
 function setMode(m){{const at=m==='drive'?$('dt-seat'):WKH;if(WKB.parentNode!==at)at.append(WKB)}HTAB=m==='homes'&&!!window.HOMES;if(m==='homes')m='score';MODE=m;document.body.className='m-'+m+(HTAB?' hs-tab':'');if(T.length)useSet();document.querySelectorAll('.tabs button').forEach(b=>{const on=b.dataset.mode===(HTAB?'homes':m);b.classList.toggle('on',on);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
   if(!T.length)return;
-  if(m==='schools'){map.removeLayer(group);zDraw();SP=sDraw();$('card').innerHTML=pinBox(null)+'<h3>Click any school zone</h3><div class="c">Select a zone or a school\'s name to see its score.</div>'}
+  if(m==='schools'){map.removeLayer(group);zDraw();SP=sDraw();$('card').innerHTML=pinBox(null)+'<h3>'+TAP+' any school zone</h3><div class="c">Select a zone or a school\'s name to see its score.</div>'}
   else{if(!map.hasLayer(group))group.addTo(map);sClear();zDraw();if(sel)card(sel);else $('card').innerHTML=pinBox(null)+CARD0}
   setView();draw();dtPaint();saveSoon();return m==='schools'?SP:Promise.resolve()}
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
@@ -944,7 +984,7 @@ function zoneZips(z){if(z._zp)return z._zp;const rings=z.parts?z.parts.map(p=>p.
     pts.forEach(([la,lo])=>{const t=tractAt(la,lo);if(t&&t.zp)t.zp.forEach((zp,i)=>W.set(zp,(W.get(zp)||0)+1/(i+1)))})}
   return z._zp=[...W].sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0])}
 const zoneHomes=(z,what)=>{const zp=zoneZips(z);return homes(zp,zp.length>1?`ZIP codes in this ${what}, the most-populated first. Each link opens the whole ZIP on that site, which can reach beyond the ${what}, so check a home's assigned schools.`:`Opens a search of this ZIP code on that site. The ZIP can reach beyond the ${what}, so check a home's assigned schools.`)};
-function sSelect(z,fit){if(sSel&&sSel._pg){sSel._pg.setStyle({color:'#fff',weight:1});if(sSel.el)sSel.el.classList.remove('on')}
+function sSelect(z,fit){if(sSel&&sSel._pg){sSel._pg.setStyle({color:EC(),weight:1});if(sSel.el)sSel.el.classList.remove('on')}
   sSel=z;saveSoon();sbSoon();z._pg.setStyle({color:'#ff9500',weight:4});z._pg.bringToFront();if(z.el)z.el.classList.add('on');
   if(fit)map.fitBounds(z._pg.getBounds(),FP(40,14));
   $('card').innerHTML=`${pinBox(null)}<button type="button" class="cx" aria-label="Deselect this area" title="Deselect (Esc)">✕</button><h3>${z.n}</h3><div class="c">${LVN[sLevel]} school · ${sLevel==='h'&&/^(Newton|Eastside|Alcovy) High/.test(z.n)?'2015–16':'2026–27'} attendance zone</div><div class="big">${z.s==null?'—':z.s}</div><div class="c">2025 CCRPI score (0–100)</div>${zoneHomes(z,'zone')}${dlBox('zone')}<div class="c" style="margin-top:8px">CCRPI is Georgia's school accountability score, combined here from the state's 2025 component scores (content mastery, progress, closing gaps, readiness${sLevel==='h'?', graduation':''}). Confirm the zone for any address with the district.</div>`;
@@ -987,7 +1027,7 @@ function sDraw(){sClear();if(MODE!=='schools')return Promise.resolve();const k=s
   const go=Z=>{if(MODE!=='schools'||sLevel!==k)return;sClear();const min=+$('smin').value,op=OP();
     sLayer=L.featureGroup();sLab=L.layerGroup();const shown=[];
     Z.forEach((z,i)=>{z._i=i;z.el=null;if(min>0&&(z.s==null||z.s<min))return;shown.push(z);
-      z._pg=L.polygon(zLL(z),{color:'#fff',weight:1,fillColor:sColor(z.s),fillOpacity:op}).addTo(sLayer);
+      z._pg=L.polygon(zLL(z),{color:EC(),weight:1,fillColor:sColor(z.s),fillOpacity:op}).addTo(sLayer);
       if(HOVER)z._pg.bindTooltip(`<b>${z.n}</b><br>${z.s==null?'no 2025 score':'2025 CCRPI '+z.s}`,{sticky:true});z._pg.on('click',e=>{if(dtTake(e))return;sSel===z?deselect():sSelect(z)});
       const m=L.marker([z.la,z.lo],{icon:L.divIcon({className:'',html:'<div class="hsl" title="Select this school">'+shortName(z.n)+(z.s==null?'':' · '+z.s)+'</div>',iconSize:[0,0]}),keyboard:false});
       m.on('add',()=>{z.el=m.getElement().firstChild;if(sSel===z)z.el.classList.add('on')});m.on('click',()=>sSelect(z));m.addTo(sLab)});
@@ -1002,7 +1042,7 @@ $('cmin').addEventListener('input',()=>{$('o-cmin').textContent=$('cmin').value;
 document.querySelectorAll('#slv button').forEach(b=>b.addEventListener('click',()=>{sLevel=b.dataset.k;document.querySelectorAll('#slv button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});lvClass();setView();sDraw()}));
 $('smin').addEventListener('input',()=>{$('o-smin').textContent=$('smin').value;sDraw()});
 $('op').addEventListener('input',()=>{if(sLayer)sLayer.eachLayer(l=>l.setStyle({fillOpacity:OP()}))});
-$('bg').addEventListener('change',()=>{if(map)setBG()});
+$('bg').addEventListener('change',bgChange);
 $('fl').addEventListener('change',()=>{if(map)setFlood()});
 $('rf').addEventListener('change',()=>{if(map)refShow()});
 $('sb').addEventListener('change',()=>{if(map)sbShow()});
@@ -1155,6 +1195,8 @@ function wake(){if(!READY)return;try{const D=L.Draggable._dragging;if(D)D.finish
   map.invalidateSize({animate:false,pan:false});
   map.eachLayer(l=>{if(!(l instanceof L.Canvas))return;if(l._redrawRequest){L.Util.cancelAnimFrame(l._redrawRequest);l._redrawRequest=null}l._update()})}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else{wake();setTimeout(wake,400)}});addEventListener('pageshow',e=>{if(e.persisted)wake()});
+{const m=$('more'),l=$('links'),set=o=>{l.classList.toggle('open',o);m.setAttribute('aria-expanded',o)};m.addEventListener('click',()=>set(!l.classList.contains('open')));
+  document.addEventListener('click',e=>{if(!e.target.closest('#more')&&!e.target.closest('#share'))set(false)},true);document.addEventListener('keydown',e=>{if(e.key==='Escape')set(false)})}
 const SHARE0=$('share').innerHTML;
 $('share').addEventListener('click',()=>{save();const url=location.href.replace(/([#&])me=[^&]*&?/,'$1').replace(/&$/,'').replace(/&sh=1(?=&|$)/,'')+'&sh=1';const done=()=>{$('share').textContent='Link copied';setTimeout(()=>$('share').innerHTML=SHARE0,2000)};
   if(navigator.clipboard)navigator.clipboard.writeText(url).then(done,()=>prompt('Copy this link:',url));else prompt('Copy this link:',url)});
@@ -1180,7 +1222,7 @@ const PHONE=matchMedia('(max-width:820px)'),SIDE=document.querySelector('.side')
 let SHEET='peek';
 document.documentElement.style.setProperty('--peek',PEEK+'px');
 const sheetH=()=>SIDE.getBoundingClientRect().height;
-const visFor=st=>st==='full'?sheetH():st==='half'?Math.round(APP.clientHeight*.5):PEEK;
+const visFor=st=>st==='full'?sheetH():st==='half'?Math.round(APP.clientHeight*.53):PEEK;
 // how much of the map the sheet covers beyond the peek strip (the map already stops above that)
 const sheetCover=st=>PHONE.matches?Math.max(0,visFor(st||(SHEET==='full'?'half':SHEET==='peek'?'half':SHEET))-PEEK):0;
 const FP=(p,z)=>PHONE.matches?{maxZoom:z,paddingTopLeft:[p/2,p/2],paddingBottomRight:[p/2,p/2+sheetCover('half')]}:{maxZoom:z,padding:[p,p]};

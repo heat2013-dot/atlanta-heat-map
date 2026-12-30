@@ -6,7 +6,7 @@ const LS={get(k,d){try{return JSON.parse(localStorage.getItem('ahm-fs-'+k))??d}c
 const API='https://zillow.realtyapi.io/search/bymapbounds',KEEP=10,on=()=>MODE==='score'&&HTAB,TYPES={singleFamily:'House',townhome:'Townhome',condo:'Condo',multiFamily:'Multi-family',manufactured:'Manufactured',land:'Land',lot:'Land'};
 LS.set('on',1);if(window.SYNC&&ST.homes==='1')SYNC.homesOnAgain();
 let KEY=LS.get('key',''),L0=LS.get('load',null),STAR=LS.get('star',{}),H=[],SEL=null,SHOWN=[],MORE=25,BUSY=false,left=LS.get('left',null),msg='',layer=L.layerGroup();
-map.createPane('homes').style.zIndex=460;const canvas=L.canvas({pane:'homes',padding:.3});
+map.createPane('homes').style.zIndex=610;
 
 // ---- panel
 const css=document.createElement('style');css.textContent=`
@@ -16,9 +16,14 @@ const css=document.createElement('style');css.textContent=`
 #hs-list .sc{font-weight:600;font-size:14px;color:var(--acc)}
 .hs-tag{display:inline-block;font-style:normal;font-size:11px;font-weight:600;border-radius:5px;padding:1px 5px;margin-left:5px;background:rgba(52,168,83,.16);color:#1f7a41}.hs-tag.gone{background:rgba(142,142,147,.25);color:var(--mute)}
 body:not(.hs-tab) #hs,body:not(.hs-tab) #hs-where,body.hs-tab #rankbox,body.hs-tab:not(.hs-edit) #mhbox,body.hs-tab #mhbox>.mhn,body.hs-tab #match{display:none}
-body.hs-tab #card:not(:has(button)){display:none}#hs .two select{max-width:92px}#hs-ctl>.group{margin-bottom:0}#hs-wt{margin:0 14px 8px;font-size:13px}#hs-lh{align-items:center}#hs-sort{max-width:150px}#hs-key{display:flex;gap:6px;padding:10px 0}#hs-key input{flex:1;min-width:0;border:0;border-radius:9px;background:var(--fill);color:var(--ink);font:inherit;font-size:13.5px;padding:7px 11px}
+body.hs-tab #card:not(:has(button)){display:none}#hs .two select{max-width:92px}#hs-ctl>.group{margin-bottom:0}#hs-lh{align-items:center}#hs-sort{max-width:150px}#hs-key{display:flex;gap:6px;padding:10px 0}#hs-key input{flex:1;min-width:0;border:0;border-radius:9px;background:var(--fill);color:var(--ink);font:inherit;font-size:13.5px;padding:7px 11px}
 #hs-load,#hs-area{width:100%;border:0;border-radius:10px;padding:9px;margin:10px 0;font-weight:600;background:var(--acc);color:#fff}#hs-load:disabled,#hs-area:disabled{opacity:.5}#hs-area:not([hidden])+#hs-load{margin-top:0;background:var(--fill);color:var(--acc)}
-.leaflet-homes-pane canvas{pointer-events:none!important}.hs-near,.hs-near *{cursor:pointer!important}
+#hs-main{display:flex;flex-direction:column}#hs-lh{order:3}#hs-list{order:4}#hs-ld{order:2}#hs-msg{order:2}#hs.calm:not(.open) #hs-ld{order:5}#hs.calm #hs-msg{order:6}#hs-main>p{order:7}
+#hs-where{margin-top:10px}.hs-sum{display:flex;align-items:center;gap:12px;background:var(--panel);border-radius:12px;padding:10px 14px;font-size:13.5px;line-height:1.35;margin:0 0 6px}.hs-sum>div{flex:1;min-width:0}.hs-sum .link{flex:none}#hs:not(.open) #hs-fg{display:none}#hs-lh{margin-top:12px}
+.hs-cl span{display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);border-radius:50%;background:#1d1d1f;color:#fff;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45);font:600 12px/1 -apple-system,system-ui,sans-serif;box-sizing:border-box}.hs-cl.top span,.hs-pin.top span{background:#15803d;color:#fff;border-color:#fff}
+.hs-sch{margin:0 0 12px}.hs-sch>div{background:rgba(120,120,128,.12);border-radius:10px;padding:8px 9px;min-width:0}.hs-sch b{display:block;font-size:18px}.hs-sch small{display:block;font-size:11px;color:var(--mute);line-height:1.25;overflow-wrap:anywhere}.hero .hs-cm{margin-left:auto;text-align:right}.hero .hs-cm b{display:block;font-size:17px;font-weight:600;color:var(--ink);letter-spacing:0}
+.hs-act{display:flex;gap:8px;margin:0 0 12px}.hs-act .hs-go{flex:1;margin:0}.card .hs-act .save{flex:none;width:auto;margin:0;padding:8px 16px}@media (max-width:820px){.hero:has(+.hs-sch){margin:6px 0 9px}.hero:has(+.hs-sch) b{font-size:38px}.hero .hs-cm b{font-size:17px!important}.hs-sch{margin:0 0 10px}.hs-sch>div{padding:6px 9px}}
+.card details .why{margin:8px 0 0}.card details .why>b{display:none}.hs-key10{display:flex;align-items:center;gap:6px;margin:0 14px 2px;order:3;font-size:12px;color:var(--mute)}.hs-key10 i{width:10px;height:10px;border-radius:50%;background:#15803d;border:1.5px solid #fff;box-shadow:0 0 0 .5px var(--line)}
 .hs-pin span{display:inline-block;transform:translate(-50%,-50%);background:#fff;color:#1d1d1f;font:600 11.5px/1 -apple-system,system-ui,sans-serif;padding:5px 7px;border-radius:999px;border:2px solid var(--c,#8e8e93);box-shadow:0 1px 4px rgba(0,0,0,.35);white-space:nowrap}
 .hs-pin.on span{background:#1d1d1f;color:#fff}.hs-pin{z-index:1}.hs-pin.on{z-index:9999!important}
 .hs-facts{font-size:14px;margin:4px 0 0}.hs-go{display:block;text-align:center;border-radius:10px;padding:9px;font-weight:600;font-size:14px;background:var(--acc);color:#fff;text-decoration:none;margin:0 0 8px}
@@ -29,22 +34,22 @@ const num=n=>n.toLocaleString(),ac=v=>v===.25?'¼ acre':v===.5?'½ acre':v===.75
 const FD=[['beds','Bedrooms',[1,2,3,4,5,6],[1,2,3,4,5,6],h=>h.b,String],['baths','Bathrooms',[1,2,3,4,5],null,h=>h.ba,String],['sf','Square feet',[750,1000,1250,1500,1750,2000,2500,3000,3500,4000,5000],[1000,1250,1500,1750,2000,2500,3000,3500,4000,5000,7500],h=>h.sf,num],
   ['ac','Lot size',[.1,.25,.5,.75,1,2,5,10],[.25,.5,.75,1,2,5,10],h=>h.ac,ac],['yr','Year built',[1950,1960,1970,1980,1990,2000,2010,2015,2020,2025],null,h=>h.y,String]];
 const opt=(v,t)=>`<option value="${v}">${t}</option>`,box=document.createElement('div');box.id='hs';
-box.innerHTML=`<div id="hs-where"><h2 class="hrow"><span>Areas</span><button type="button" class="link" id="hs-edit" aria-expanded="false" aria-controls="mhbox">Change</button></h2><div class="hint" id="hs-wt"></div></div>
+box.innerHTML=`<div id="hs-where"><div class="hs-sum"><div id="hs-wt"></div><button type="button" class="link" id="hs-edit" aria-expanded="false" aria-controls="mhbox">Change</button></div></div>
 <div id="hs-main"><form id="hs-key"><input id="hs-k" type="password" placeholder="Paste your RealtyAPI key" aria-label="RealtyAPI key" autocomplete="off"><button class="primary">Save</button></form>
-<div id="hs-ctl"><h2 class="hrow"><span>Home</span><button type="button" class="link" id="hs-clear" hidden>Clear</button></h2><div class="group">
+<div id="hs-ctl"><div class="hs-sum"><div id="hs-ft"></div><button type="button" class="link" id="hs-clear" hidden>Clear</button><button type="button" class="link" id="hs-fo" aria-expanded="false" aria-controls="hs-fg">Change</button></div><div class="group" id="hs-fg">
 ${FD.map(([k,n,lo,hi,,f])=>`<div class="sel"><label for="hs-${k}">${n}</label>${hi?`<span class="two"><select id="hs-${k}" aria-label="${n}, at least">${opt('','no min')}${lo.map(v=>opt(v,f(v)+(k==='beds'?'+':''))).join('')}</select><select id="hs-${k}x" aria-label="${n}, at most">${opt('','no max')}${hi.map(v=>opt(v,f(v))).join('')}</select></span>`:`<select id="hs-${k}">${opt('','any')}${lo.map(v=>opt(v,k==='yr'?v+' or newer':v+'+')).join('')}</select>`}</div>`).join('')}
-<div class="sel"><label for="hs-type">Type</label><select id="hs-type">${opt('','any')}${opt('singleFamily','houses')}${opt('townhome','townhomes')}${opt('condo','condos')}</select></div></div>
-<button type="button" id="hs-area">Load homes in matching areas</button><button type="button" id="hs-load">Load homes in this view</button></div>
+<div class="sel"><label for="hs-type">Type</label><select id="hs-type">${opt('','any')}${opt('singleFamily','houses')}${opt('townhome','townhomes')}${opt('condo','condos')}</select></div></div></div>
+<div id="hs-ld"><button type="button" id="hs-area">Load homes in matching areas</button><button type="button" id="hs-load">Load homes in this view</button></div>
 <div class="hint" id="hs-msg" style="margin:6px 14px 0" aria-live="polite"></div>
-<h2 class="hrow" id="hs-lh"><span>Homes for sale <span id="hs-n"></span></span><select id="hs-sort" aria-label="Sort homes by">${opt('fit','Best score')}${opt('new','Newest')}${opt('price','Lowest price')}${opt('value','Best $/sq ft for its area')}${opt('sf','Largest')}${opt('ac','Biggest lot')}${opt('star','Saved homes only')}</select></h2><ol id="hs-list"></ol>
+<h2 class="hrow" id="hs-lh"><span>Homes for sale <span id="hs-n"></span></span><select id="hs-sort" aria-label="Sort homes by">${opt('fit','Best score')}${opt('new','Newest')}${opt('price','Lowest price')}${opt('value','Best $/sq ft for its area')}${opt('sf','Largest')}${opt('ac','Biggest lot')}${opt('star','Saved homes only')}</select></h2><div class="hs-key10" id="hs-k10"><i></i>Green on the map: the first ten in this list</div><ol id="hs-list"></ol>
 <p class="hint" style="margin:14px 14px 0"><button type="button" class="link" id="hs-off">Turn off homes for sale</button></p></div>`;
-$('mhbox').before(box.firstChild);$('mhbox').after(box);
+$('mhbox').before(box.firstChild);$('mhbox').after(box);let FOPEN=!L0;$('hs-fo').addEventListener('click',()=>{FOPEN=!FOPEN;ui()});
 const tab=document.createElement('button');tab.dataset.mode='homes';tab.setAttribute('role','tab');tab.setAttribute('aria-selected','false');tab.tabIndex=-1;tab.textContent='Homes';
 {const n=document.querySelector('.tabs [data-mode=score]');n.textContent='Areas';n.after(tab)}
 tab.addEventListener('click',()=>{setMode('homes');if(PHONE.matches&&SHEET==='peek')setSheet('half')});
 $('hs-edit').addEventListener('click',()=>{document.body.classList.toggle('hs-edit');ui()});
 // the price limit is one setting shown in both tabs: with the home's own filters here, with the must-haves in Areas
-const priceRow=$('pr'),mhG=priceRow.parentNode,seat=()=>{const g=on()?box.querySelector('.group'):mhG;if(priceRow.parentNode!==g)g.prepend(priceRow)};
+const priceRow=$('pr'),mhG=priceRow.parentNode,seat=()=>{const g=on()?$('hs-fg'):mhG;if(priceRow.parentNode!==g)g.prepend(priceRow)};
 // ---- filters. They go to the service too, so a tighter search uses fewer requests; a looser one needs a new load
 const FK=FD.flatMap(d=>d[3]?[d[0],d[0]+'x']:[d[0]]).concat('type'),F=LS.get('f',{}),flt=()=>Object.fromEntries(FK.map(k=>[k,$('hs-'+k).value]));
 FK.concat('sort').forEach(k=>{const e=$('hs-'+k);e.value=F[k]&&[...e.options].some(o=>o.value===F[k])?F[k]:e.options[0].value;e.addEventListener('change',()=>{
@@ -179,11 +184,16 @@ function pick(){const so=$('hs-sort').value;
   if(so==='star'){const M=new Map(H.map(h=>[String(h.id),h]));return Object.entries(STAR).map(([id,h])=>M.get(id)||{...h,gone:!!(L0&&L0.full&&!L0.range&&fits(h,L0.flt||{})&&L0.at>h.at&&(L0.b?inB(h,L0.b):L0.homes.length&&LA&&LA.keep(h)))})}
   const f=flt(),M=musts(),R=H.filter(h=>fits(h,f)&&M.every(m=>m.ok(h)));
   return R.sort(so==='price'?(a,b)=>a.$-b.$:so==='new'?(a,b)=>age(a)-age(b):so==='value'?(a,b)=>(a.vs??9)-(b.vs??9):so==='sf'?(a,b)=>(b.sf||0)-(a.sf||0):so==='ac'?(a,b)=>(b.ac||0)-(a.ac||0):(a,b)=>(b.s??-1)-(a.s??-1))}
+// the home filters in one line: "Under $900k · 4+ bd · 2+ ba · Houses"
+function filterText(){const f=flt(),r=(a,b,u)=>a&&b?(+a===+b?a:a+'–'+b)+u:a?a+'+'+u:b?'up to '+b+u:'',n=v=>v&&num(+v),p=prTxt(),A=[p?p[0].toUpperCase()+p.slice(1):'Any price',r(f.beds,f.bedsx,' bd'),f.baths&&f.baths+'+ ba',r(n(f.sf),n(f.sfx),' sq ft'),
+    f.ac||f.acx?(f.ac&&f.acx?ac(+f.ac)+' to '+ac(+f.acx):f.ac?ac(+f.ac)+'+':'up to '+ac(+f.acx)):'',f.yr&&'built '+f.yr+'+',{singleFamily:'houses',townhome:'townhomes',condo:'condos'}[f.type]].filter(Boolean);return A.length>1||p?A.join(' · '):'Any price, size and type'}
 const ago=(v,u)=>Math.round(v)+' '+u+(Math.round(v)===1?'':'s')+' ago';
 // days between automatic refreshes: daily for a small search, less often for a big one, to stay near 150 requests a month
 const every=()=>Math.max(20/24,(L0&&L0.cost||1)/5);
-function ui(){low();if(msg===NONE&&T.some(t=>!t.hidden))msg='';{const o=document.body.classList.contains('hs-edit');$('hs-edit').textContent=o?'Done':'Change';$('hs-edit').setAttribute('aria-expanded',o)}$('hs-key').hidden=!!KEY;$('hs-ctl').hidden=!KEY;const any=musts().length>0,nA=any&&T.length&&MODE==='score'?T.filter(t=>!t.hidden).length:0;
-  seat();$('hs-clear').hidden=!FK.some(k=>$('hs-'+k).value)&&!range();{const o=i=>{const e=$(i);return e.value?e.options[e.selectedIndex].text:''};
+function ui(){low();if(msg===NONE&&T.some(t=>!t.hidden))msg='';{const o=document.body.classList.contains('hs-edit');$('hs-edit').textContent=o?'Done':'Change';$('hs-edit').setAttribute('aria-expanded',o)}$('hs-key').hidden=!!KEY;$('hs-ctl').hidden=$('hs-ld').hidden=!KEY;const any=musts().length>0,nA=any&&T.length&&MODE==='score'?T.filter(t=>!t.hidden).length:0;
+  seat();$('hs-fo').textContent=FOPEN?'Done':'Change';$('hs-fo').setAttribute('aria-expanded',FOPEN);$('hs-ft').textContent=filterText();$('hs-clear').hidden=!FOPEN||!FK.some(k=>$('hs-'+k).value)&&!range();
+  // once homes are loaded and nothing needs attention, the list comes first and the loading buttons go below it
+  box.classList.toggle('open',FOPEN);box.classList.toggle('calm',!!(KEY&&L0&&!msg&&!BUSY&&(PEND||WORK.places.length&&!WORK.ready||covered())));{const o=i=>{const e=$(i);return e.value?e.options[e.selectedIndex].text:''};
     const w=[prTxt(),o('mh-sch')&&'schools '+o('mh-sch'),o('mh-cr')&&'crime '+o('mh-cr'),cmNow()&&'commute '+o('mh-cm'),ctyL().join(', ')+(ctyL().length>1?' counties':ctyL().length?' County':''),+$('minscore').value&&'score '+$('minscore').value+'+'].filter(Boolean).join(', ');
     $('hs-wt').textContent=any?`${nA?nA.toLocaleString()+' area'+(nA===1?'':'s')+' match':'No areas match'}${w?': '+w:''}.`:'Anywhere in the metro. Tap Change to set schools, crime, commute or county.'}
   $('hs-area').hidden=!any;$('hs-area').disabled=$('hs-load').disabled=!!BUSY;$('hs-load').textContent=BUSY?BUSY===true?'Loading…':BUSY:'Load homes in this view';$('hs-area').textContent=nA===1?'Load homes in the matching area':`Load homes in ${nA?'all '+nA.toLocaleString():'the'} matching areas`;
@@ -193,31 +203,37 @@ function ui(){low();if(msg===NONE&&T.some(t=>!t.hidden))msg='';{const o=document
 function render(){if(!on()){SEL=null;if(map.hasLayer(layer))map.removeLayer(layer);return}if(!map.hasLayer(layer))layer.addTo(map);
   if(H.length&&SA)scoreAll();SHOWN=pick();$('hs-n').textContent=H.length||SHOWN.length?'('+SHOWN.length+($('hs-sort').value==='star'?' saved':H.length!==SHOWN.length?' of '+H.length:'')+')':'';
   $('hs-list').innerHTML=SHOWN.slice(0,MORE).map(h=>`<li data-h="${esc(String(h.id))}" tabindex="0" role="button" class="${SEL===String(h.id)?'sel':''}"><div class="nm"><b>${full$(h.$)}${tags(h)}</b><span>${esc(facts(h))}</span><span>${esc(h.a||'Address not shown')}, ${esc(h.city||h.c||'')}</span></div><div class="sc">${h.s==null?'—':Math.round(h.s)}</div></li>`).join('')+(SHOWN.length>MORE?`<li data-more="1" role="button" tabindex="0"><div class="nm"><span>Show more</span></div></li>`:!SHOWN.length&&(L0||$('hs-sort').value==='star')?`<li><div class="nm"><span>${SAX?'Your homes are saved, but the map data did not finish loading. Check your connection, then reload the page.':PEND?'Loading your homes…':$('hs-sort').value==='star'?'No saved homes yet. Open a home and tap ☆ to save it.':H.length?'No homes pass your limits.':'No homes for sale found there with these limits.'}</span></div></li>`:'');
-  pins();if(SEL&&!sel){const h=find(SEL);if(h)homeCard(h);else SEL=null}}
+  $('hs-k10').hidden=SHOWN.length<11;pins();if(SEL&&!sel){const h=find(SEL);if(h)homeCard(h);else SEL=null}}
 const find=id=>SHOWN.find(h=>String(h.id)===id)||H.find(h=>String(h.id)===id);
-let DOTS=[]; // homes drawn as dots now
-function pins(){layer.clearLayers();DOTS=[];if(!on())return;const b=map.getBounds().pad(.05),V=SHOWN.filter(h=>!h.gone&&b.contains([h.la,h.lo])),big=V.length<=70||map.getZoom()>=15;
-  V.forEach(h=>{const col=stepC(h.s==null?null:Math.round(h.s),SBR)||'#8e8e93',on=SEL===String(h.id),go=e=>{L.DomEvent.stop(e);if(!dtTake(e))open(String(h.id))};
-    (big||on?L.marker([h.la,h.lo],{pane:'homes',icon:L.divIcon({className:'hs-pin'+(on?' on':''),html:`<span style="--c:${col}">${k$(h.$)}</span>`,iconSize:[0,0]}),title:h.a||'',riseOnHover:true,zIndexOffset:on?1000:0})
-      .on('click',go):(DOTS.push(h),L.circleMarker([h.la,h.lo],{pane:'homes',renderer:canvas,interactive:false,radius:5,weight:1.5,color:'#fff',fillColor:'#1d1d1f',fillOpacity:.9}))).addTo(layer)})}
-// The dots share one canvas over the whole map. It lets clicks through so areas stay clickable; a click close to a dot is caught here first
-{const C=map.getContainer(),hit=(e,r)=>{if(!DOTS.length||!e.target.closest('.leaflet-map-pane')&&e.target!==C||e.target.closest('.hs-pin,.leaflet-popup'))return null;const R=C.getBoundingClientRect(),x=e.clientX-R.x,y=e.clientY-R.y;let b=null,d=r*r;
-    for(const h of DOTS){const q=map.latLngToContainerPoint([h.la,h.lo]),v=(q.x-x)**2+(q.y-y)**2;if(v<d){d=v;b=h}}return b};
-  C.addEventListener('click',e=>{if(DRV.pick||map.dragging.moved())return;const h=hit(e,PHONE.matches?14:8);if(h){e.stopPropagation();e.preventDefault();open(String(h.id))}},true);
-  let last=0;C.addEventListener('mousemove',e=>{if(e.buttons||e.timeStamp-last<40)return;last=e.timeStamp;C.classList.toggle('hs-near',!DRV.pick&&!!hit(e,8))})}
+// Homes close together on screen share a bubble with a count. The first ten in the list are green, and so is any bubble holding one.
+let CL=[],clFor=null,clZ=0;
+function clusters(){const z=map.getZoom();if(clFor===SHOWN&&clZ===z)return CL;clFor=SHOWN;clZ=z;CL=[];const D=z>=15?0:PHONE.matches?46:52,G=new Map(),key=(x,y)=>x+','+y;
+  SHOWN.forEach((h,i)=>{if(h.gone)return;const p=map.project([h.la,h.lo],z),gx=D?Math.floor(p.x/D):0,gy=D?Math.floor(p.y/D):0;let best=null,d=D*D;
+    if(D)for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const c of G.get(key(gx+a,gy+b))||[]){const v=(c.p.x-p.x)**2+(c.p.y-p.y)**2;if(v<d){d=v;best=c}}
+    if(best){best.H.push(h);if(i<10)best.top=true;return}
+    const c={p,H:[h],top:i<10};CL.push(c);if(D){const k=key(gx,gy);G.has(k)?G.get(k).push(c):G.set(k,[c])}});return CL}
+function pins(){layer.clearLayers();if(!on())return;const b=map.getBounds().pad(.05);
+  const pill=(h,top)=>{const sel=SEL===String(h.id),col=stepC(h.s==null?null:Math.round(h.s),SBR)||'#8e8e93';L.marker([h.la,h.lo],{pane:'homes',icon:L.divIcon({className:'hs-pin'+(top?' top':'')+(sel?' on':''),html:`<span style="--c:${col}">${k$(h.$)}</span>`,iconSize:[0,0]}),title:h.a||'',riseOnHover:true,zIndexOffset:sel?1000:top?500:0})
+    .on('click',e=>{L.DomEvent.stop(e);if(!dtTake(e))open(String(h.id))}).addTo(layer)};
+  clusters().forEach(c=>{const rest=c.H.filter(h=>SEL!==String(h.id));if(rest.length<c.H.length){const h=find(SEL);if(h&&b.contains([h.la,h.lo]))pill(h,c.top)}if(!rest.length)return;
+    if(rest.length===1){if(b.contains([rest[0].la,rest[0].lo]))pill(rest[0],c.top);return}
+    const n=rest.length,at=[rest.reduce((a,h)=>a+h.la,0)/n,rest.reduce((a,h)=>a+h.lo,0)/n];if(!b.contains(at))return;const w=n<10?28:n<100?33:40;
+    L.marker(at,{pane:'homes',icon:L.divIcon({className:'hs-cl'+(c.top?' top':''),html:`<span style="width:${w}px;height:${w}px">${num(n)}</span>`,iconSize:[0,0]}),title:n+' homes'+(c.top?', including some of your top ten':''),zIndexOffset:c.top?500:0})
+      .on('click',e=>{L.DomEvent.stop(e);if(dtTake(e))return;const B=L.latLngBounds(rest.map(h=>[h.la,h.lo])),z=map.getBoundsZoom(B.pad(.15));map.setView(B.getCenter(),Math.min(17,Math.max(z,map.getZoom()+1)))}).addTo(layer)})}
 map.on('moveend',()=>{if(on()&&H.length)pins()});
 function open(id,fly){const h=find(id);if(!h)return;act();SEL=id;sel=null;draw();if(fly)map.setView([h.la,h.lo],Math.max(14,map.getZoom()));$('card').scrollTop=0}
-function homeCard(h){const star=!!STAR[h.id],row=(a,b)=>b==null||b===''?'':`<div class="hs-row"><span>${a}</span><b>${b}</b></div>`,sc=k=>(h.z&&h.z[k]||[]).map(x=>esc(shortName(x[0]))+' '+(x[1]??'—')).join('<br>'),miss=musts().filter(m=>!m.ok(h));
+function homeCard(h){const star=!!STAR[h.id],row=(a,b)=>b==null||b===''?'':`<div class="hs-row"><span>${a}</span><b>${b}</b></div>`,miss=musts().filter(m=>!m.ok(h));
   const ask=h.ze?h.$/h.ze-1:null,cw=h.cmp&&h.cmp.map(m=>m==null?'2+ hours':m+' min').join(' + ');
   $('card').hidden=false;$('card').innerHTML=`<button type="button" class="cx" aria-label="Close this home" title="Close (Esc)">✕</button><h3>${full$(h.$)}${tags(h)}</h3><div class="hs-facts">${esc(facts(h))}</div><div class="c">${esc(h.a||'Address not shown')}, ${esc(h.city||'')} ${esc(h.zipc||'')}</div>
-  <div class="hero"><i style="background:${stepC(h.s==null?null:Math.round(h.s),SBR)||'#8e8e93'}"></i><b>${h.s==null?'—':Math.round(h.s)}</b><span>score at this address,<br>using its own price</span></div>
-  <a class="hs-go" href="https://www.zillow.com/homedetails/${encodeURIComponent(h.id)}_zpid/" target="_blank" rel="noopener">See photos on Zillow ↗</a><button type="button" class="save${star?' on':''}" id="hs-star" aria-pressed="${star}">${star?'★ Saved':'☆ Save this home'}</button>
-  ${miss.length?`<div class="miss"><b>Misses ${miss.length===1?'a must-have':miss.length+' must-haves'}</b>${miss.map(m=>`<div>${m.n==='price'?'price is '+full$(h.$):m.why(h)}</div>`).join('')}</div>`:''}${whyBox(h)}
+  <div class="hero"><i style="background:${stepC(h.s==null?null:Math.round(h.s),SBR)||'#8e8e93'}"></i><b>${h.s==null?'—':Math.round(h.s)}</b><span>score at<br>this address</span>${cw?`<span class="hs-cm"><b>${cw}</b>${WORK.peak?'rush-hour':'off-peak'} commute</span>`:''}</div>
+  <div class="vert hs-sch">${[['e','Elementary'],['m','Middle'],['h','High']].map(([k,n])=>{const z=h.z&&h.z[k]||[];return `<div><span>${n}</span><b>${z.length?z.map(x=>x[1]??'—').join(' / '):'—'}</b><small>${z.map(x=>esc(shortName(x[0]))).join('<br>')||'no zone data'}</small></div>`}).join('')}</div>
+  <div class="hs-act"><a class="hs-go" href="https://www.zillow.com/homedetails/${encodeURIComponent(h.id)}_zpid/" target="_blank" rel="noopener">Photos on Zillow ↗</a><button type="button" class="save${star?' on':''}" id="hs-star" aria-pressed="${star}" aria-label="Save this home">${star?'★ Saved':'☆ Save'}</button></div>
+  ${miss.length?`<div class="miss"><b>Misses ${miss.length===1?'a must-have':miss.length+' must-haves'}</b>${miss.map(m=>`<div>${m.n==='price'?'price is '+full$(h.$):m.why(h)}</div>`).join('')}</div>`:''}${sec('hwhy',h.s==null?'':'What makes up the '+Math.round(h.s),whyBox(h))}
   ${row('Price per sq ft',h.sf?full$(h.$/h.sf)+(h.vs==null?'':`<br>${Math.abs(h.vs)<.02?'about the same as':Math.round(Math.abs(h.vs)*100)+'% '+(h.vs<0?'below':'above')} ${h.vn} similar listings nearby`):null)}
   ${row('Zestimate',h.ze?full$(h.ze)+(Math.abs(ask)<.005?'':`<br>asking ${Math.abs(ask*100).toFixed(1)}% ${ask<0?'below':'above'}`):null)}${row('Property tax estimate',h.txr?'about '+full$(Math.round(taxOn(h,h.$)/50)*50)+' a year':null)}
-  ${row('Commute ('+(WORK.peak?'rush hour':'off-peak')+')',cw)}${row('Elementary',sc('e'))}${row('Middle',sc('m'))}${row('High',sc('h'))}${row('Crime per 1,000',h.cr==null?null:h.cr.toFixed(1))}${row('FEMA flood zone','<span id="hs-fl">checking…</span>')}
+  ${row('Crime per 1,000',h.cr==null?null:h.cr.toFixed(1))}${row('FEMA flood zone','<span id="hs-fl">checking…</span>')}
   ${row('Listed',age(h)==null?null:age(h)===0?'today':age(h)+' day'+(age(h)===1?'':'s')+' ago')}${row('Last price change',h.ch?(h.ch<0?'−':'+')+full$(Math.abs(h.ch)):null)}${row('Built',h.y?h.y+(h.nc?' (new construction)':''):null)}${row('Lot',h.ac?h.ac<.995?h.ac.toFixed(2)+' acres':h.ac.toFixed(1)+' acres':null)}${row('Type',TYPES[h.k]||null)}
-  <p class="hint" style="margin:8px 0 0">Tax is before local exemptions. Confirm schools with the district and the flood zone with your lender.</p>`;flood(h)}
+  <p class="hint" style="margin:8px 0 0">The score uses this home's own price. Tax is before local exemptions. Confirm schools with the district and the flood zone with your lender.</p>`;flood(h)}
 const FL=new Map();
 async function flood(h){const id=String(h.id);if(!FL.has(id))FL.set(id,fetch('https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query?'+new URLSearchParams({geometry:h.lo+','+h.la,geometryType:'esriGeometryPoint',inSR:4326,spatialRel:'esriSpatialRelIntersects',outFields:'FLD_ZONE,ZONE_SUBTY',returnGeometry:false,f:'json'})).then(r=>r.json()).then(d=>{
     if(!d.features)throw 0;const a=d.features.map(f=>f.attributes),hi=a.find(x=>/^[AV]/.test(x.FLD_ZONE));if(!a.length)return 'not mapped';return hi?`<b style="color:#d8632b">High risk (${esc(hi.FLD_ZONE)})</b>`:a.some(x=>/0\.2 PCT/i.test(x.ZONE_SUBTY||''))?'Moderate risk':a.some(x=>x.FLD_ZONE==='D')?'undetermined':'Low risk'}).catch(()=>{FL.delete(id);return 'unavailable right now'}));
