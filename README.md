@@ -108,3 +108,9 @@ python3 scripts/update_feeders.py   # after update_zones.py
 The sliders, must-haves and work addresses are remembered in the browser for everyone (`MEM` in `index.html`, stored as `ahm-set`). They win over settings in an old bookmark. A link from **Copy link** (it carries `sh=1`) shows its own settings instead, and isn't remembered until the person changes something.
 
 Phones drop background pages from memory, so finished work is kept in the browser's Cache storage (`stash` in `index.html`): commute grids per work address, and the figures each loaded home takes from its hexagon. Raise `GRID_V` when `roads.bin.gz` is rebuilt.
+
+## Private sign-in
+
+`sync.js` (page) and `api/sync.mjs` (Vercel function) keep one owner's settings, work location, shortlist, homes and RealtyAPI key the same on all their devices. Everything is encrypted on the device with a key made from the password, so the server and database only hold unreadable text. The first password entered claims the site.
+
+It needs an Upstash Redis database (free plan) connected to the Vercel project under Storage, which adds the `…KV_REST_API_URL` and `…KV_REST_API_TOKEN` settings, then a redeploy. Until then the sign-in box says it isn't set up. A forgotten password can't be recovered: empty the database, sign out on every device, and choose a new one.

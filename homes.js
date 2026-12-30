@@ -4,7 +4,7 @@
 (()=>{
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem('ahm-fs-'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('ahm-fs-'+k,JSON.stringify(v));return true}catch(e){return false}}};
 const API='https://zillow.realtyapi.io/search/bymapbounds',KEEP=10,on=()=>MODE==='score'&&HTAB,TYPES={singleFamily:'House',townhome:'Townhome',condo:'Condo',multiFamily:'Multi-family',manufactured:'Manufactured',land:'Land',lot:'Land'};
-LS.set('on',1);
+LS.set('on',1);if(window.SYNC&&ST.homes==='1')SYNC.homesOnAgain();
 let KEY=LS.get('key',''),L0=LS.get('load',null),STAR=LS.get('star',{}),H=[],SEL=null,SHOWN=[],MORE=25,BUSY=false,left=LS.get('left',null),msg='',layer=L.layerGroup();
 map.createPane('homes').style.zIndex=460;const canvas=L.canvas({pane:'homes',padding:.3});
 
@@ -128,7 +128,7 @@ const range=()=>{const a=+$('mh-pmin').value,b=+$('mh-pmax').value;return [a&&'m
 $('hs-load').addEventListener('click',()=>{const b=map.getBounds();load(viewOf([b.getSouth(),b.getWest(),b.getNorth(),b.getEast()].map(v=>+v.toFixed(5))),range())});
 $('hs-key').addEventListener('submit',e=>{e.preventDefault();KEY=$('hs-k').value.trim();$('hs-k').value='';LS.set('key',KEY);msg='';ui()});
 $('hs-off').addEventListener('click',async()=>{if(!confirm('Turn off homes for sale and erase your key, listings and saved homes from this browser?'))return;
-  L0=null;SEL=null;await Promise.race([stash.drop('homes-'),new Promise(r=>setTimeout(r,1500))]);try{sessionStorage.removeItem('ahm-open')}catch(e){}Object.keys(localStorage).filter(k=>k.startsWith('ahm-fs-')).forEach(k=>localStorage.removeItem(k));location.hash='';location.reload()});
+  if(window.SYNC)SYNC.homesOff();L0=null;SEL=null;await Promise.race([stash.drop('homes-'),new Promise(r=>setTimeout(r,1500))]);try{sessionStorage.removeItem('ahm-open')}catch(e){}Object.keys(localStorage).filter(k=>k.startsWith('ahm-fs-')).forEach(k=>localStorage.removeItem(k));location.hash='';location.reload()});
 
 // ---- each home scored like an area, but at its exact spot and with its own price
 let RK={},rkFor=null;
@@ -228,8 +228,8 @@ $('card').addEventListener('click',e=>{if(!e.target.closest('#hs-star')||!SEL)re
 // after a reload, open the home that was open before
 let OPEN=null;try{OPEN=sessionStorage.getItem('ahm-open')}catch(e){}
 {const keepOpen=()=>{try{SEL?sessionStorage.setItem('ahm-open',SEL):sessionStorage.removeItem('ahm-open')}catch(e){}};addEventListener('pagehide',keepOpen);document.addEventListener('visibilitychange',()=>{if(document.hidden)keepOpen()})}
-window.HOMES={redraw(){if(sel)SEL=null;ui();render()},close(){if(!SEL)return false;SEL=null;$('card').innerHTML=pinBox(null)+CARD0;render();sbSoon();return true},opened:()=>SEL?find(SEL):null,_t:()=>({H,SHOWN,left,L0,areasOf})};
+window.HOMES={redraw(){if(sel)SEL=null;ui();render()},close(){if(!SEL)return false;SEL=null;$('card').innerHTML=pinBox(null)+CARD0;render();sbSoon();return true},opened:()=>SEL?find(SEL):null,busy:()=>!!BUSY,_t:()=>({H,SHOWN,left,L0,areasOf})};
 // a set-up link can carry the home filters too: hs=beds:4,baths:2,type:singleFamily
 if(ST.hs){const S=Object.fromEntries(ST.hs.split(',').map(x=>x.split(':')));FK.forEach(k=>{const e=$('hs-'+k),v=S[k]||'';e.value=[...e.options].some(o=>o.value===v)?v:''});FK.forEach(k=>F[k]=$('hs-'+k).value);LS.set('f',F)}
-if(ST.tab==='homes'||ST.homes==='1')setMode('homes');ui();const reopen=()=>{if(OPEN&&HTAB&&!sel&&!SEL&&find(OPEN)){const id=OPEN;OPEN=null;open(id)}};const ready=setInterval(async()=>{if(!SA)return;clearInterval(ready);if(L0){const b=build();const soonOpen=setInterval(()=>{if(H.length){clearInterval(soonOpen);reopen()}},100);await b;clearInterval(soonOpen);ui();render();low();reopen();const w=L0.ids?LA:L0.b&&viewOf(L0.b);if(w&&KEY&&Date.now()-L0.at>every()*864e5&&(left==null||left-(L0.cost||1)>50))load(w,L0.range,true,L0.flt||{})}},200);
+if(ST.tab==='homes'||ST.homes==='1')setMode('homes');ui();const reopen=()=>{if(OPEN&&HTAB&&!sel&&!SEL&&find(OPEN)){const id=OPEN;OPEN=null;open(id)}};const ready=setInterval(async()=>{if(!SA)return;clearInterval(ready);if(L0){const b=build();const soonOpen=setInterval(()=>{if(H.length){clearInterval(soonOpen);reopen()}},100);await b;clearInterval(soonOpen);ui();render();low();reopen();if(window.SYNC)await SYNC.first;const w=L0.ids?LA:L0.b&&viewOf(L0.b);if(w&&KEY&&Date.now()-L0.at>every()*864e5&&(left==null||left-(L0.cost||1)>50))load(w,L0.range,true,L0.flt||{})}},200);
 })();
