@@ -28,7 +28,7 @@ body.hs-tab #card:not(:has(button)){display:none}#hs .two select{max-width:92px}
 .hs-pin.on span{background:#1d1d1f;color:#fff}.hs-pin{z-index:1}.hs-pin.on{z-index:9999!important}
 .hs-facts{font-size:14px;margin:4px 0 0}.hs-go{display:block;text-align:center;border-radius:10px;padding:9px;font-weight:600;font-size:14px;background:var(--acc);color:#fff;text-decoration:none;margin:0 0 8px}
 .hs-row{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:5px 0;border-top:.5px solid var(--line)}.hs-row span{color:var(--mute)}.hs-row b{font-weight:600;text-align:right}
-@media (prefers-color-scheme:dark){.hs-tag{color:#6fdc93}}@media (max-width:820px){#hs-key input{font-size:16px}}`;document.head.appendChild(css);
+.dark .hs-tag{color:#6fdc93}@media (max-width:820px){#hs-key input{font-size:16px}}`;document.head.appendChild(css);
 // what the home itself must have: [key, label, smallest choices, largest choices, value, how to show a choice]
 const num=n=>n.toLocaleString(),ac=v=>v===.25?'¼ acre':v===.5?'½ acre':v===.75?'¾ acre':v+(v===1?' acre':' acres');
 const FD=[['beds','Bedrooms',[1,2,3,4,5,6],[1,2,3,4,5,6],h=>h.b,String],['baths','Bathrooms',[1,2,3,4,5],null,h=>h.ba,String],['sf','Square feet',[750,1000,1250,1500,1750,2000,2500,3000,3500,4000,5000],[1000,1250,1500,1750,2000,2500,3000,3500,4000,5000,7500],h=>h.sf,num],
