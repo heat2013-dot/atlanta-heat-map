@@ -301,7 +301,7 @@ select:not([value=""]):disabled{opacity:.5;cursor:default}
   .mapwrap{position:absolute;left:0;right:0;top:0;bottom:calc(var(--peek) - 14px);z-index:0}
   #map{position:absolute;inset:0}
   .leaflet-control-zoom{display:none}
-  .leaflet-control-attribution{font-size:9px;line-height:1.3;max-width:62%}
+  .leaflet-control-attribution{font-size:9px;line-height:1.3;max-width:80%}
   .legend{left:auto;right:8px;top:8px;bottom:auto;padding:6px 9px;font-size:11px;border-radius:12px}
   .legend b{font-size:11px}.legend .steps,.legend .slab{grid-template-columns:repeat(5,31px)}.legend .slab{font-size:9px;white-space:nowrap;letter-spacing:-.2px}.legend .bar{width:135px}
   .side{position:absolute;left:0;right:0;bottom:0;top:8px;z-index:1000;margin:0;padding:0 16px 24px;border:0;border-radius:18px 18px 0 0;
@@ -521,6 +521,7 @@ select:not([value=""]):disabled{opacity:.5;cursor:default}
 </dialog>
 <dialog id="cmp" aria-labelledby="cmp-h"><form method="dialog"><button class="x" aria-label="Close">Close</button></form><h2 id="cmp-h">Compare your shortlist</h2><div id="cmp-b"></div></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO" crossorigin="anonymous"></script>
+<script src="look/felt.js"></script>
 <script>
 // say "tap" on touch screens
 const TAP=matchMedia('(pointer:coarse)').matches?'Tap':'Click';
@@ -539,7 +540,7 @@ const PARTS=[{k:'inc',label:'Median income',up:1,fmt:v=>'$'+Math.round(v/1000)+'
  {k:'ba',label:"Bachelor's or higher",up:1,fmt:v=>v.toFixed(0)+'%'},{k:'own',label:'Owner-occupied',up:1,fmt:v=>v.toFixed(0)+'%'}];
 const SHORT={ec:'Income, education',hv:'Home prices',sch:'Schools',cr:'Crime',tx:'Property tax',cv:'Conveniences',cm:'Commute'};
 const RAMP=['#ffffd9','#c7e9b4','#7fcdbb','#41b6c4','#1d91c0','#225ea8','#0c2c84'];
-const STEP=['#d8632b','#f4a965','#f0dc82','#7cc0c8','#23699e'];
+const STEP=['#dc7350','#f0b07c','#f2dd94','#8fc7c3','#3f7fae'];
 const stepC=(v,br)=>v==null?null:STEP[br.filter(b=>v>=b).length];
 let SBR=[20,40,60,80];const ZBR=[60,70,80,90];
 const legendSteps=(t,lab)=>`<b>${t}</b><div class="steps">${STEP.map(c=>`<i style="background:${c}"></i>`).join('')}</div><div class="slab">${lab.map(l=>`<span>${l}</span>`).join('')}</div>`;
@@ -584,7 +585,7 @@ function flHint(){const z=$('flzoom');if(z)z.hidden=!($('fl').value==='on'&&map.
 // In dark mode the street map turns dark too, and the lines and names drawn on it swap light for dark. Satellite stays as it is.
 let NIGHT=false;const EC=()=>!NIGHT?'#fff':map.getZoom()>=12.5?'#ccd3de':'#15181d';
 function setBG(){const v=$('bg').value,was=NIGHT;NIGHT=THEME.dark&&(v==='street'||v==='none');document.documentElement.classList.toggle('night',NIGHT);
-  Object.values(BG).forEach(l=>map.removeLayer(l));const b=BG[v==='street'&&NIGHT?'night':v];if(b)b.addTo(map);refNight();cityShow();return was!==NIGHT}
+  Object.values(BG).forEach(l=>map.removeLayer(l));const b=v==='street'&&!FELT.failed?null:BG[v==='street'&&NIGHT?'night':v];if(b)b.addTo(map);const fl=v==='street'&&!FELT.failed;FELT.on=fl;FELT.show(fl,NIGHT);map.getContainer().style.background=fl?FELT.land(NIGHT):'';refNight();refShow();cityShow();return was!==NIGHT}
 const bgChange=()=>{if(!map||!setBG()||!T.length||!T[0].layer)return;if(MODE==='schools')setMode('schools');else draw()};
 const $=i=>document.getElementById(i);
 const themeUI=()=>{const t=THEME.dark?'Light mode':'Dark mode';$('theme').querySelector('.tx-l').textContent=t;$('theme').title=t;$('theme').setAttribute('aria-label','Switch to '+t.toLowerCase())};themeUI();
@@ -789,21 +790,21 @@ function refLoad(){map.createPane('ref').style.cssText='z-index:440;pointer-even
     (d.ar||[]).forEach(h=>{lines(h.c,{color:'#fff',weight:3,opacity:.75},'#0c0e11').addTo(ar);lines(h.c,{color:'#5d626b',weight:1.3,opacity:.9},'#8b93a1').addTo(ar)});
     const shield=(g,small)=>([la,lo,n,s])=>L.marker([la,lo],{pane:'refm',interactive:false,keyboard:false,icon:L.divIcon({className:'',html:roadSign(n,s,small),iconSize:[0,0]})}).addTo(g);
     d.sh.forEach(shield(sh));(d.as||[]).forEach(shield(as,1));
-    REF={co,ar,hw,lab,sh,as};REFD=[...d.hw,...(d.ar||[])];map.on('zoomend',refShow);map.on('moveend',streetSigns);refNight();refShow()}).catch(()=>{})}
+    REF={co,ar,hw,lab,sh,as};REFD=[...d.hw,...(d.ar||[])];map.on('zoomend',refShow);map.on('moveend',streetSigns);FELT.county(d.co.map(c=>[c.la,c.lo,c.n]));refNight();refShow()}).catch(()=>{})}
 function refNight(){if(REF)['co','hw','ar'].forEach(k=>REF[k].eachLayer(l=>l.setStyle({color:l.options.by[NIGHT?1:0]})))}
 // Zoomed out, the background's own city names land on top of county names, so the page writes them itself: biggest first, just
 // below or above the spot when it is taken, and left out where there is no room
 const CITY=[['Atlanta',33.749,-84.388],['Marietta',33.9526,-84.5499],['Roswell',34.0232,-84.3616],['Alpharetta',34.0754,-84.2941],['Woodstock',34.1015,-84.5194],['Canton',34.2368,-84.4908],['Cumming',34.2073,-84.1402],['Lawrenceville',33.9562,-83.988],['Newnan',33.3807,-84.7997],['Peachtree City',33.3968,-84.596],['Cartersville',34.1651,-84.7999],['Douglasville',33.7515,-84.7477],['McDonough',33.4473,-84.1469],['Conyers',33.6676,-84.0177],['Covington',33.5968,-83.8602],['Dallas',33.9237,-84.8408],['Johns Creek',34.0289,-84.1986],['Sandy Springs',33.9304,-84.3733],['Smyrna',33.884,-84.5144],['Decatur',33.7748,-84.2963],['Fayetteville',33.4487,-84.4549],['Kennesaw',34.0234,-84.6155],['Acworth',34.0659,-84.6769],['Gainesville',34.2979,-83.8241]];
-let CTYL=null;function cityShow(){if(CTYL){map.removeLayer(CTYL);CTYL=null}if(!map._loaded||$('bg').value!=='street'||map.getZoom()>=10.5)return;
+let CTYL=null;function cityShow(){if(CTYL){map.removeLayer(CTYL);CTYL=null}if(!map._loaded||FELT.on||$('bg').value!=='street'||map.getZoom()>=10.5)return;
   const taken=[],P=q=>map.latLngToContainerPoint(q),hit=r=>taken.some(t=>r[0]<t[2]&&r[2]>t[0]&&r[1]<t[3]&&r[3]>t[1]),box=(p,w)=>[p.x-w/2,p.y-7,p.x+w/2,p.y+7];
   if(REF&&map.hasLayer(REF.lab))REF.lab.eachLayer(m=>taken.push(box(P(m.getLatLng()),92)));
   if(REF)for(const k of ['sh','as'])if(map.hasLayer(REF[k]))REF[k].eachLayer(m=>{const e=m.getElement();if(e&&e.style.visibility!=='hidden'){const p=P(m.getLatLng());taken.push([p.x-17,p.y-14,p.x+17,p.y+14])}});CTYL=L.layerGroup();
   for(const [n,la,lo] of CITY){const p=P([la,lo]),w=n.length*6+8,dy=[0,13,-13].find(d=>!hit(box({x:p.x,y:p.y+d},w)));if(dy==null)continue;taken.push(box({x:p.x,y:p.y+dy},w));
     L.marker([la,lo],{pane:'labels',interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<div class="ctn" style="margin-top:${dy}px">${n}</div>`,iconSize:[0,0]})}).addTo(CTYL)}CTYL.addTo(map)}
 function refShow(){if(!REF)return;const on=$('rf').value==='on',z=map.getZoom(),
-    want={co:on,ar:on&&z>=9.5&&z<12.5,hw:on&&z<12.5,sh:on&&z<12.5&&z>=9,as:on&&z>=10.75&&z<12.5,lab:on&&z<10.5};
+    want={co:on,ar:on&&!FELT.on&&z>=9.5&&z<12.5,hw:on&&!FELT.on&&z<12.5,sh:on&&z<12.5&&z>=9,as:on&&z>=10.75&&z<12.5,lab:on&&!FELT.on&&z<10.5};
   for(const k in want){const has=map.hasLayer(REF[k]);if(want[k]&&!has)REF[k].addTo(map);else if(!want[k]&&has)map.removeLayer(REF[k])}
-  streetSigns();refCull();cityShow()}
+  streetSigns();refCull();cityShow();FELT.keep()}
 // hide shields that would overlap one already shown (interstates first), and keep them off county names
 // Zoomed in, the ready-made spots are too far apart, so place signs along whatever is in view: at bends of the simplified
 // lines, which lie exactly on the road, and at least a few inches of screen apart for the same route
@@ -816,7 +817,7 @@ let REFD=[],STS=null;function streetSigns(){if(STS){map.removeLayer(STS);STS=nul
     P.sort((a,b)=>Math.hypot(a[0].x-S.x/2,a[0].y-S.y/2)-Math.hypot(b[0].x-S.x/2,b[0].y-S.y/2));const k=h.s+'-'+h.n,mine=on[k]=on[k]||[];
     for(const [p,q] of P){if(mine.some(m=>Math.hypot(m.x-p.x,m.y-p.y)<320)||taken.some(m=>Math.abs(m.x-p.x)<42&&Math.abs(m.y-p.y)<34))continue;mine.push(p);taken.push(p);
       L.marker(q,{pane:'refm',interactive:false,keyboard:false,icon:L.divIcon({className:'',html:roadSign(h.n,h.s),iconSize:[0,0]})}).addTo(STS)}}
-  STS.addTo(map)}
+  STS.addTo(map);FELT.keep()}
 function refCull(){if(!REF)return;const taken=[],hit=r=>taken.some(t=>r.x0<t.x1&&r.x1>t.x0&&r.y0<t.y1&&r.y1>t.y0);
   const box=(m,w,h)=>{const p=map.latLngToContainerPoint(m.getLatLng());return{x0:p.x-w/2,x1:p.x+w/2,y0:p.y-h/2,y1:p.y+h/2}};
   if(map.hasLayer(REF.lab))REF.lab.eachLayer(m=>taken.push(box(m,90,14)));
@@ -942,7 +943,7 @@ function bgLoad(){if(BGP)return BGP;
     if(ST.t&&ST.t[0]==='b'&&!sel){const t=BGS.find(x=>x.g===ST.t);if(t&&T===BGS){sel=t;draw()}}}).catch(e=>{BGP=null;console.warn('block groups not loaded',e)});return BGP}
 function draw1(t){if(t.hidden){t.layer.setStyle({color:'#8e8e93',opacity:MODE==='score'?t.hex?.1:t.sa?.35:0:0,weight:1});return}if(t.hex){const z=map.getZoom()>=12.5;t.layer.setStyle({color:z?EC():t.layer.options.fillColor,weight:z?.4:1.6});return}t.layer.setStyle({color:EC(),weight:BW()})}
 // hexagon borders only show when zoomed in; tract borders always
-const BW=()=>T===SA?(map&&map.getZoom()>=11?1.6:.9):T===TR?.4:map&&map.getZoom()>=12.5?.3:0;
+const BW=()=>T===SA?(map&&map.getZoom()>=11?1.4:.6):T===TR?.4:map&&map.getZoom()>=12.5?.3:0;
 FACT.forEach(F=>$(F.w).addEventListener('input',()=>{$('o-'+F.k).textContent=$(F.w).value;draw()}));
 $('d-hv').addEventListener('change',draw);
 $('cty-s').addEventListener('change',e=>{const v=e.target.value,L=ctyL();if(!v)return;$('cty').value=v==='*'?'':(L.includes(v)?L.filter(c=>c!==v):[...L,v]).sort().join(',');e.target._k=null;draw()});

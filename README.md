@@ -4,7 +4,7 @@ Interactive map for finding where to live in 15 metro Atlanta counties (the core
 
 Static site: `index.html` loads `tracts.json` and the school zone overlays `es.json`, `ms.json` and `hs.json`. No build step. Deploys on Vercel as-is.
 
-Background map and satellite imagery: Esri (World Street Map, World Imagery).
+Street background: OpenStreetMap by way of Overture Maps (see "Street background" below). Satellite imagery: Esri World Imagery.
 
 Who lives there: ACS 5-year 2020–2024 age, race and ethnicity and foreign-born share, via Georgia Civic Data (`scripts/update_demographics.py`). These are views in the Demographics tab and appear in each area card; none of them feed the combined score.
 
@@ -115,6 +115,6 @@ Phones drop background pages from memory, so finished work is kept in the browse
 
 It needs an Upstash Redis database (free plan) connected to the Vercel project under Storage, which adds the `…KV_REST_API_URL` and `…KV_REST_API_TOKEN` settings, then a redeploy. Until then the sign-in box says it isn't set up. A forgotten password can't be recovered: sign out on every device first (a signed-in one would claim the site again with the old password), empty the database, then choose a new one. This loses what was stored.
 
-## Preview of a new map look
+## Street background
 
-`preview.html` is a trial copy of `index.html` (not linked from it) whose Street background is drawn on the device by `look/felt.js` with MapLibre GL, above the area colors. `look/bg.pmtiles` holds roads, water, parks and place names for the metro: OpenStreetMap data by way of Overture Maps (ODbL, credited on the map), cut into tiles with tippecanoe. Fonts are Noto Sans (OFL). Nothing in it uses a paid service. If the look is not adopted, delete `preview.html` and `look/`.
+The Street background is drawn on the device by `look/felt.js` with MapLibre GL, above the area colors and below the markers. `look/bg.pmtiles` holds roads, water, parks and place names for the metro: OpenStreetMap data by way of Overture Maps (ODbL, credited on the map), cut into tiles with tippecanoe. Fonts are Noto Sans (OFL). Nothing in it uses a paid service. If MapLibre cannot load, the page falls back to Esri's street tiles. The aerial backgrounds are Esri's. `preview.html` only forwards old links to the main page.
