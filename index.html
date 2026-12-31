@@ -659,11 +659,11 @@ function score(){const ws=weights(),all=ws.reduce((a,x)=>a+x.w,0);
 const why=t=>{const X=weights().map(x=>({k:x.F.k,w:x.w,g:goodness(t,x)})),tw=X.reduce((a,x)=>a+(x.g==null?0:x.w),0);
   return {on:X.filter(x=>x.g!=null).map(x=>({k:x.k,d:x.w*(x.g-50)/tw})).sort((a,b)=>b.d-a.d),off:X.filter(x=>x.g==null).map(x=>x.k)}};
 function scoreLegend(){const B=SBR;$('legend').innerHTML=legendSteps('Score · a fifth of the metro in each color',['<'+B[0],B[0]+'–'+(B[1]-1),B[1]+'–'+(B[2]-1),B[2]+'–'+(B[3]-1),B[3]+'+'])+(ML.length?'<div class="fade"><i></i>faded: misses a must-have</div>':'')}
-// the selected area's outline sits above the colors at full strength, white under dark, so it shows on any color
-let selM=null;function selMark(){const on=sel&&MODE!=='schools'&&MODE!=='drive'?sel:null;if(selM&&selM._t===on)return;if(selM)map.removeLayer(selM);selM=null;if(!on)return;
-  if(!map.getPane('selp')){map.createPane('selp').style.cssText='z-index:440;pointer-events:none';selMark.r=L.svg({pane:'selp'})}
-  const o=(color,weight)=>L.polygon(on.layer.getLatLngs(),{renderer:selMark.r,pane:'selp',interactive:false,fill:false,color,weight,opacity:1,lineJoin:'round'});
-  selM=L.layerGroup([o('#fff',6),o('#1d1d1f',3)]).addTo(map);selM._t=on}
+// the selected area's or school zone's outline sits above the colors, roads and place names (only signs, markers and homes are higher)
+let selM=null;function selMark(){const sc=MODE==='schools',on=sc?sSel&&sSel._pg:sel&&MODE!=='drive'?sel.layer:null;if(selM&&selM._t===on&&selM._n===NIGHT)return;if(selM)map.removeLayer(selM);selM=null;if(!on)return;
+  if(!map.getPane('selp')){map.createPane('selp').style.cssText='z-index:455;pointer-events:none';selMark.r=L.svg({pane:'selp'})}
+  const P=on.getLatLngs?[on]:on.getLayers(),o=(color,weight)=>P.map(p=>L.polygon(p.getLatLngs(),{renderer:selMark.r,pane:'selp',interactive:false,fill:false,color,weight,opacity:1,lineJoin:'round'}));
+  selM=L.layerGroup([...o(NIGHT?'#0b0c0e':'#fff',sc?6.5:6),...o(sc?'#ff9500':NIGHT?'#fff':'#1d1d1f',sc?3.5:3)]).addTo(map);selM._t=on;selM._n=NIGHT}
 function draw(){sbSoon();ctyUI();clearTimeout(PRC.t);PRC.k=$('mh-pmin').value+'|'+$('mh-pmax').value;prUI();selMark();score();const SC=MODE==='score';if(SC)scoreLegend();
   T.forEach(t=>{const L=t.layer;if(t.hidden){L.setStyle({fillOpacity:SC?NIGHT?.1:.2:.05,color:'#8e8e93',opacity:SC?t.hex?.1:t.sa?.35:0:0,weight:1,fillColor:'#8e8e93'});return}
     if(MODE==='drive'){L.setStyle({fillOpacity:DRV.ready?0:.04,fillColor:'#999',color:EC(),weight:.3});return}
@@ -764,7 +764,7 @@ function card(t){sel=t;const c=$('card');c.hidden=false;
   const schools=`<div class="c">${t.zv||'2015–16'} zones · 2025 CCRPI score</div>${zs('e','Elementary')}${zs('m','Middle')}${zs('h','High')}`;
   c.innerHTML=`${pinBox(t)}<button type="button" class="cx" aria-label="Deselect this area" title="Deselect (Esc)">✕</button><h3>${nameOf(t)}</h3><div class="c" style="margin:0">${t.sa?t.cl.join(' and '):t.c} County · ${t.p.toLocaleString()} residents</div>${workLine(t)}${t.sa?`<div class="vert">${[['e','Elementary'],['m','Middle'],['h','High']].filter(([k])=>t.z[k]).map(([k,n])=>`<div><span>${n}</span>${t.z[k].map((x,j)=>`<button type="button" class="zn link" data-k="${k}" data-j="${j}" title="Show this zone on the map">${esc(shortName(x[0]).replace(/ (ES|MS|HS)$/,''))}</button> <b>${x[1]??'—'}</b>`).join('<br>')}</div>`).join('')}</div>`:''}${hero}${save}${mh}${whyBox(t)}${tiles}${MODE==='score'?trend(t):''}${simBox(t)}${taxLine(t)}${amLine(t)}${homes(t.zp,t.zp&&t.zp.length>1?'This area spans more than one ZIP code. Each link opens that ZIP on the site, which can reach beyond this area.':'Opens a search of this ZIP code on that site. The ZIP can reach beyond this area.')}${t.sa?'':sec('sch','Zoned schools',schools)}${sec('all','All numbers',`<table>${rows}</table>`)}${sec('cr','Where these numbers come from','<div>'+crime+`${t.sa?`<div class="hxn">Figures are averages across this area, weighted by where people live. Commute times are from the middle of where people live. ${t.n?'Newton County publishes no current elementary or middle school zones, so this area is one high school zone from 2015–16.':'School zones are 2026–27.'}${t.pls.length>1?' Residents live in '+t.pls.map(x=>x[0]+' ('+x[1]+'%)').join(', ')+'.':''}</div>`:''}${t.hex?`<div class="hxn">${((t.bgu?['Income and other Census figures are this block group\'s own.','Census figures are this block group\'s own, except where its estimate is too uncertain and the tract\'s figure is used.','Census figures are the tract\'s; this block group\'s estimates are too uncertain.']:0)||['Income and other Census figures are for this area\'s block group.','Census figures blend this area\'s block groups, using tract figures where a block group\'s estimate is too uncertain.','Census figures are for the whole tract; the block-group estimates here are too uncertain.'])[t.src]} Schools, crime agency, taxes and drive times are for this spot.${t.part?` This is part of a ${t.bgu?'block group':'hexagon'} cut along a school zone or city line.`:''}</div>`:''}`+'</div>')}${t.sa?'':sec('res',t.hex?'Who lives here (whole tract)':'Who lives here',res)}<a class="aerial" href="https://www.google.com/maps/@${t.la},${t.lo},16z/data=!3m1!1e3" target="_blank" rel="noopener">View aerial imagery ↗</a>`}
 function deselect(){
-  if(MODE==='schools'){if(!sSel)return;if(sSel._pg)sSel._pg.setStyle(sSel.parts?cBase(sSel):{color:EC(),weight:1});if(sSel.el)sSel.el.classList.remove('on');sSel=null;
+  if(MODE==='schools'){if(!sSel)return;if(sSel._pg)sSel._pg.setStyle(sSel.parts?cBase(sSel):{color:EC(),weight:1});if(sSel.el)sSel.el.classList.remove('on');sSel=null;selMark();
     document.querySelectorAll('#stop li.sel').forEach(li=>li.classList.remove('sel'));
     $('card').innerHTML=pinBox(null)+'<h3>'+TAP+' any school zone</h3><div class="c">Select a zone or a school\'s name to see its score.</div>'}
   else{if(!sel){if(window.HOMES&&HOMES.close()&&PHONE.matches)setSheet('peek');return}const t=sel;sel=null;if(typeof zClear==='function')zClear();draw();draw1(t);$('card').innerHTML=pinBox(null)+CARD0}
@@ -965,7 +965,7 @@ let sLevel='h',sLayer=null,sLab=null,sSel=null;
 const LVN={e:'Elementary',m:'Middle',h:'High',c:'All three'};
 const sColor=v=>v==null?'#b9bec6':stepC(v,ZBR);
 function lvClass(){$('slv').closest('.only-schools').classList.toggle('lv-c',sLevel==='c')}
-function sClear(){sbSoon();if(sLayer){map.removeLayer(sLayer);map.removeLayer(sLab)}sLayer=sLab=null;sSel=null}
+function sClear(){sbSoon();if(sLayer){map.removeLayer(sLayer);map.removeLayer(sLab)}sLayer=sLab=null;sSel=null;selMark()}
 function sLabShow(){if(!sLab)return;if(map.getZoom()>=ZMIN[sLevel])sLab.addTo(map);else map.removeLayer(sLab)}
 // --- download a school zone or feeder area outline as KML (Google Earth, Google My Maps) or GeoJSON
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1000,7 +1000,7 @@ function zoneZips(z){if(z._zp)return z._zp;const rings=z.parts?z.parts.map(p=>p.
   return z._zp=[...W].sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0])}
 const zoneHomes=(z,what)=>{const zp=zoneZips(z);return homes(zp,zp.length>1?`ZIP codes in this ${what}, the most-populated first. Each link opens the whole ZIP on that site, which can reach beyond the ${what}, so check a home's assigned schools.`:`Opens a search of this ZIP code on that site. The ZIP can reach beyond the ${what}, so check a home's assigned schools.`)};
 function sSelect(z,fit){if(sSel&&sSel._pg){sSel._pg.setStyle({color:EC(),weight:1});if(sSel.el)sSel.el.classList.remove('on')}
-  sSel=z;saveSoon();sbSoon();z._pg.setStyle({color:'#ff9500',weight:4});z._pg.bringToFront();if(z.el)z.el.classList.add('on');
+  sSel=z;saveSoon();sbSoon();z._pg.setStyle({color:'#ff9500',weight:4});z._pg.bringToFront();selMark();if(z.el)z.el.classList.add('on');
   if(fit)map.fitBounds(z._pg.getBounds(),FP(40,14));
   $('card').innerHTML=`${pinBox(null)}<button type="button" class="cx" aria-label="Deselect this area" title="Deselect (Esc)">✕</button><h3>${z.n}</h3><div class="c">${LVN[sLevel]} school · ${sLevel==='h'&&/^(Newton|Eastside|Alcovy) High/.test(z.n)?'2015–16':'2026–27'} attendance zone</div><div class="big">${z.s==null?'—':z.s}</div><div class="c">2025 CCRPI score (0–100)</div>${zoneHomes(z,'zone')}${dlBox('zone')}<div class="c" style="margin-top:8px">CCRPI is Georgia's school accountability score, combined here from the state's 2025 component scores (content mastery, progress, closing gaps, readiness${sLevel==='h'?', graduation':''}). Confirm the zone for any address with the district.</div>`;
   document.querySelectorAll('#stop li').forEach(li=>li.classList.toggle('sel',li.dataset.i==String(z._i)))}
@@ -1015,7 +1015,7 @@ function cData(){return Promise.all(['e','m','h','c'].map(loadZ)).then(()=>{cons
   return F})}
 const cBase=c=>({stroke:true,color:sColor(c.avg),weight:1,opacity:+$('op').value/200});
 function cSelect(c,fit){if(sSel&&sSel._pg)sSel._pg.setStyle(cBase(sSel));
-  sSel=c;saveSoon();sbSoon();c._pg.setStyle({stroke:true,color:'#ff9500',weight:3.5,opacity:1});c._pg.bringToFront();
+  sSel=c;saveSoon();sbSoon();c._pg.setStyle({stroke:true,color:'#ff9500',weight:3.5,opacity:1});c._pg.bringToFront();selMark();
   if(fit)map.fitBounds(c._pg.getBounds(),FP(40,14));
   const row=(lab,z)=>`<tr><td>${lab}<br><span style="color:var(--mute);font-size:12px">${z.n}</span></td><td>${z.s==null?'—':z.s}</td></tr>`;
   $('card').innerHTML=`${pinBox(null)}<button type="button" class="cx" aria-label="Deselect this area" title="Deselect (Esc)">✕</button><h3>${shortName(c.S[2].n)} feeder area</h3><div class="c" style="margin:0">Homes in the highlighted area are zoned for all three of these schools (2026–27 zones).</div><div class="hero"><i style="background:${sColor(c.avg)}"></i><b>${c.avg==null?'—':c.avg}</b><span>average of the three<br>2025 CCRPI scores</span></div><table>${row('Elementary',c.S[0])}${row('Middle',c.S[1])}${row('High',c.S[2])}</table>${zoneHomes(c,'area')}${dlBox('area')}<div class="c" style="margin-top:8px">Zone edges can be approximate. Confirm the zone for any address with the district.</div>`;
