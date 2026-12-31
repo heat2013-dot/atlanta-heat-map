@@ -8,9 +8,9 @@ function style(night){const c=C[night?'dark':'light'],src='bg',l=(id,type,sl,o)=
   const road=(id,f,min,w,o={})=>[l(id+'-c','line','road',{minzoom:min,filter:f,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':o.big?c.bigcase:c.case,'line-opacity':o.co??(night?.5:.22),'line-width':z(...w.map((v,i)=>i%2?v+(o.cw??1.4):v))}}),
     l(id,'line','road',{minzoom:min,filter:f,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':o.big?c.big:c.road,'line-opacity':o.o??(night?.75:.85),'line-width':z(...w)}})];
   return {version:8,glyphs:new URL('look/fonts/',location.href.split('#')[0]).href+'{fontstack}/{range}.pbf',
-    sources:{bld:{type:'vector',url:'pmtiles://'+new URL('look/buildings.pmtiles',location.href.split('#')[0]).href},bg:{type:'vector',url:'pmtiles://'+new URL('look/bg.pmtiles',location.href.split('#')[0]).href,attribution:'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, Overture Maps'},
+    sources:{bld:{type:'vector',url:'pmtiles://'+new URL('look/buildings.pmtiles',location.href.split('#')[0]).href},hills:{type:'raster',tileSize:512,url:'pmtiles://'+new URL('look/hills.pmtiles',location.href.split('#')[0]).href,attribution:'Elevation: USGS'},bg:{type:'vector',url:'pmtiles://'+new URL('look/bg.pmtiles',location.href.split('#')[0]).href,attribution:'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, Overture Maps'},
       county:{type:'geojson',data:county},keep:{type:'geojson',data:keep}},
-    layers:[l('park','fill','park',{filter:['==',['geometry-type'],'Polygon'],paint:{'fill-color':c.park,'fill-opacity':night?.3:.32}}),
+    layers:[{id:'hills',type:'raster',source:'hills',layout:{visibility:hillsOn()?'visible':'none'},paint:{'raster-opacity':['interpolate',['linear'],['zoom'],9,night?.95:.8,11,night?.75:.62,16,night?.65:.5],'raster-fade-duration':0}},l('park','fill','park',{filter:['==',['geometry-type'],'Polygon'],paint:{'fill-color':c.park,'fill-opacity':night?.3:.32}}),
       l('stream','line','water',{filter:['==',['geometry-type'],'LineString'],paint:{'line-color':c.wline,'line-width':z(8,['case',['==',['get','s'],1],.6,0],14,['case',['==',['get','s'],1],4,1.6])}}),
       l('water','fill','water',{filter:['==',['geometry-type'],'Polygon'],paint:{'fill-color':c.water}}),
       // building outlines, close up only
@@ -32,6 +32,7 @@ function style(night){const c=C[night?'dark':'light'],src='bg',l=(id,type,sl,o)=
       l('t-town','symbol','place',{minzoom:7,maxzoom:15,filter:['<=',['get','k'],2],layout:{'text-field':['get','n'],'text-font':F,'text-size':z(7.5,['case',['>',['get','p'],3e5],14,11],12,['case',['>',['get','p'],3e5],20,15]),'text-max-width':8,'symbol-sort-key':['-',0,['get','p']],'text-padding':5,'text-variable-anchor':['center','top','bottom','left','right'],'text-radial-offset':.9},paint:{'text-color':c.text,...hl}}),
       // clear boxes under the road signs, school markers, homes and pins the page draws itself, so names keep out of their way
       {id:'keep',type:'symbol',source:'keep',layout:{'icon-image':['get','n'],'icon-allow-overlap':true}}]}}
+const hillsOn=()=>$('hl').value==='on';
 const none={type:'FeatureCollection',features:[]};let county=none,keep=none,kt=0,kid='',layer=null,night=null;
 const pts=A=>({type:'FeatureCollection',features:A.map(([la,lo,n])=>({type:'Feature',properties:{n:n||''},geometry:{type:'Point',coordinates:[lo,la]}}))});
 // see-through images the size of each marker; they must be in place before the names are laid out
@@ -46,7 +47,7 @@ return {land:n=>C[n?'dark':'light'].land,failed:false,
   async show(on,n){want=on;if(!on){if(layer&&layer._map)map.removeLayer(layer);return}
     try{await lib;if(!want)return;if(!map.getPane('glp'))map.createPane('glp').style.cssText='z-index:445;pointer-events:none';
       if(layer&&layer._map){if(n!==night){night=n;gl().setStyle(style(n),{diff:false})}return}
-      night=n;layer=L.maplibreGL({pane:'glp',style:style(n),padding:.08,interactive:false,fadeDuration:120,pixelRatio:Math.min(2,devicePixelRatio||1),maxTileCacheSize:40,attributionControl:{customAttribution:'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, Overture Maps'}});layer.addTo(map);
+      night=n;layer=L.maplibreGL({pane:'glp',style:style(n),padding:.08,interactive:false,fadeDuration:0,pixelRatio:Math.min(2,devicePixelRatio||1),maxTileCacheSize:40,attributionControl:{customAttribution:'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, Overture Maps. Elevation: USGS'}});layer.addTo(map);
       map.on('moveend',FELT.keep);const see=new MutationObserver(FELT.keep);for(const n of ['markerPane','homes','refm']){const e=map.getPane(n);if(e)see.observe(e,{childList:true})}
       const m=gl();m.on('styledata',boxes);m.on('style.load',()=>{boxes();put('keep',keep);put('county',county);kid='';FELT.keep()}); // markers and counties may have come before the style was ready
       m.on('error',e=>console.warn('background',e.error&&e.error.message));
@@ -54,4 +55,4 @@ return {land:n=>C[n?'dark':'light'].land,failed:false,
   county(d){county=pts(d);put('county',county)},keep(){clearTimeout(kt);kt=setTimeout(()=>{if(!gl())return;const A=[],q=map.getContainer().getBoundingClientRect(),up=(v,n)=>Math.ceil(v/n)*n;
     document.querySelectorAll('.shd,.sbm,.hs-pin span,.hs-cl span,.favm,.wkm,.hsl,.me,.pin').forEach(e=>{const r=e.getBoundingClientRect();if(!r.width||r.right<q.left||r.left>q.right||r.bottom<q.top||r.top>q.bottom||getComputedStyle(e).visibility==='hidden')return;
       const p=map.containerPointToLatLng([r.x+r.width/2-q.x,r.y+r.height/2-q.y]);A.push([+p.lat.toFixed(5),+p.lng.toFixed(5),`k${up(r.width,8)}x${up(r.height,8)}`])});
-    const id=JSON.stringify(A);if(id===kid)return;kid=id;keep=pts(A);boxes();put('keep',keep)},80)},_gl:gl}})();
+    const id=JSON.stringify(A);if(id===kid)return;kid=id;keep=pts(A);boxes();put('keep',keep)},80)},hills(){const m=gl();if(m&&m.getLayer('hills'))m.setLayoutProperty('hills','visibility',hillsOn()?'visible':'none')},_gl:gl}})();

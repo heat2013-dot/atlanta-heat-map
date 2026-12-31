@@ -129,6 +129,7 @@ button.link{border:0;background:none;padding:0;color:var(--acc);font-size:inheri
 .layers{background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.15);color:var(--ink);font-size:13px}
 .layers .lbtn{border:0;background:none;padding:6px 10px;font-weight:600;display:flex;align-items:center;gap:6px}
 .layers .lbtn::before{content:"";width:14px;height:14px;background:linear-gradient(var(--ink),var(--ink)) 0 2px/14px 2px no-repeat,linear-gradient(var(--ink),var(--ink)) 0 6px/14px 2px no-repeat,linear-gradient(var(--ink),var(--ink)) 0 10px/14px 2px no-repeat;opacity:.8}
+.lpanel .sel select{min-width:0;flex:0 1 auto;text-overflow:ellipsis}.lpanel .sel label{flex:none;max-width:52%}
 .lpanel{padding:4px 12px 10px;width:240px;border-top:1px solid var(--line)}.lpanel .sel{justify-content:space-between}.lpanel .f{margin:6px 0 8px}
 .homes{margin:0 0 10px}.homes>b{display:block;font-size:13px;font-weight:600;margin-bottom:2px}.homes .c{margin:4px 0 0}
 .hz{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:5px 0}.hz span{font-size:12px;color:var(--mute);min-width:64px}
@@ -457,7 +458,7 @@ select:not([value=""]):disabled{opacity:.5;cursor:default}
     </div>
     <div class="only-schools"><h2><span id="stoph">Highest-scoring schools</span> <span id="stopn"></span></h2><ol id="stop" class="toplist"></ol></div>
 
-    <p class="note">Sources: Census, Georgia GOSA, FBI via Georgia Civic Data, NCES (zones and school locations), CMS, FHWA, Georgia Dept. of Revenue, Atlanta Regional Commission, OpenStreetMap, Overture Maps, Esri. <button type="button" class="link" id="about-open2">How the numbers work and their limits</button>.</p>
+    <p class="note">Sources: Census, Georgia GOSA, FBI via Georgia Civic Data, NCES (zones and school locations), CMS, FHWA, Georgia Dept. of Revenue, Atlanta Regional Commission, OpenStreetMap, Overture Maps, USGS (elevation), Esri. <button type="button" class="link" id="about-open2">How the numbers work and their limits</button>.</p>
   </aside>
   <div class="mapwrap"><div id="map"></div><div id="msg">Loading tracts…</div>
     <div id="layers" class="layers" hidden><button type="button" class="lbtn" aria-expanded="false" aria-controls="lpanel">Layers</button>
@@ -467,7 +468,10 @@ select:not([value=""]):disabled{opacity:.5;cursor:default}
         <div class="sel"><label for="unit">Areas</label>
           <select id="unit"><option value="sch" selected>school areas</option><option value="hex">hexagons (about ½ mile)</option><option value="bg">block groups</option><option value="tract">Census tracts</option></select></div>
         <div class="sel"><label for="rf">Freeways, counties</label>
-          <select id="rf"><option value="on" selected>show on top</option><option value="">off</option></select></div>
+          <select id="rf"><option value="on" selected>on top</option><option value="">off</option></select></div>
+        <div class="sel"><label for="hl">Hills</label>
+          <select id="hl"><option value="on" selected>shaded relief</option><option value="">off</option></select></div>
+        <div class="hint" id="hlkey" hidden>Hills show on the street map background only.</div>
         <div class="sel"><label for="fl">Flood zones</label>
           <select id="fl"><option value="" selected>off</option><option value="on">FEMA floodplain</option></select></div>
         <div id="flkey" class="hint" hidden><span class="fk" style="background:#d60078"></span>high risk (1% a year, "100-year")<br><span class="fk" style="background:#ff8c00"></span>moderate (0.2% a year, "500-year")<br><span class="fk" style="background:repeating-linear-gradient(135deg,#78003c 0 1.5px,#f3c6dd 1.5px 4px)"></span>floodway (the stream channel)<br><b id="flzoom" hidden>Zoom in closer to see flood zones.</b> FEMA flood maps. Check the official map and talk to an insurer before buying.</div>
@@ -584,7 +588,8 @@ function setFlood(){const on=$('fl').value==='on';$('flkey').hidden=!on;
 function flHint(){const z=$('flzoom');if(z)z.hidden=!($('fl').value==='on'&&map.getZoom()<12)}
 // In dark mode the street map turns dark too, and the lines and names drawn on it swap light for dark. Satellite stays as it is.
 let NIGHT=false;const EC=()=>!NIGHT?'#fff':map.getZoom()>=12.5?'#ccd3de':'#15181d';
-function setBG(){const v=$('bg').value,was=NIGHT;NIGHT=THEME.dark&&(v==='street'||v==='none');document.documentElement.classList.toggle('night',NIGHT);
+const hlHint=()=>{$('hlkey').hidden=!($('hl').value==='on'&&$('bg').value!=='street')};
+function setBG(){hlHint();const v=$('bg').value,was=NIGHT;NIGHT=THEME.dark&&(v==='street'||v==='none');document.documentElement.classList.toggle('night',NIGHT);
   Object.values(BG).forEach(l=>map.removeLayer(l));const b=v==='street'&&!FELT.failed?null:BG[v==='street'&&NIGHT?'night':v];if(b)b.addTo(map);const fl=v==='street'&&!FELT.failed;FELT.on=fl;FELT.show(fl,NIGHT);map.getContainer().style.background=fl?FELT.land(NIGHT):'';refNight();refShow();cityShow();return was!==NIGHT}
 const bgChange=()=>{if(!map||!setBG()||!T.length||!T[0].layer)return;if(MODE==='schools')setMode('schools');else draw()};
 const $=i=>document.getElementById(i);
@@ -1060,6 +1065,7 @@ $('op').addEventListener('input',()=>{if(sLayer)sLayer.eachLayer(l=>l.setStyle({
 $('bg').addEventListener('change',bgChange);
 $('fl').addEventListener('change',()=>{if(map)setFlood()});
 $('rf').addEventListener('change',()=>{if(map)refShow()});
+$('hl').addEventListener('change',()=>{FELT.hills();hlHint()});
 $('sb').addEventListener('change',()=>{if(map)sbShow()});
 $('unit').addEventListener('change',()=>{if(!T.length)return;if($('unit').value==='bg'&&!BGS)bgLoad();if($('unit').value==='hex'&&!HX)hexLoad();if(useSet()){setView();draw()}saveSoon()});
 $('op').addEventListener('input',()=>{$('o-op').textContent=$('op').value+'%';if(T.length&&T[0].layer)draw();if(MODE==='drive')dtPaint()});
@@ -1161,7 +1167,7 @@ $('sform').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value
     $('sres').onclick=e=>{const li=e.target.closest('li');if(li)go(C[+li.dataset.i])}})
   .catch(()=>{$('smsg').textContent='Search is unavailable right now.'})});
 // --- shareable links: the view lives in the URL after #
-const CTRL=['mh-pmin','mh-pmax','mh-sch','mh-cr','mh-cm','w-ec','w-hv','d-hv','w-sch','w-cr','w-tx','w-cv','w-cm','bg','unit','rf','fl','op','zl','sb','dt-max','dt-scale','cty','minscore','view','smin','cmin'];
+const CTRL=['mh-pmin','mh-pmax','mh-sch','mh-cr','mh-cm','w-ec','w-hv','d-hv','w-sch','w-cr','w-tx','w-cv','w-cm','bg','unit','rf','hl','fl','op','zl','sb','dt-max','dt-scale','cty','minscore','view','smin','cmin'];
 // Defaults come from the page itself, not from what the controls show now: Safari puts back old positions when it restores a page
 const DEF={};CTRL.forEach(i=>{const e=$(i);DEF[i]=e.type==='hidden'?'':e.options?([...e.options].find(o=>o.defaultSelected)||e.options[0]).value:e.defaultValue;e.value=DEF[i]});
 // A change made just before a reload doesn't reach the address in time, so this tab also keeps its last view for reloads
@@ -1170,7 +1176,7 @@ const ST=Object.fromEntries(new URLSearchParams((()=>{try{if(performance.getEntr
 // address, so an old bookmark or home screen icon doesn't bring back old sliders. A set-up link (#homes=1) only sets what it
 // mentions. A link from Copy link ("sh") or from another browser's address bar ("me" differs) shows as sent, and is only
 // remembered once the person changes something.
-const MEM=['mh-pmin','mh-pmax','mh-sch','mh-cr','mh-cm','cty','w-ec','w-hv','d-hv','w-sch','w-cr','w-tx','w-cv','w-cm','op','dt-max','minscore','smin','cmin'],
+const MEM=['mh-pmin','mh-pmax','mh-sch','mh-cr','mh-cm','cty','w-ec','w-hv','d-hv','w-sch','w-cr','w-tx','w-cv','w-cm','op','hl','dt-max','minscore','smin','cmin'],
   store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}};
 let MINE=true;(()=>{const own=!!ST.me&&ST.me===store.get('ahm-me'),setup=ST.homes==='1';MINE=own||setup||!ST.sh&&!ST.me;
   let v=store.get('ahm-set');if(v==null)try{const m=JSON.parse(store.get('ahm-fs-must'));if(m){const q=new URLSearchParams(MEM.filter(k=>m.v[k]!=null&&m.v[k]!==DEF[k]).map(k=>[k,m.v[k]]));
