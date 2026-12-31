@@ -74,9 +74,10 @@ function fq(f){const q={homeType:{singleFamily:'Houses',townhome:'Townhomes',con
   if(+f.sf||+f.sfx)q.squareFeetRange=r(f.sf,f.sfx,1);if(+f.ac||+f.acx)q.lotSizeRange=r(f.ac,f.acx,43560);if(+f.yr)q.yearBuiltRange='min:'+f.yr;return q}
 
 // ---- loading listings: only when asked, plus once a day for the last view loaded
-// Photos stay on Zillow's servers. Only their ids are kept, 22 characters each and packed together, so a list still fits in the browser.
-const PH=15,packPh=u=>u.map(x=>(/\/fp\/([0-9a-f]{32})-/.exec(x)||[])[1]).filter(Boolean).slice(0,PH).map(x=>btoa(String.fromCharCode(...x.match(/../g).map(y=>parseInt(y,16)))).slice(0,22)).join(''),
-  photos=h=>(h.ph||'').match(/.{22}/g)?.map(x=>'https://photos.zillowstatic.com/fp/'+[...atob(x+'==')].map(c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('')+'-p_f.jpg')||[],
+// Photos stay on Zillow's servers. Only their ids are kept, 22 characters each and packed together. Every id goes in the
+// browser's file storage (FULL); the list itself, which has far less room, carries the first few in case that storage is cleared.
+let FULL={};const PH=15,packPh=u=>u.map(x=>(/\/fp\/([0-9a-f]{32})-/.exec(x)||[])[1]).filter(Boolean).map(x=>btoa(String.fromCharCode(...x.match(/../g).map(y=>parseInt(y,16)))).slice(0,22)).join(''),
+  photos=h=>(FULL[h.id]||h.ph||'').match(/.{22}/g)?.map(x=>'https://photos.zillowstatic.com/fp/'+[...atob(x+'==')].map(c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('')+'-p_f.jpg')||[],
   slimPh=(A,n)=>A.forEach(h=>{if(h.ph)h.ph=h.ph.slice(0,22*n)});
 const trim=r=>{const p=r.property;if(!p||!p.location||!p.price||!p.price.value)return null;const t=TYPES[p.propertyType]||'Home',lot=p.lotSizeWithUnit;if(t==='Land')return null;
   return {id:p.zpid,la:p.location.latitude,lo:p.location.longitude,a:p.address.streetAddress,c:p.address.city,zipc:p.address.zipcode,$:p.price.value,ch:p.price.priceChange||0,b:p.bedrooms,ba:p.bathrooms,sf:p.livingArea,y:p.yearBuilt,
@@ -102,11 +103,13 @@ async function load(what,range,auto,f=flt()){if(BUSY||!KEY)return;BUSY=true;msg=
   const step=(i,n)=>{BUSY=n>1?`Loading… ${i} of ${n}`:true;ui()};
   try{const F=[];for(const b of boxes){step(F.length+1,boxes.length);const d=await ask(b,range,1,f);went=true;add(d);F.push([b,d])}
     const more=F.reduce((a,[,d])=>a+Math.max(0,Math.ceil(d.total/200)-1),0),homes=F.reduce((a,[,d])=>a+d.total,0);
-    if(left!=null&&more>left-KEEP)throw Object.assign(new Error(`Loading all of these would take about ${more} more requests and you have ${left} left. Tighten your filters or set a price limit.`),{cancel:true});
+    if(left!=null&&more&&more>left-KEEP)throw Object.assign(new Error(`Loading all of these would take about ${more} more requests and you have ${left} left. Tighten your filters or set a price limit.`),{cancel:true});
     if(!auto&&more>15&&!confirm(`This search covers about ${homes.toLocaleString()} homes${keep?', before leaving out those outside your matching areas':''}. Loading it takes about ${more} more requests${left!=null?` of the ${left} you have left this month`:''}. Load them all?\n\nTighter filters or a price limit make it cheaper.`))throw Object.assign(new Error('Not loaded. Tighten your filters or set a price limit to use fewer requests.'),{cancel:true});
     let i=0;for(const [b,d] of F){step(++i,F.length);if(!await rest(b,range,d,add,f))full=false}}
   catch(e){full=false;stop=e instanceof TypeError?'Could not reach RealtyAPI. Check your connection.':e.message;if(e.lockout){KEY='';LS.set('key','')}if(e.cancel||e.lockout)went=false}
-  if(went){L0={at:Date.now(),...what.save,range,flt:f,homes:[...out.values()],full,cost};slimPh(L0.homes,Math.max(1,Math.min(PH,Math.floor(3e4/L0.homes.length))));let fit=LS.set('load',L0);if(!fit){slimPh(L0.homes,1);fit=LS.set('load',L0)}await build();if(!fit){LS.set('load',null);stop=(stop?stop+' ':'')+'This browser has no room to keep a list this big, so it will be gone when you close the page.'}if(!stop&&!full)stop='Some homes in the busiest places could not be loaded. Zoom in there to load them.';else if(stop&&!full)stop+=' This list is incomplete.'}
+  if(went){L0={at:Date.now(),...what.save,range,flt:f,homes:[...out.values()],full,cost};
+    {const F={};for(const id in STAR)if(FULL[id])F[id]=FULL[id];L0.homes.forEach(h=>{if(h.ph)F[h.id]=h.ph});FULL=F;await Promise.race([stash.put('homes-ph',JSON.stringify(F)),new Promise(r=>setTimeout(r,4000))])} // before the list, which starts a sync
+    slimPh(L0.homes,Math.max(1,Math.min(PH,Math.floor(3e4/L0.homes.length))));let fit=LS.set('load',L0);if(!fit){slimPh(L0.homes,1);fit=LS.set('load',L0)}await build();if(!fit){LS.set('load',null);stop=(stop?stop+' ':'')+'This browser has no room to keep a list this big, so it will be gone when you close the page.'}if(!stop&&!full)stop='Some homes in the busiest places could not be loaded. Zoom in there to load them.';else if(stop&&!full)stop+=' This list is incomplete.'}
   msg=stop;BUSY=false;ui();render()}
 const viewOf=b=>({boxes:[b],save:{b}});
 // ---- homes in the areas that pass the must-haves. The service only searches boxes, so cover the areas with a few
@@ -248,6 +251,7 @@ const mark=b=>{const i=spot(b),S=slides(b);PHI={id:SEL,i};b.dataset.n=S[i]&&S[i]
 const stripAt=(b,i)=>{if(!b)return;const t=b.querySelector('.tr');t.scrollTo({left:i*t.clientWidth,behavior:'instant'});mark(b);if(b.dataset.w)return;b.dataset.w=1;t.addEventListener('scroll',()=>mark(b),{passive:true});
   t.querySelectorAll('img').forEach(m=>m.addEventListener('error',()=>{m.parentNode.hidden=true;if(!b.querySelector('.sl:not([hidden]) img'))b.hidden=true;else mark(b)}));
   b.addEventListener('click',e=>{const c=e.target.closest('.pv,.nx');if(c)t.scrollBy({left:(c.className==='pv'?-1:1)*t.clientWidth,behavior:'smooth'});else if(e.target.matches('img')&&!b.matches('.big'))bigPh()})};
+stash.get('homes-ph',90).then(r=>r&&r.json()).then(F=>{if(!F)return;FULL={...F,...FULL};if(SEL&&on())render()}).catch(()=>{});
 const PD=document.createElement('dialog');PD.id='hs-pd';PD.setAttribute('aria-label','Photos');document.body.append(PD);
 function bigPh(){const h=SEL&&find(SEL);if(!h)return;const i=PHI.i;PD.innerHTML='<button type="button" class="x" aria-label="Close photos">✕</button>'+strip(h,1);PD.showModal();stripAt(PD.querySelector('.hs-ph'),i)}
 PD.addEventListener('click',e=>{if(e.target.closest('.x')||e.target.matches('.sl'))PD.close()});

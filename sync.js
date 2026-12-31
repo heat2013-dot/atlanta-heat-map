@@ -37,6 +37,10 @@ function merge(L,R,B){const M={...R},one=k=>{if(L[k]===undefined)return;M[k]=R[k
 // what this device should hold: a key that was cleared here stays cleared until a different one arrives
 const here=(M,L,B)=>{const o={set:M.set||'',fav:M.fav||{}};if(L.la!==undefined)Object.assign(o,{key:!L.key&&B.key!==undefined&&M.key===B.key?'':M.key||'',f:M.f||{},star:M.star||{},seen:M.seen||{}});return o};
 
+// The homes list travels with all of its photo ids when they fit in one message, otherwise with the few it carries itself
+async function pack(){const t=get('ahm-fs-load');try{const r=await stash.get('homes-ph',90),F=r&&await soon(r.json(),4000);if(F){const L=JSON.parse(t),P={};L.homes.forEach(h=>{if(F[h.id])P[h.id]=F[h.id]});const s=await seal(JSON.stringify({...L,photos:P}));if(s.length<3.4e6)return s}}catch(e){}return seal(t)}
+const unpack=t=>{try{const {photos,...L}=JSON.parse(t);return photos?[JSON.stringify(L),photos]:[t]}catch(e){return [t]}};
+
 let going=null,again=false,late=0,lastPull=0,err='',touch=0,free;const first=new Promise(r=>free=r);
 addEventListener('pointerdown',()=>touch=Date.now(),true);addEventListener('keydown',()=>touch=Date.now(),true);
 // don't swap things out from under a finger, an open dialog, someone typing, or a load that is using requests
@@ -45,16 +49,17 @@ function run(o={}){if(!S)return Promise.resolve();if(going){again=true;return go
 const dirty=()=>{const L=snap(),B=S.b||{};if(L.key==='')L.key=B.key;return !S.b||!eq(brief(L),{...pick(B,L)})},pick=(B,L)=>Object.fromEntries(Object.keys(L).map(k=>[k,B[k]]));
 async function step(o){for(let n=0;n<4;n++){lastPull=Date.now();let r;
     try{r=await call('get',{},o)}catch(e){if(e.code!=='unclaimed')throw e;await call('claim');S.rev=0;r={rev:0,d:null}} // the storage was emptied: start it again from this device
-    const R=r.d?JSON.parse(await unseal(r.d)):{},L=snap(),B=S.b||{},M=merge(L,R,B),H=here(M,L,B);let list=null;
+    const R=r.d?JSON.parse(await unseal(r.d)):{},L=snap(),B=S.b||{},M=merge(L,R,B),H=here(M,L,B);let list=null,photos=null;
     if(L.la!==undefined){const skip=+sessionStorage.getItem('ahm-sync-skip')||0;M.la=R.la||0;
-      if((R.la||0)>L.la&&R.la!==skip){const h=await call('homes-get',{},o);if(h.d){const t=await unseal(h.d);if(+(/^\{"at":(\d+)/.exec(t)||[])[1]===R.la)list=t}}
-      else if(L.la>(R.la||0)&&!o.last){await call('homes-put',{d:await seal(get('ahm-fs-load'))});M.la=L.la}}
+      if((R.la||0)>L.la&&R.la!==skip){const h=await call('homes-get',{},o);if(h.d){const t=await unseal(h.d);if(+(/^\{"at":(\d+)/.exec(t)||[])[1]===R.la)[list,photos]=unpack(t)}}
+      else if(L.la>(R.la||0)&&!o.last){await call('homes-put',{d:await pack()});M.la=L.la}}
     if(!eq(M,R)){try{S.rev=(await call('put',{rev:r.rev,d:await seal(JSON.stringify(M))},o)).rev}catch(e){if(e.code==='changed')continue;throw e}}else S.rev=r.rev;
     const now=snap();if(!eq(now,L))continue; // changed meanwhile: go again with that included
     // viewed marks are taken over in place, with no need to start the page again
     if(L.seen!==undefined&&!eq(H.seen,L.seen)){put('ahm-fs-seen',JSON.stringify(H.seen));L.seen=H.seen;if(window.HOMES&&HOMES.seen)HOMES.seen()}
     const turnOn=M.key&&!homesOn()&&!S.off,news=list||turnOn||!eq(H,{...L,la:undefined});
     if(news){if(engaged()||Date.now()-(+sessionStorage.getItem('ahm-sync-r')||0)<15000&&!o.fresh){late=1;return}
+      if(photos)await Promise.race([stash.put('homes-ph',JSON.stringify(photos)),new Promise(r=>setTimeout(r,4000))]);
       return adopt(M,H,L,list,turnOn)}
     late=0;S.b=brief({...M,...H,la:undefined});if(L.la!==undefined){S.b.la=L.la;S.b.key=M.key}S.at=Date.now();keep();free();return}
   throw Object.assign(new Error('busy'),{code:'busy'})}
