@@ -8,11 +8,14 @@ function style(night){const c=C[night?'dark':'light'],src='bg',l=(id,type,sl,o)=
   const road=(id,f,min,w,o={})=>[l(id+'-c','line','road',{minzoom:min,filter:f,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':o.big?c.bigcase:c.case,'line-opacity':o.co??(night?.5:.22),'line-width':z(...w.map((v,i)=>i%2?v+(o.cw??1.4):v))}}),
     l(id,'line','road',{minzoom:min,filter:f,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':o.big?c.big:c.road,'line-opacity':o.o??(night?.75:.85),'line-width':z(...w)}})];
   return {version:8,glyphs:new URL('look/fonts/',location.href.split('#')[0]).href+'{fontstack}/{range}.pbf',
-    sources:{bg:{type:'vector',url:'pmtiles://'+new URL('look/bg.pmtiles',location.href.split('#')[0]).href,attribution:'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, Overture Maps'},
+    sources:{bld:{type:'vector',url:'pmtiles://'+new URL('look/buildings.pmtiles',location.href.split('#')[0]).href},bg:{type:'vector',url:'pmtiles://'+new URL('look/bg.pmtiles',location.href.split('#')[0]).href,attribution:'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, Overture Maps'},
       county:{type:'geojson',data:county},keep:{type:'geojson',data:keep}},
     layers:[l('park','fill','park',{filter:['==',['geometry-type'],'Polygon'],paint:{'fill-color':c.park,'fill-opacity':night?.3:.32}}),
       l('stream','line','water',{filter:['==',['geometry-type'],'LineString'],paint:{'line-color':c.wline,'line-width':z(8,['case',['==',['get','s'],1],.6,0],14,['case',['==',['get','s'],1],4,1.6])}}),
       l('water','fill','water',{filter:['==',['geometry-type'],'Polygon'],paint:{'fill-color':c.water}}),
+      // building outlines, close up only
+      {id:'bld',type:'fill',source:'bld','source-layer':'b',minzoom:14,paint:{'fill-color':night?'#fff':'#fffdf7','fill-opacity':night?.07:.38}},
+      {id:'bld-l',type:'line',source:'bld','source-layer':'b',minzoom:14,paint:{'line-color':night?'#ece7da':'#4a463d','line-opacity':['interpolate',['linear'],['zoom'],14,night?.4:.45,16,night?.6:.7],'line-width':z(14,.5,17,1.3)}},
       ...road('minor',['all',is(6),['!',['has','l']]],12,[12,.35,14,2,17,13],{co:night?.35:.14}),
       ...road('link',['all',['has','l']],11,[11,.5,14,2.6,17,12]),
       ...road('mid',['all',is(5),['!',['has','l']]],10.5,[10.5,.4,13,2,17,16]),
