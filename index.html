@@ -138,7 +138,7 @@ button.link{border:0;background:none;padding:0;color:var(--acc);font-size:inheri
 </style>
 
 <style id="apple">
-:root{--bg:#f5f5f7;--panel:#fff;--ink:#1d1d1f;--mute:#6e6e73;--line:rgba(0,0,0,.09);--acc:#0071e3;--acc-ink:#fff;--fill:#e8e8ed;--track:#d2d2d7;
+:root{--bg:#f5f5f7;--panel:#fff;--ink:#1d1d1f;--mute:#636368;--line:rgba(0,0,0,.09);--acc:#0068d1;--acc-ink:#fff;--fill:#e8e8ed;--track:#d2d2d7;
   --glass:rgba(255,255,255,.74);--shadow:0 10px 30px rgba(0,0,0,.10),0 1px 3px rgba(0,0,0,.06);--blur:saturate(180%) blur(22px)}
 :root.dark{--bg:#000;--panel:#1c1c1e;--ink:#f5f5f7;--mute:#98989d;--line:rgba(255,255,255,.12);--acc:#0a84ff;--fill:#2c2c2e;--track:#3a3a3c;--glass:rgba(30,30,32,.74);--shadow:0 10px 30px rgba(0,0,0,.5)}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.011em;background:var(--bg)}
@@ -350,6 +350,13 @@ select:not([value=""]):disabled{opacity:.5;cursor:default}
   .legend{cursor:pointer}.legend:not(.full){padding:6px 8px 4px;border-radius:10px}.legend:not(.full)>b,.legend:not(.full) .fade{display:none}
   .legend:not(.full) .steps{margin:0 0 2px}.legend:not(.full) .steps i{height:5px}.legend:not(.full) .bar{height:5px;margin:0 0 2px}
 }
+.card.tip{width:auto;padding:9px 14px;border-radius:999px;pointer-events:none}.card.tip h3{margin:0;font-size:13.5px;font-weight:600}.card.tip .c,.card.tip.done{display:none}
+.side .card.tip{padding:10px 16px;border-radius:12px}
+.dtg.group{padding-top:12px;padding-bottom:14px}
+.mfb{display:flex;width:100%;align-items:center;gap:10px;border:0;background:none;color:var(--ink);font:inherit;font-size:14.5px;font-weight:500;padding:12px 0;cursor:pointer;text-align:left}.mfb #mf-x{flex:1;min-width:0;text-align:right;color:var(--mute);font-weight:400;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mfb::after{content:"";flex:none;width:7px;height:7px;border-right:2px solid #aeaeb2;border-bottom:2px solid #aeaeb2;transform:rotate(45deg);margin:-4px 4px 0 0}.mf-open .mfb::after{transform:rotate(-135deg);margin-top:4px}
+:root:not(.mf-open) body.m-score #mf,:root:not(.mf-open) .mhn{display:none}#mf>.sel{padding:9px 0;margin:0;border-top:.5px solid var(--line)}body:not(.m-score) #mf>.sel{border:0}
+#top:not(.all) li:nth-child(n+6){display:none}#top-more{display:block;margin:8px 14px 0;font-size:13.5px}#top-more[hidden]{display:none}
 </style>
 </head>
 <body class="m-score">
@@ -378,9 +385,8 @@ select:not([value=""]):disabled{opacity:.5;cursor:default}
       <div class="seg" id="dt-which" role="group" aria-label="Which commute to show" hidden><button data-i="0" class="on" aria-pressed="true">Work 1</button><button data-i="1" aria-pressed="false">Work 2</button><button data-i="2" aria-pressed="false">Longer</button></div>
       <div class="f"><div class="row"><label for="dt-max">Within</label><output id="o-dt">60 min</output></div>
         <input type="range" id="dt-max" min="10" max="90" step="5" value="60"></div>
-      <div class="sel"><label for="dt-scale">Colors</label><select id="dt-scale"><option value="fit" selected>stretch to what's in view</option><option value="fixed">fixed, 0 to the limit</option></select></div>
+      <div class="sel"><label for="dt-scale">Colors</label><select id="dt-scale"><option value="fit" selected>fit to this view</option><option value="fixed">fixed, 0 to the limit</option></select></div>
       <div class="hint" id="dt-msg"></div>
-      <div class="hint">The work location is the same one the Commute limit and score use. To hide areas that are too far, set Commute under Must-haves.</div>
     </div>
     </div>
 
@@ -411,15 +417,18 @@ select:not([value=""]):disabled{opacity:.5;cursor:default}
       <div class="prs" role="group" aria-labelledby="pr-l"><i></i><input type="range" id="pr-lo" min="150" max="1500" step="10" value="150" aria-label="Lowest home price"><input type="range" id="pr-hi" min="150" max="1500" step="10" value="1500" aria-label="Highest home price"></div>
       <div class="prb"><span><button type="button" data-pr="lo,-10" aria-label="Lowest price: $10k less">−</button>Min<button type="button" data-pr="lo,10" aria-label="Lowest price: $10k more">+</button></span><span><button type="button" data-pr="hi,-10" aria-label="Highest price: $10k less">−</button>Max<button type="button" data-pr="hi,10" aria-label="Highest price: $10k more">+</button></span></div></div>
     <div class="sel only-score"><label for="mh-sch">School score</label><select id="mh-sch"><option value="" selected>any</option><option value="60">60 or higher</option><option value="65">65 or higher</option><option value="70">70 or higher</option><option value="75">75 or higher</option><option value="80">80 or higher</option><option value="85">85 or higher</option><option value="90">90 or higher</option><option value="95">95 or higher</option></select></div>
-    <div class="sel only-score"><label for="mh-cr">Crime per 1,000</label><select id="mh-cr"><option value="" selected>any</option><option value="5">5 or lower</option><option value="10">10 or lower</option><option value="15">15 or lower</option><option value="20">20 or lower</option><option value="30">30 or lower</option><option value="40">40 or lower</option></select></div>
     <div class="f only-score cmf"><div class="sel"><label for="mh-cm">Commute</label><select id="mh-cm"><option value="" selected>any</option><option value="15">15 min or less</option><option value="20">20 min or less</option><option value="25">25 min or less</option><option value="30">30 min or less</option><option value="35">35 min or less</option><option value="40">40 min or less</option><option value="45">45 min or less</option><option value="60">60 min or less</option><option value="75">75 min or less</option></select></div>
       <div class="dtg wk"><div id="wk-list" class="wkl"></div>
         <form id="wk-form"><input id="wk-q" type="text" placeholder="Add a work address" aria-label="Add a work address" autocomplete="off"><button type="button" class="pill" id="wk-pick" aria-pressed="false">Pick on map</button></form>
         <button type="button" class="pill" id="wk-pin">Use searched address</button>
         <div class="seg" id="wk-when" role="group" aria-label="Commute time of day"><button data-p="1" class="on" aria-pressed="true">Rush hour</button><button data-p="0" aria-pressed="false">Off-peak</button></div></div>
     </div>
+    <button type="button" class="mfb only-score" id="mf-b" aria-expanded="false" aria-controls="mf"><span>More filters</span><span id="mf-x"></span></button>
+    <div id="mf">
+    <div class="sel only-score"><label for="mh-cr">Crime per 1,000</label><select id="mh-cr"><option value="" selected>any</option><option value="5">5 or lower</option><option value="10">10 or lower</option><option value="15">15 or lower</option><option value="20">20 or lower</option><option value="30">30 or lower</option><option value="40">40 or lower</option></select></div>
     <div class="sel"><label for="cty-s">County</label><input type="hidden" id="cty" value="">
       <select id="cty-s"></select></div>
+    </div>
     </div>
     <div class="match only-score" id="match" aria-live="polite"></div>
     <div class="hint only-score mhn"><span class="px" data-old="Home price is the Census median for 2019–2023; today's listings run higher." data-now="Home price is a typical home, estimated for {d}."></span> Areas stay if any typical part of them fits. Half the metro lives where crime is about 11 or less.</div>
@@ -454,7 +463,7 @@ select:not([value=""]):disabled{opacity:.5;cursor:default}
     <ol id="favs" class="toplist"></ol>
 
     <h2><span id="toph">Top areas</span> <span id="topn"></span></h2>
-    <ol id="top"></ol>
+    <ol id="top"></ol><button type="button" class="link" id="top-more" hidden></button>
     </div>
     <div class="only-schools"><h2><span id="stoph">Highest-scoring schools</span> <span id="stopn"></span></h2><ol id="stop" class="toplist"></ol></div>
 
@@ -499,7 +508,7 @@ select:not([value=""]):disabled{opacity:.5;cursor:default}
 <li>"Similar, but cheaper" lists areas at least 10% less expensive with zoned schools no more than 3 points lower, crime no more than 15% (or 2 per 1,000) higher and homeownership no more than 20 points lower. They also have to pass your other must-haves, and be within 20 miles or, once you add a work address, no more than 8 minutes farther from work. It does not compare home size, age or lot.</li>
 <li>Each measure is turned into a percentile within this 15-county metro, weighted by residents, and flipped where lower is better. The score is their average using your weights. The average resident sits at 50 on every measure, so a score is 50 plus or minus what each measure adds, which is what the bars on each card show. If a measure is missing, the score uses the rest, as long as they carry at least 60% of the weight.</li>
 <li>Income, poverty, education and homeownership rise and fall together, so they are averaged into one measure, "Income and education", instead of counting four times.</li>
-<li>Colors split the metro into fifths by residents: blue is the top fifth for your weights and orange the bottom fifth. The cutoffs move as you change the weights.</li>
+<li>Colors split the metro into fifths by residents: blue is the top fifth for your weights and red-orange the bottom fifth. The color key fades with the map, so the two always match. The cutoffs move as you change the weights.</li>
 <li>Income, home values, poverty, education and homeownership: U.S. Census Bureau American Community Survey 5-year estimates (2019–2023). Tract figures are medians and averages, so they hide variation inside the tract. Income and education are not the same as school quality or safety.</li>
 <li>Schools slider: the 2025 CCRPI scores of the area's zoned schools. For each level (elementary, middle, high) it averages the schools zoned there, weighted by how much of the area each zone covers, then averages the three levels. Where a system splits a level (Cartersville's K–3 primary and 4–5 elementary), both count. Zones are 2026–27, except Newton County's 2015–16 zones.</li>
 <li>Crime: FBI "offenses known to police" (murder, rape, robbery, aggravated assault, burglary, theft, vehicle theft, arson) per 1,000 residents, for the police agency that covers the area: city police inside city limits (Census 2025 city limits), county police or sheriff elsewhere. 2025 data, or 2024 where an agency did not report all of 2025. Cities that did not report use their county police or sheriff rate; Fulton areas outside a reporting city use the GBI 2024 county rate. Where an area straddles a city line the rates are blended by land area.</li>
@@ -544,26 +553,31 @@ const PARTS=[{k:'inc',label:'Median income',up:1,fmt:v=>'$'+Math.round(v/1000)+'
  {k:'ba',label:"Bachelor's or higher",up:1,fmt:v=>v.toFixed(0)+'%'},{k:'own',label:'Owner-occupied',up:1,fmt:v=>v.toFixed(0)+'%'}];
 const SHORT={ec:'Income, education',hv:'Home prices',sch:'Schools',cr:'Crime',tx:'Property tax',cv:'Conveniences',cm:'Commute'};
 const RAMP=['#ffffd9','#c7e9b4','#7fcdbb','#41b6c4','#1d91c0','#225ea8','#0c2c84'];
-const STEP=['#dc7350','#f0b07c','#f2dd94','#8fc7c3','#3f7fae'];
+// chosen so neighbors stay apart at the strength the map draws them, also with red-green color blindness
+const STEP=['#c9532f','#ee9651','#fae88f','#8ac7cb','#2c6a9c'];
 const stepC=(v,br)=>v==null?null:STEP[br.filter(b=>v>=b).length];
 let SBR=[20,40,60,80];const ZBR=[60,70,80,90];
-const legendSteps=(t,lab)=>`<b>${t}</b><div class="steps">${STEP.map(c=>`<i style="background:${c}"></i>`).join('')}</div><div class="slab">${lab.map(l=>`<span>${l}</span>`).join('')}</div>`;
-const VRAMP=['#440154','#46327e','#365c8d','#277f8e','#1fa187','#4ac16d','#a0da39','#fde725'];
+const legendSteps=(t,lab)=>`<b>${t}</b><div class="steps">${STEP.map(c=>`<i style="background:${lc(c)}"></i>`).join('')}</div><div class="slab">${lab.map(l=>`<span>${l}</span>`).join('')}</div>`;
+// demographics: one color, and the more there is the further it stands out from the background
+const VRAMPS=[['#f1ebf7','#d3c1e6','#b093d2','#8b63b8','#653a97','#3d1569'],['#33244a','#513a75','#7355a0','#9a7cc6','#c4aee3','#f0e6fb']];let VRAMP=VRAMPS[0];
+// the key shows colors as faded as the map does: mixed with what is under them (--lb) at the map's strength (--lo)
+const lc=c=>`color-mix(in srgb,${c} var(--lo,100%),var(--lb,#fff))`;
+function keyTone(){if(!map)return;const b=$('bg').value,o=MODE==='drive'?Math.min(.92,+$('op').value/100+.15):OP(),s=$('legend').style;s.setProperty('--lo',Math.round(o*100)+'%');s.setProperty('--lb',b==='street'?NIGHT?'#22262d':'#f4f1e8':b==='none'?NIGHT?'#000':'#f5f5f7':'#6d7263')}
 const pctf=v=>Math.round(v)+'%',RN=['White','Black','Hispanic','Asian','Other or multiracial'];
 const VIEWS={kid:{n:'Kids (under 18)',get:t=>t.kid,f:pctf},sen:{n:'Residents 65+',get:t=>t.sen,f:pctf},
   den:{n:'People per sq mi',get:t=>t.den,f:v=>Math.round(v).toLocaleString(),log:true},fb:{n:'Foreign-born residents',get:t=>t.dm&&t.dm.fb,f:pctf}};
 RN.forEach((n,i)=>VIEWS['r'+i]={n:n+' residents',get:t=>t.dm&&t.dm.r?t.dm.r[i]:null,f:pctf});
 const HOVER=matchMedia('(hover:hover)').matches;
 let VS=null,MODE='score'; // current view scale and tab
-function setView(){const V=MODE==='demo'?VIEWS[$('view').value]:null;
+function setView(){VRAMP=VRAMPS[+NIGHT];keyTone();const V=MODE==='demo'?VIEWS[$('view').value]:null;
   if(MODE==='drive'){const mx=+$('dt-max').value;VS={V:{n:'Drive time',get:t=>DRV.ready?dtMin(t):null,f:v=>Math.round(v)+' min'},lo:0,hi:mx,rev:true};
-    $('legend').innerHTML=DRV.ready?`<b>Drive time, ${dtWhen()} (minutes, estimate)</b><div class="bar dtb" style="background:linear-gradient(90deg,${DT_RAMP.join(',')})"></div>${dtLegend()}`:'<b>Drive time</b><div class="lab"><span>Add a work address in the panel</span></div>';return}
+    $('legend').innerHTML=DRV.ready?`<b>Drive time, ${dtWhen()} (minutes, estimate)</b><div class="bar dtb" style="background:linear-gradient(90deg,${DT_RAMP.map(lc).join(',')})"></div>${dtLegend()}`:'<b>Drive time</b><div class="lab"><span>Add a work address in the panel</span></div>';return}
   if(MODE==='schools'){VS=null;$('legend').innerHTML=legendSteps(sLevel==='c'?'Average of the three school scores':'2025 CCRPI school score',['<60','60s','70s','80s','90+']);return}
   if(!V){VS=null;scoreLegend();return}
   const vals=T.map(V.get).filter(v=>v!=null).sort((a,b)=>a-b),q=p=>vals[Math.min(vals.length-1,Math.floor(p*vals.length))];
   VS=V.log?{V,lo:Math.log10(Math.max(1,q(.02))),hi:Math.log10(q(.98)),log:true}:{V,lo:0,hi:Math.max(1,q(.95))};
   const lab=x=>V.f(VS.log?10**x:x);
-  $('legend').innerHTML=`<b>${V.n}</b><div class="bar" style="background:linear-gradient(90deg,${VRAMP.join(',')})"></div><div class="lab"><span>${lab(VS.lo)}${VS.log?' or less':''}</span><span>${lab(VS.hi)}+</span></div>`}
+  $('legend').innerHTML=`<b>${V.n}</b><div class="bar" style="background:linear-gradient(90deg,${VRAMP.map(lc).join(',')})"></div><div class="lab"><span>${lab(VS.lo)}${VS.log?' or less':''}</span><span>${lab(VS.hi)}+</span></div>`}
 function vcolor(t){const v=VS.V.get(t);if(v==null)return null;const x=VS.log?Math.log10(Math.max(1,v)):v;
   const u0=Math.max(0,Math.min(1,(x-VS.lo)/(VS.hi-VS.lo||1))),u=(VS.rev?1-u0:u0)*(VRAMP.length-1),i=Math.min(VRAMP.length-2,Math.floor(u)),f=u-i,a=hex(VRAMP[i]),b=hex(VRAMP[i+1]);
   return 'rgb('+a.map((c,j)=>Math.round(c+(b[j]-c)*f)).join(',')+')'}
@@ -591,7 +605,7 @@ let NIGHT=false;const EC=()=>!NIGHT?'#fff':map.getZoom()>=12.5?'#ccd3de':'#15181
 const hlHint=()=>{$('hlkey').hidden=!($('hl').value==='on'&&$('bg').value!=='street')};
 function setBG(){hlHint();const v=$('bg').value,was=NIGHT;NIGHT=THEME.dark&&(v==='street'||v==='none');document.documentElement.classList.toggle('night',NIGHT);
   Object.values(BG).forEach(l=>map.removeLayer(l));const b=v==='street'&&!FELT.failed?null:BG[v==='street'&&NIGHT?'night':v];if(b)b.addTo(map);const fl=v==='street'&&!FELT.failed;FELT.on=fl;FELT.show(fl,NIGHT);map.getContainer().style.background=fl?FELT.land(NIGHT):'';refNight();refShow();cityShow();return was!==NIGHT}
-const bgChange=()=>{if(!map||!setBG()||!T.length||!T[0].layer)return;if(MODE==='schools')setMode('schools');else draw()};
+const bgChange=()=>{if(!map||!setBG()||!T.length||!T[0].layer)return;if(MODE==='schools')setMode('schools');else{setView();draw()}};
 const $=i=>document.getElementById(i);
 const themeUI=()=>{const t=THEME.dark?'Light mode':'Dark mode';$('theme').querySelector('.tx-l').textContent=t;$('theme').title=t;$('theme').setAttribute('aria-label','Switch to '+t.toLowerCase())};themeUI();
 $('theme').addEventListener('click',()=>{THEME.flip();themeUI();bgChange()});THEME.sys.addEventListener('change',()=>{THEME.set();themeUI();bgChange()});
@@ -675,13 +689,13 @@ function draw(){sbSoon();ctyUI();clearTimeout(PRC.t);PRC.k=$('mh-pmin').value+'|
     const fc=VS?vcolor(t):stepC(t.s==null?null:Math.round(t.s),SBR);
     if(t.hex){const z=map.getZoom()>=12.5,f=fc||'#b9bec6';L.setStyle({fillColor:f,fillOpacity:fc?1:.55,color:z?EC():f,weight:z?.4:1.6,opacity:1});return}
     const op=OP(),bw=BW();
-    L.setStyle(fc==null?{fillColor:'#b9bec6',fillOpacity:op*.53,color:EC(),weight:bw,opacity:1}:{fillColor:fc,fillOpacity:op,color:EC(),weight:bw,opacity:1})});
-  if(HXR)map.getPane('hexp').style.opacity=T!==TR?OP():1;
+    L.setStyle(fc==null?{fillColor:'#b9bec6',fillOpacity:op*.53,color:EC(),weight:bw,opacity:1}:{fillColor:fc,fillOpacity:op,color:EC(),weight:bw,opacity:HTAB?.6:1})});
+  keyTone();if(HXR)map.getPane('hexp').style.opacity=T!==TR?OP():1;
   if(sel&&(!sel.hidden||SC)){sel.layer.setStyle({weight:2.5,color:'#1c2430',opacity:1});sel.layer.bringToFront()}
   const seen=new Set(),top=T.filter(t=>!t.hidden&&t.s!=null).sort((a,b)=>b.s-a.s).filter(t=>!t.hex||(!seen.has(t.tr.g)&&seen.add(t.tr.g))).slice(0,15);
   $('top').innerHTML=top.map(t=>areaLi(t)).join('')||'<li class="none">No areas match. Loosen a must-have.</li>';
   $('topn').textContent=top.length?'(best '+top.length+(ML.length?' that match':'')+')':'';
-  if(SC)matchLine();trimSoon();favDraw();
+  if(SC){matchLine();topMore()}moreUI();trimSoon();favDraw();
   if(sel&&MODE!=='schools')card(sel);if(window.HOMES)HOMES.redraw();saveSoon()}
 const kfmt=v=>v==null?'—':v>=1e6?'$'+(v/1e6).toFixed(1)+'M':'$'+Math.round(v/1000)+'k';
 const areaSub=t=>`${WORK.ready&&t.cmp?!t.hidden&&cmPart(t)?'part within '+$('mh-cm').value+' min · ':t.cmp.map(m=>m==null?'2h+':m+' min').join(' + ')+' · ':''}${t.sa&&t.hr&&t.hr[1]>t.hr[0]*1.05?kfmt(t.hr[0])+'–'+kfmt(t.hr[1]).slice(1):kfmt(t.hv)} · schools ${t.sch==null?'—':Math.round(t.sch)} · crime ${t.cr==null?'—':Math.round(t.cr)}`;
@@ -695,6 +709,10 @@ function matchLine(){const el=$('match'),tot=T.reduce((a,t)=>a+(t.p||0),0),L=T.f
   if(L.length){el.innerHTML=`<b>${n} area${L.length===1?'':'s'} match</b>${cut?`, ${cut===L.length?'all':cut.toLocaleString()} only in part because of the commute limit. The parts in reach are`:','} home to ${cut&&sh>=1?'about ':''}${sh<1?'under 1':Math.round(sh)}% of metro residents.`;return}
   const best=ML.map(m=>({m,c:T.filter(t=>ML.every(o=>o===m||o.ok(t))).length})).sort((a,b)=>b.c-a.c)[0];
   el.innerHTML='<b>Nothing matches everything.</b> '+(best.c?`Dropping the ${best.m.n} limit would leave ${best.c.toLocaleString()} area${best.c===1?'':'s'}.`:'Loosen at least two of your must-haves.')}
+const moreUI=()=>{const o=document.documentElement.classList.contains('mf-open'),x=[$('mh-cr').value&&'crime '+$('mh-cr').value+' or lower',ctyL().length>2?ctyL().length+' counties':ctyL().join(', ')].filter(Boolean).join(' · ');
+  $('mf-b').setAttribute('aria-expanded',o);$('mf-b').firstElementChild.textContent=o?'Fewer filters':'More filters';$('mf-x').textContent=o?'':x||'crime, county'};
+$('mf-b').addEventListener('click',()=>{document.documentElement.classList.toggle('mf-open');moreUI()});$('top-more').addEventListener('click',()=>{$('top').classList.toggle('all');topMore()});
+const topMore=()=>{const n=$('top').querySelectorAll('li[data-g]').length,a=$('top').classList.contains('all');$('top-more').hidden=n<6;$('top-more').textContent=a?'Show fewer':'Show '+(n-5)+' more'};
 $('mh-clear').addEventListener('click',()=>{['mh-pmin','mh-pmax','mh-sch','mh-cr','mh-cm','cty'].forEach(i=>$(i).value='');$('minscore').value=0;$('o-min').textContent='0';rangeFill();draw()});
 $('mh-cm').addEventListener('change',()=>{if(WORK.places.length)return;workList();if($('mh-cm').value&&!PHONE.matches)$('wk-q').focus()});
 ['mh-pmin','mh-pmax','mh-sch','mh-cr','mh-cm'].forEach(i=>$(i).addEventListener('change',()=>{
@@ -776,8 +794,8 @@ function deselect(){
   userAct=0;saveSoon();if(PHONE.matches)setSheet('peek')}
 $('card').addEventListener('click',e=>{if(e.target.closest('.cx'))deselect()});
 $('card').addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.k)d.open?OPEN.add(d.dataset.k):OPEN.delete(d.dataset.k)},true);
-// Colors fade as you zoom in, so streets and buildings show through at street level.
-const OP=()=>{const z=map?map.getZoom():10;return +$('op').value/100*(z<=11?1:z>=15?.5:1-(z-11)*.125)};
+// Colors step back on the Homes tab, so the homes stand out. They also fade as you zoom in, so streets and buildings show through at street level.
+const OP=()=>{const z=map?map.getZoom():10;return (HTAB?.5:1)*+$('op').value/100*(z<=11?1:z>=15?.5:1-(z-11)*.125)};
 // --- freeways, shields and county lines drawn above the colors (ref.json, built by scripts/build_ref.py)
 let REF=null;
 // highway signs: the interstate shield, the US highway shield, and Georgia's state route sign, a number in the outline of
@@ -823,11 +841,13 @@ let REFD=[],STS=null;function streetSigns(){if(STS){map.removeLayer(STS);STS=nul
     for(const [p,q] of P){if(mine.some(m=>Math.hypot(m.x-p.x,m.y-p.y)<320)||taken.some(m=>Math.abs(m.x-p.x)<42&&Math.abs(m.y-p.y)<34))continue;mine.push(p);taken.push(p);
       L.marker(q,{pane:'refm',interactive:false,keyboard:false,icon:L.divIcon({className:'',html:roadSign(h.n,h.s),iconSize:[0,0]})}).addTo(STS)}}
   STS.addTo(map);FELT.keep()}
-function refCull(){if(!REF)return;const taken=[],hit=r=>taken.some(t=>r.x0<t.x1&&r.x1>t.x0&&r.y0<t.y1&&r.y1>t.y0);
+function refCull(){if(!REF)return;const on={},taken=[],hit=r=>taken.some(t=>r.x0<t.x1&&r.x1>t.x0&&r.y0<t.y1&&r.y1>t.y0);
   const box=(m,w,h)=>{const p=map.latLngToContainerPoint(m.getLatLng());return{x0:p.x-w/2,x1:p.x+w/2,y0:p.y-h/2,y1:p.y+h/2}};
   if(map.hasLayer(REF.lab))REF.lab.eachLayer(m=>taken.push(box(m,90,14)));
   for(const k of ['sh','as']){if(!map.hasLayer(REF[k]))continue;REF[k].eachLayer(m=>{const el=m.getElement();if(!el)return;const r=box(m,k==='sh'?34:30,k==='sh'?28:25);
-    const ok=!hit(r);el.style.visibility=ok?'':'hidden';if(ok)taken.push({x0:r.x0-6,x1:r.x1+6,y0:r.y0-4,y1:r.y1+4})})}}
+    const far=HTAB&&map.getZoom()<11,ll=m.getLatLng(),mine=far&&(on[el.textContent]=on[el.textContent]||[]),p=far&&map.latLngToContainerPoint(ll);
+    // among homes for sale, zoomed out: freeways only, each signed once in a while
+    const ok=!hit(r)&&!(far&&(k==='as'||mine.some(q=>q.distanceTo(p)<300)));if(ok&&far)mine.push(p);el.style.visibility=ok?'':'hidden';if(ok)taken.push({x0:r.x0-6,x1:r.x1+6,y0:r.y0-4,y1:r.y1+4})})}}
 // --- show my location
 function locCtl(){if(!navigator.geolocation)return;let me=null,acc=null;
   const C=L.Control.extend({onAdd(){const d=L.DomUtil.create('div','leaflet-bar loc'),a=L.DomUtil.create('a','',d);a.href='#';a.setAttribute('role','button');a.title='Show my location';a.setAttribute('aria-label','Show my location');
@@ -909,7 +929,7 @@ function init(data){T=TR=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,mi
   setBG();
   map.on('moveend',dtMoved);
   refLoad();map.on('zoomend',cityShow);
-  map.on('zoomend',()=>{if(!T.length||!T[0].layer)return;draw();if(sLayer)sLayer.eachLayer(l=>l.setStyle({fillOpacity:OP()}))});
+  map.on('zoomend',()=>{if(!T.length||!T[0].layer)return;draw();keyTone();if(sLayer)sLayer.eachLayer(l=>l.setStyle({fillOpacity:OP()}))});
   const LC=L.Control.extend({onAdd(){const el=$('layers');el.hidden=false;L.DomEvent.disableClickPropagation(el);L.DomEvent.disableScrollPropagation(el);return el}});
   new LC({position:'topleft'}).addTo(map);locCtl();
   const lb=document.querySelector('#layers .lbtn'),lp=$('lpanel'),lset=o=>{lp.hidden=!o;lb.setAttribute('aria-expanded',o)};
@@ -954,6 +974,10 @@ $('d-hv').addEventListener('change',draw);
 $('cty-s').addEventListener('change',e=>{const v=e.target.value,L=ctyL();if(!v)return;$('cty').value=v==='*'?'':(L.includes(v)?L.filter(c=>c!==v):[...L,v]).sort().join(',');e.target._k=null;draw()});
 $('view').addEventListener('change',()=>{if(!T.length)return;setView();draw()});
 const CARD0=$('card').innerHTML;
+// "Tap any area" is one line, and gone for good once something has been opened
+let TIPPED=false;try{TIPPED=!!localStorage.getItem('ahm-tip')}catch(e){}
+const tipUI=()=>{const c=$('card'),open=!!c.querySelector('.cx'),tip=!c.querySelector('button')&&!!c.querySelector('h3');if(open&&!TIPPED){TIPPED=true;try{localStorage.setItem('ahm-tip','1')}catch(e){}}c.classList.toggle('tip',tip);c.classList.toggle('done',tip&&TIPPED)};
+tipUI();new MutationObserver(tipUI).observe($('card'),{childList:true,subtree:true});
 // the optional Homes tab (homes.js) is the score map with a different panel
 let HTAB=false;
 const WKB=$('wk-list').parentNode,WKH=WKB.parentNode;
@@ -961,7 +985,7 @@ function setMode(m){{const at=m==='drive'?$('dt-seat'):WKH;if(WKB.parentNode!==a
   if(!T.length)return;
   if(m==='schools'){map.removeLayer(group);zDraw();SP=sDraw();$('card').innerHTML=pinBox(null)+'<h3>'+TAP+' any school zone</h3><div class="c">Select a zone or a school\'s name to see its score.</div>'}
   else{if(!map.hasLayer(group))group.addTo(map);sClear();zDraw();if(sel)card(sel);else $('card').innerHTML=pinBox(null)+CARD0}
-  setView();draw();dtPaint();saveSoon();return m==='schools'?SP:Promise.resolve()}
+  setView();draw();refShow();dtPaint();saveSoon();return m==='schools'?SP:Promise.resolve()}
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
 document.querySelector('.tabs').addEventListener('keydown',e=>{const B=[...document.querySelectorAll('.tabs button')],i=B.indexOf(document.activeElement);if(i<0)return;
   const j=e.key==='ArrowRight'?(i+1)%B.length:e.key==='ArrowLeft'?(i+B.length-1)%B.length:e.key==='Home'?0:e.key==='End'?B.length-1:-1;if(j<0)return;e.preventDefault();B[j].focus();B[j].click()});
@@ -1061,7 +1085,7 @@ $('stop').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)re
 $('cmin').addEventListener('input',()=>{$('o-cmin').textContent=$('cmin').value;if(sLevel==='c')sDraw()});
 document.querySelectorAll('#slv button').forEach(b=>b.addEventListener('click',()=>{sLevel=b.dataset.k;document.querySelectorAll('#slv button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});lvClass();setView();sDraw()}));
 $('smin').addEventListener('input',()=>{$('o-smin').textContent=$('smin').value;sDraw()});
-$('op').addEventListener('input',()=>{if(sLayer)sLayer.eachLayer(l=>l.setStyle({fillOpacity:OP()}))});
+$('op').addEventListener('input',()=>{keyTone();if(sLayer)sLayer.eachLayer(l=>l.setStyle({fillOpacity:OP()}))});
 $('bg').addEventListener('change',bgChange);
 $('fl').addEventListener('change',()=>{if(map)setFlood()});
 $('rf').addEventListener('change',()=>{if(map)refShow()});
@@ -1184,7 +1208,7 @@ let MINE=true;(()=>{const own=!!ST.me&&ST.me===store.get('ahm-me'),setup=ST.home
   if(v==null||!MINE)return;const old=Object.fromEntries(new URLSearchParams(v));
   if(!setup)[...MEM,'w','wl'].forEach(k=>delete ST[k]);if(own)delete ST.fav;if(ST.w)delete old.wl;
   for(const k of [...MEM,'w','wl'])if(ST[k]==null&&old[k]!=null)ST[k]=old[k]})();
-const touched=e=>{if(e.target.closest&&(e.target.closest('#mhbox,#rankbox,#hs-ctl,#dt-box')&&(e.type!=='click'||e.target.closest('button'))||e.type!=='click'&&MEM.includes(e.target.id))){MINE=true;saveSoon()}};
+const touched=e=>{if(e.target.closest&&(e.target.closest('#mhbox,#rankbox,#hs-where,#hs-ctl,#dt-box')&&(e.type!=='click'||e.target.closest('button'))||e.type!=='click'&&MEM.includes(e.target.id))){MINE=true;saveSoon()}};
 let READY=false,SP=Promise.resolve(),saveT=null;
 function saveSoon(){if(!READY)return;clearTimeout(saveT);saveT=setTimeout(save,250)}
 function save(){saveT=null;const q=new URLSearchParams();if(HTAB||MODE!=='score')q.set('tab',HTAB?'homes':MODE);
@@ -1329,7 +1353,7 @@ function dtGrid(from,peak){const g=DRV.net,{N,lon,lat,off,nb}=g,W=g.w[peak],la=f
   return G}
 function dtSync(){const G=WORK.grids;DRV.ready=WORK.ready&&G.length>0;if(WORK.places.length<2)DRV.i=0;
   DRV.grid=!DRV.ready?null:DRV.i===2?G[0].map((v,c)=>Math.max(v,G[1][c])):G[DRV.i];
-  $('dt-msg').textContent=DRV.ready?`Grayed-out places are more than ${$('dt-max').value} minutes away ${WORK.peak?'at rush hour':'off-peak'}${DRV.i===2?' from at least one of the two':''}. Estimates from OpenStreetMap roads and ARC congestion data, not live traffic.`:WORK.places.length?'Working out drive times…':'Add a work address or pick a spot on the map to shade it by drive time, from green (closest) to purple (farthest). Rush hour means weekday 7–9 AM and 4:30–6:30 PM.';
+  $('dt-msg').textContent=DRV.ready?`Grayed-out places are more than ${$('dt-max').value} minutes away ${WORK.peak?'at rush hour':'off-peak'}${DRV.i===2?' from at least one of the two':''}. Estimates from OpenStreetMap roads and ARC congestion data, not live traffic.`:WORK.places.length?'Working out drive times…':'Add where you work to color the map by drive time: light is close, dark is far. Rush hour is weekdays 7–9 AM and 4:30–6:30 PM.';
   dtUI();dtPaint()}
 const gridAt=(G,la,lo)=>{const x=Math.floor((lo-DT_BOX[0])/DT_DX),y=Math.floor((la-DT_BOX[1])/DT_DY);
   if(!G||x<0||x>=DT_W||y<0||y>=DT_H)return null;const v=G[y*DT_W+x];return v<Infinity?Math.max(1,Math.round(v/60)):null};
@@ -1338,7 +1362,7 @@ const dtAt=(la,lo)=>{if(!DRV.ready)return null;const x=Math.floor((lo-DT_BOX[0])
 const dtMin=t=>dtAt(t.la,t.lo);
 const dtWhen=()=>WORK.peak?'rush hour':'off-peak';
 // drive-time colors: distinct hues so time bands stand apart (green = close, purple = at the limit)
-const DT_RAMP=['#1a9641','#a6d96a','#ffe45c','#fdae61','#e8412c','#8e1d8f'];
+const DT_RAMP=['#fff6bf','#fdc968','#f4905a','#d9527a','#93358c','#3f1d66']; // near is light, far is dark, so it reads without telling red from green
 // color range [lo, hi, step] in minutes: fixed 0..limit, or stretched to the drive times inside the current view
 function dtRange(){const mx=+$('dt-max').value;if($('dt-scale').value!=='fit'||!DRV.ready||!map)return [0,mx,dtStep(mx)];
   const b=map.getBounds(),G=DRV.grid,x0=Math.max(0,Math.floor((b.getWest()-DT_BOX[0])/DT_DX)),x1=Math.min(DT_W-1,Math.ceil((b.getEast()-DT_BOX[0])/DT_DX)),
@@ -1366,7 +1390,7 @@ function dtPaint(){if(DRV.layer){map.removeLayer(DRV.layer);DRV.layer=null}if(!D
     if(a<=mx&&b<=mx&&c<=mx&&d<=mx)v=(a*(1-fx)+b*fx)*(1-fy)+(c*(1-fx)+d*fx)*fy;else v=g(Math.round(gx),Math.round(gy));
     V[y*W+x]=v}}
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=y*W+x,v=V[k],p=k*4;if(v!==v)continue;
-    if(v>mx){D[p]=60;D[p+1]=60;D[p+2]=67;D[p+3]=150;continue}
+    if(v>mx){D[p]=D[p+1]=NIGHT?95:150;D[p+2]=NIGHT?102:156;D[p+3]=NIGHT?95:85;continue}
     const r=x<W-1?V[k+1]:v,dn=y<H-1?V[k+W]:v;
     if(r>mx||dn>mx||(x>0&&V[k-1]>mx)||(y>0&&V[k-W]>mx)){D[p]=10;D[p+1]=132;D[p+2]=255;D[p+3]=255;continue}
     const c=PAL[Math.max(0,Math.min(255,Math.round((v-R0)/RS*255)))],bnd=Math.floor(v/ST);
