@@ -118,3 +118,7 @@ It needs an Upstash Redis database (free plan) connected to the Vercel project u
 ## Street background
 
 The Street background is drawn on the device by `look/felt.js` with MapLibre GL, above the area colors and below the markers. `look/bg.pmtiles` holds roads, water, parks and place names for the metro: OpenStreetMap data by way of Overture Maps (ODbL, credited on the map), cut into tiles with tippecanoe. Fonts are Noto Sans (OFL). Nothing in it uses a paid service. If MapLibre cannot load, the page falls back to Esri's street tiles. The aerial backgrounds are Esri's. `preview.html` only forwards old links to the main page.
+
+## Illustrated trial map
+
+`illustrated.html` (not linked from the main page) is a trial of a hand-painted look for Milton and Alpharetta only. It is a copy of `index.html` that loads `look/illus.js` instead of `look/felt.js`, with textures in `look/art/` (drawn for this project) and shapes in `look/illus.pmtiles` (woods, fields, golf courses and building outlines from Overture Maps: OpenStreetMap, ESA WorldCover and the building footprint sources Overture lists). If it is not adopted, delete those files.
