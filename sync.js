@@ -21,7 +21,7 @@ async function call(op,x={},o={}){const c=new AbortController(),t=setTimeout(()=
 // ---- what is kept the same. Homes parts only take part while homes for sale are on in this browser
 const homesOn=()=>get('ahm-fs-on')!=null,J=(k,d)=>{try{return JSON.parse(get(k))??d}catch(e){return d}},loadAt=()=>+(/^\{"at":(\d+)/.exec((get('ahm-fs-load')||'').slice(0,40))||[])[1]||0;
 const favMap=s=>Object.fromEntries(favParse(s).map(f=>[f.la.toFixed(5)+','+f.lo.toFixed(5),f.n||'']));
-function snap(){const o={set:get('ahm-set')||'',fav:favMap(get('ahm-shortlist'))};if(homesOn())Object.assign(o,{key:J('ahm-fs-key',''),f:J('ahm-fs-f',{}),star:J('ahm-fs-star',{}),la:loadAt()});return o}
+function snap(){const o={set:get('ahm-set')||'',fav:favMap(get('ahm-shortlist'))};if(homesOn())Object.assign(o,{key:J('ahm-fs-key',''),f:J('ahm-fs-f',{}),star:J('ahm-fs-star',{}),seen:J('ahm-fs-seen',{}),la:loadAt()});return o}
 const can=x=>x&&typeof x==='object'?'{'+Object.keys(x).filter(k=>x[k]!==undefined).sort().map(k=>k+':'+can(x[k])).join()+'}':JSON.stringify(x);
 const eq=(a,b)=>can(a)===can(b),brief=o=>({...o,star:o.star&&Object.fromEntries(Object.entries(o.star).map(([k,h])=>[k,h.at||1]))});
 // Three-way: what changed here since the devices were last in step wins, otherwise the stored one. On a device's first sign-in there is
@@ -29,12 +29,13 @@ const eq=(a,b)=>can(a)===can(b),brief=o=>({...o,star:o.star&&Object.fromEntries(
 function merge(L,R,B){const M={...R},one=k=>{if(L[k]===undefined)return;M[k]=R[k]===undefined?L[k]:B[k]===undefined||eq(L[k],B[k])?R[k]:L[k]},
     map=(k,id)=>{if(L[k]===undefined)return;const l=L[k],r=R[k]||{},b=B[k],o={};for(const i of new Set([...Object.keys(r),...Object.keys(l)])){const at=x=>x[i]===undefined?undefined:id(x[i]);
       const mine=R[k]===undefined?true:b===undefined?r[i]===undefined:at(l)!==(b[i]);const v=mine?l[i]:r[i];if(v!==undefined)o[i]=v}M[k]=o};
+  if(L.seen!==undefined){const o={...R.seen};for(const i in L.seen)o[i]=Math.max(o[i]||0,L.seen[i]);M.seen=Object.fromEntries(Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,600))} // homes viewed on any device
   one('set');one('f');map('fav',x=>x);map('star',x=>x.at||1);
   M.fav=Object.fromEntries(Object.entries(M.fav||{}).slice(0,8));
   if(L.key!==undefined)M.key=L.key&&(!R.key||B.key!==undefined&&L.key!==B.key)?L.key:R.key||''; // a key refused on one device isn't erased from the others
   return M}
 // what this device should hold: a key that was cleared here stays cleared until a different one arrives
-const here=(M,L,B)=>{const o={set:M.set||'',fav:M.fav||{}};if(L.la!==undefined)Object.assign(o,{key:!L.key&&B.key!==undefined&&M.key===B.key?'':M.key||'',f:M.f||{},star:M.star||{}});return o};
+const here=(M,L,B)=>{const o={set:M.set||'',fav:M.fav||{}};if(L.la!==undefined)Object.assign(o,{key:!L.key&&B.key!==undefined&&M.key===B.key?'':M.key||'',f:M.f||{},star:M.star||{},seen:M.seen||{}});return o};
 
 let going=null,again=false,late=0,lastPull=0,err='',touch=0,free;const first=new Promise(r=>free=r);
 addEventListener('pointerdown',()=>touch=Date.now(),true);addEventListener('keydown',()=>touch=Date.now(),true);
@@ -50,6 +51,8 @@ async function step(o){for(let n=0;n<4;n++){lastPull=Date.now();let r;
       else if(L.la>(R.la||0)&&!o.last){await call('homes-put',{d:await seal(get('ahm-fs-load'))});M.la=L.la}}
     if(!eq(M,R)){try{S.rev=(await call('put',{rev:r.rev,d:await seal(JSON.stringify(M))},o)).rev}catch(e){if(e.code==='changed')continue;throw e}}else S.rev=r.rev;
     const now=snap();if(!eq(now,L))continue; // changed meanwhile: go again with that included
+    // viewed marks are taken over in place, with no need to start the page again
+    if(L.seen!==undefined&&!eq(H.seen,L.seen)){put('ahm-fs-seen',JSON.stringify(H.seen));L.seen=H.seen;if(window.HOMES&&HOMES.seen)HOMES.seen()}
     const turnOn=M.key&&!homesOn()&&!S.off,news=list||turnOn||!eq(H,{...L,la:undefined});
     if(news){if(engaged()||Date.now()-(+sessionStorage.getItem('ahm-sync-r')||0)<15000&&!o.fresh){late=1;return}
       return adopt(M,H,L,list,turnOn)}
@@ -57,10 +60,10 @@ async function step(o){for(let n=0;n<4;n++){lastPull=Date.now();let r;
   throw Object.assign(new Error('busy'),{code:'busy'})}
 // Take over what another device changed: store it, then start the page again in the same place
 function adopt(M,H,L,list,turnOn){flush();clearTimeout(saveT);READY=false;const parts={'ahm-set':H.set,'ahm-shortlist':Object.entries(H.fav).map(([k,n])=>k+(n?','+n:'')).join(';')};
-  if(L.la!==undefined||turnOn){const Q=turnOn?M:H;Object.assign(parts,{'ahm-fs-on':'1','ahm-fs-key':JSON.stringify(Q.key||''),'ahm-fs-f':JSON.stringify(Q.f||{}),'ahm-fs-star':JSON.stringify(Q.star||{})})}
+  if(L.la!==undefined||turnOn){const Q=turnOn?M:H;Object.assign(parts,{'ahm-fs-on':'1','ahm-fs-key':JSON.stringify(Q.key||''),'ahm-fs-f':JSON.stringify(Q.f||{}),'ahm-fs-star':JSON.stringify(Q.star||{}),'ahm-fs-seen':JSON.stringify(Q.seen||{})})}
   for(const k in parts)put(k,parts[k]);let la=L.la||0;
   if(list)try{put('ahm-fs-load',list);la=M.la}catch(e){sessionStorage.setItem('ahm-sync-skip',M.la)}
-  S.b=brief({set:H.set,fav:H.fav,...(L.la!==undefined||turnOn?{key:M.key||'',f:(turnOn?M:H).f||{},star:(turnOn?M:H).star||{},la}:{})});S.at=Date.now();keep();
+  S.b=brief({set:H.set,fav:H.fav,...(L.la!==undefined||turnOn?{key:M.key||'',f:(turnOn?M:H).f||{},star:(turnOn?M:H).star||{},seen:(turnOn?M:H).seen||{},la}:{})});S.at=Date.now();keep();
   sessionStorage.setItem('ahm-sync-r',turnOn?0:Date.now());history.replaceState(null,'',location.pathname+location.hash.replace(/([#&])homes=1&?/,'$1'));location.reload();return new Promise(()=>{})}
 
 setInterval(()=>{if(!S||document.hidden||going)return;if(late&&!engaged()||!err&&dirty()||err&&Date.now()-lastPull>30000)run()},4000);
@@ -93,4 +96,4 @@ const B0=document.getElementById('acct-open');B0.hidden=false;B0.addEventListene
   if(!window.crypto||!crypto.subtle){show('none','This browser can\'t do a private sign-in.');return}
   try{const r=await call('status');if(D.open)show(!r.ready?'none':r.claimed?'in':'new')}catch(e){if(D.open)show('none',say.offline)}});
 if(S)run();else free();ui();setTimeout(free,6000);
-return {first,on:()=>!!S,homesOff(){if(S){S.off=1;if(S.b)for(const k of ['key','f','star','la'])delete S.b[k];keep()}},homesOnAgain(){if(S&&S.off){delete S.off;keep()}},_s:()=>({S,err,late,going:!!going}),run}})();
+return {first,on:()=>!!S,homesOff(){if(S){S.off=1;if(S.b)for(const k of ['key','f','star','seen','la'])delete S.b[k];keep()}},homesOnAgain(){if(S&&S.off){delete S.off;keep()}},_s:()=>({S,err,late,going:!!going}),run}})();

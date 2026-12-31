@@ -5,7 +5,7 @@
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem('ahm-fs-'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('ahm-fs-'+k,JSON.stringify(v));return true}catch(e){return false}}};
 const API='https://zillow.realtyapi.io/search/bymapbounds',KEEP=10,on=()=>MODE==='score'&&HTAB,TYPES={singleFamily:'House',townhome:'Townhome',condo:'Condo',multiFamily:'Multi-family',manufactured:'Manufactured',land:'Land',lot:'Land'};
 LS.set('on',1);if(window.SYNC&&ST.homes==='1')SYNC.homesOnAgain();
-let KEY=LS.get('key',''),L0=LS.get('load',null),STAR=LS.get('star',{}),H=[],SEL=null,SHOWN=[],MORE=25,BUSY=false,left=LS.get('left',null),msg='',layer=L.layerGroup();
+let KEY=LS.get('key',''),L0=LS.get('load',null),STAR=LS.get('star',{}),SEEN=LS.get('seen',{}),H=[],SEL=null,SHOWN=[],MORE=25,BUSY=false,left=LS.get('left',null),msg='',layer=L.layerGroup();
 map.createPane('homes').style.zIndex=610;
 
 // ---- panel
@@ -26,7 +26,8 @@ body.hs-tab #card.idle{display:none}#hs .two select{max-width:92px}#hs-ctl>.grou
 .card details .why{margin:8px 0 0}.card details .why>b{display:none}.hs-key10{display:flex;align-items:center;gap:6px;margin:0 14px 2px;order:3;font-size:12px;color:var(--mute)}.hs-key10 i{width:10px;height:10px;border-radius:50%;background:#15803d;border:1.5px solid #fff;box-shadow:0 0 0 .5px var(--line)}
 .hs-pin span{display:inline-block;transform:translate(-50%,-50%);background:#fff;color:#1d1d1f;font:600 11.5px/1 -apple-system,system-ui,sans-serif;padding:5px 7px;border-radius:999px;border:2px solid var(--c,#8e8e93);box-shadow:0 1px 4px rgba(0,0,0,.35);white-space:nowrap}
 @media (pointer:coarse){.hs-pin span::before{content:'';position:absolute;inset:-9px -5px}}
-.hs-pin.on span{background:#1d1d1f;color:#fff}.hs-pin{z-index:1}.hs-pin.on{z-index:9999!important}
+.hs-tag.vw{background:rgba(142,142,147,.2);color:var(--mute)}.hs-pin.seen span{background:#dcdce1;color:#55555a}.hs-pin.top.seen span{background:#d3e9da;color:#14532d;border-color:#15803d}.hs-cl.seen span{background:#dcdce1;color:#55555a}.hs-cl.top.seen span{background:#d3e9da;color:#14532d;border-color:#15803d}.dark .hs-tag.vw{color:var(--mute)}
+.hs-pin.on span,.hs-pin.on.seen span{background:#1d1d1f;color:#fff}.hs-pin{z-index:1}.hs-pin.on{z-index:9999!important}
 .hs-facts{font-size:14px;margin:4px 0 0}.hs-go{display:block;text-align:center;border-radius:10px;padding:9px;font-weight:600;font-size:14px;background:var(--acc);color:#fff;text-decoration:none;margin:0 0 8px}
 .hs-row{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:5px 0;border-top:.5px solid var(--line)}.hs-row span{color:var(--mute)}.hs-row b{font-weight:600;text-align:right}
 .dark .hs-tag{color:#6fdc93}@media (max-width:820px){#hs-key input{font-size:16px}}`;document.head.appendChild(css);
@@ -206,7 +207,7 @@ function ui(){low();if(msg===NONE&&T.some(t=>!t.hidden))msg='';{const o=document
   if(KEY&&left!=null)bits.push(`${left} free requests left this month.`);$('hs-msg').textContent=bits.filter(Boolean).join(' ')}
 function render(){if(!on()){SEL=null;if(map.hasLayer(layer))map.removeLayer(layer);return}if(!map.hasLayer(layer))layer.addTo(map);
   if(H.length&&SA)scoreAll();SHOWN=pick();$('hs-n').textContent=H.length||SHOWN.length?'('+SHOWN.length+($('hs-sort').value==='star'?' saved':H.length!==SHOWN.length?' of '+H.length:'')+')':'';
-  $('hs-list').innerHTML=SHOWN.slice(0,MORE).map(h=>`<li data-h="${esc(String(h.id))}" tabindex="0" role="button" class="${SEL===String(h.id)?'sel':''}"><div class="nm"><b>${full$(h.$)}${tags(h)}</b><span>${esc(facts(h))}</span><span>${esc(h.a||'Address not shown')}, ${esc(h.city||h.c||'')}</span></div><div class="sc">${h.s==null?'—':Math.round(h.s)}</div></li>`).join('')+(SHOWN.length>MORE?`<li data-more="1" role="button" tabindex="0"><div class="nm"><span>Show more</span></div></li>`:!SHOWN.length&&(L0||$('hs-sort').value==='star')?`<li><div class="nm"><span>${SAX?'Your homes are saved, but the map data did not finish loading. Check your connection, then reload the page.':PEND?'Loading your homes…':$('hs-sort').value==='star'?'No saved homes yet. Open a home and tap ☆ to save it.':H.length?'No homes pass your limits.':'No homes for sale found there with these limits.'}</span></div></li>`:'');
+  $('hs-list').innerHTML=SHOWN.slice(0,MORE).map(h=>`<li data-h="${esc(String(h.id))}" tabindex="0" role="button" class="${SEL===String(h.id)?'sel':''}${SEEN[h.id]?' seen':''}"><div class="nm"><b>${full$(h.$)}${SEEN[h.id]?'<i class="hs-tag vw">✓ Viewed</i>':''}${tags(h)}</b><span>${esc(facts(h))}</span><span>${esc(h.a||'Address not shown')}, ${esc(h.city||h.c||'')}</span></div><div class="sc">${h.s==null?'—':Math.round(h.s)}</div></li>`).join('')+(SHOWN.length>MORE?`<li data-more="1" role="button" tabindex="0"><div class="nm"><span>Show more</span></div></li>`:!SHOWN.length&&(L0||$('hs-sort').value==='star')?`<li><div class="nm"><span>${SAX?'Your homes are saved, but the map data did not finish loading. Check your connection, then reload the page.':PEND?'Loading your homes…':$('hs-sort').value==='star'?'No saved homes yet. Open a home and tap ☆ to save it.':H.length?'No homes pass your limits.':'No homes for sale found there with these limits.'}</span></div></li>`:'');
   $('hs-k10').hidden=SHOWN.length<11;pins();if(SEL&&!sel){const h=find(SEL);if(h)homeCard(h);else SEL=null}}
 const find=id=>SHOWN.find(h=>String(h.id)===id)||H.find(h=>String(h.id)===id);
 // Homes close together on screen share a bubble with a count. The first ten in the list are green, and so is any bubble holding one.
@@ -216,16 +217,20 @@ function clusters(){const z=map.getZoom();if(clFor===SHOWN&&clZ===z)return CL;cl
     if(D)for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const c of G.get(key(gx+a,gy+b))||[]){const v=(c.p.x-p.x)**2+(c.p.y-p.y)**2;if(v<d){d=v;best=c}}
     if(best){best.H.push(h);if(i<10)best.top=true;return}
     const c={p,H:[h],top:i<10};CL.push(c);if(D){const k=key(gx,gy);G.has(k)?G.get(k).push(c):G.set(k,[c])}});return CL}
-function pins(){layer.clearLayers();if(!on())return;const b=map.getBounds().pad(.05);
-  const pill=(h,top)=>{const sel=SEL===String(h.id),col=stepC(h.s==null?null:Math.round(h.s),SBR)||'#8e8e93';L.marker([h.la,h.lo],{pane:'homes',icon:L.divIcon({className:'hs-pin'+(top?' top':'')+(sel?' on':''),html:`<span style="--c:${col}">${k$(h.$)}</span>`,iconSize:[0,0]}),title:h.a||'',riseOnHover:true,zIndexOffset:sel?1000:top?500:0})
-    .on('click',e=>{L.DomEvent.stop(e);if(!dtTake(e))open(String(h.id))}).addTo(layer)};
+// Tags that haven't changed stay in place: Safari on iPhone and iPad drops a tap if what is under the finger gets replaced.
+const MK=new Map();let NOW=null;
+const put=(key,at,opt,html,cls,click)=>{const sig=[cls,html,opt.title,opt.zIndexOffset,at].join('|');NOW.add(key);const o=MK.get(key);if(o&&o.sig===sig){o.click=click;return}if(o)layer.removeLayer(o.m);
+  const r={sig,click,m:L.marker(at,{pane:'homes',icon:L.divIcon({className:cls,html,iconSize:[0,0]}),...opt})};r.m.on('click',e=>{L.DomEvent.stop(e);if(!dtTake(e))r.click()}).addTo(layer);MK.set(key,r)};
+function pins(){NOW=new Set();if(on())putAll();MK.forEach((o,k)=>{if(!NOW.has(k)){layer.removeLayer(o.m);MK.delete(k)}})}
+function putAll(){const b=map.getBounds().pad(.05);
+  const pill=(h,top)=>{const sel=SEL===String(h.id),col=stepC(h.s==null?null:Math.round(h.s),SBR)||'#8e8e93';const seen=!!SEEN[h.id];
+    put('h'+h.id,[h.la,h.lo],{title:(h.a||'')+(seen?' (viewed)':''),riseOnHover:HOVER,zIndexOffset:sel?1000:top?500:0},`<span style="--c:${col}">${seen?'✓ ':''}${k$(h.$)}</span>`,'hs-pin'+(top?' top':'')+(seen?' seen':'')+(sel?' on':''),()=>open(String(h.id)))};
   clusters().forEach(c=>{const rest=c.H.filter(h=>SEL!==String(h.id));if(rest.length<c.H.length){const h=find(SEL);if(h&&b.contains([h.la,h.lo]))pill(h,c.top)}if(!rest.length)return;
     if(rest.length===1){if(b.contains([rest[0].la,rest[0].lo]))pill(rest[0],c.top);return}
     const n=rest.length,at=[rest.reduce((a,h)=>a+h.la,0)/n,rest.reduce((a,h)=>a+h.lo,0)/n];if(!b.contains(at))return;const w=n<10?28:n<100?33:40;
-    L.marker(at,{pane:'homes',icon:L.divIcon({className:'hs-cl'+(c.top?' top':''),html:`<span style="width:${w}px;height:${w}px">${num(n)}</span>`,iconSize:[0,0]}),title:n+' homes'+(c.top?', including some of your top ten':''),zIndexOffset:c.top?500:0})
-      .on('click',e=>{L.DomEvent.stop(e);if(dtTake(e))return;const B=L.latLngBounds(rest.map(h=>[h.la,h.lo])),z=map.getBoundsZoom(B.pad(.15));map.setView(B.getCenter(),Math.min(17,Math.max(z,map.getZoom()+1)))}).addTo(layer)})}
+    const all=rest.every(h=>SEEN[h.id]);put('c'+rest[0].id,at,{title:n+' homes'+(c.top?', including some of your top ten':'')+(all?', all viewed':''),zIndexOffset:c.top?500:0},`<span style="width:${w}px;height:${w}px">${num(n)}</span>`,'hs-cl'+(c.top?' top':'')+(all?' seen':''),()=>{const B=L.latLngBounds(rest.map(h=>[h.la,h.lo])),z=map.getBoundsZoom(B.pad(.15));map.setView(B.getCenter(),Math.min(17,Math.max(z,map.getZoom()+1)))})})}
 map.on('moveend',()=>{if(on()&&H.length)pins()});
-function open(id,fly){const h=find(id);if(!h)return;act();SEL=id;sel=null;draw();if(fly)map.setView([h.la,h.lo],Math.max(14,map.getZoom()));$('card').scrollTop=0}
+function open(id,fly){const h=find(id);if(!h)return;act();SEL=id;SEEN[id]=Date.now();SEEN=Object.fromEntries(Object.entries(SEEN).sort((a,b)=>b[1]-a[1]).slice(0,600));LS.set('seen',SEEN);sel=null;draw();if(fly)map.setView([h.la,h.lo],Math.max(14,map.getZoom()));$('card').scrollTop=0}
 function homeCard(h){const star=!!STAR[h.id],row=(a,b)=>b==null||b===''?'':`<div class="hs-row"><span>${a}</span><b>${b}</b></div>`,miss=musts().filter(m=>!m.ok(h));
   const ask=h.ze?h.$/h.ze-1:null,cw=h.cmp&&h.cmp.map(m=>m==null?'2+ hours':m+' min').join(' + ');
   $('card').hidden=false;$('card').innerHTML=`<button type="button" class="cx" aria-label="Close this home" title="Close (Esc)">✕</button><h3>${full$(h.$)}${tags(h)}</h3><div class="hs-facts">${esc(facts(h))}</div><div class="c">${esc(h.a||'Address not shown')}, ${esc(h.city||'')} ${esc(h.zipc||'')}</div>
@@ -248,7 +253,7 @@ $('card').addEventListener('click',e=>{if(!e.target.closest('#hs-star')||!SEL)re
 // after a reload, open the home that was open before
 let OPEN=null;try{OPEN=sessionStorage.getItem('ahm-open')}catch(e){}
 {const keepOpen=()=>{try{SEL?sessionStorage.setItem('ahm-open',SEL):sessionStorage.removeItem('ahm-open')}catch(e){}};addEventListener('pagehide',keepOpen);document.addEventListener('visibilitychange',()=>{if(document.hidden)keepOpen()})}
-window.HOMES={redraw(){if(sel)SEL=null;ui();render()},close(){if(!SEL)return false;SEL=null;$('card').innerHTML=pinBox(null)+CARD0;render();sbSoon();return true},opened:()=>SEL?find(SEL):null,busy:()=>!!BUSY,_t:()=>({H,SHOWN,left,L0,areasOf})};
+window.HOMES={seen(){SEEN=LS.get('seen',{});if(on()&&H.length)render()},redraw(){if(sel)SEL=null;ui();render()},close(){if(!SEL)return false;SEL=null;$('card').innerHTML=pinBox(null)+CARD0;render();sbSoon();return true},opened:()=>SEL?find(SEL):null,busy:()=>!!BUSY,_t:()=>({H,SHOWN,left,L0,areasOf})};
 // a set-up link can carry the home filters too: hs=beds:4,baths:2,type:singleFamily
 if(ST.hs){const S=Object.fromEntries(ST.hs.split(',').map(x=>x.split(':')));FK.forEach(k=>{const e=$('hs-'+k),v=S[k]||'';e.value=[...e.options].some(o=>o.value===v)?v:''});FK.forEach(k=>F[k]=$('hs-'+k).value);LS.set('f',F)}
 if(ST.tab==='homes'||ST.homes==='1')setMode('homes');ui();const reopen=()=>{if(OPEN&&HTAB&&!sel&&!SEL&&find(OPEN)){const id=OPEN;OPEN=null;open(id)}};const ready=setInterval(async()=>{if(!SA)return;clearInterval(ready);if(L0){const b=build();const soonOpen=setInterval(()=>{if(H.length){clearInterval(soonOpen);reopen()}},100);await b;clearInterval(soonOpen);ui();render();low();reopen();if(window.SYNC)await SYNC.first;const w=L0.ids?LA:L0.b&&viewOf(L0.b);if(w&&KEY&&Date.now()-L0.at>every()*864e5&&(left==null||left-(L0.cost||1)>50))load(w,L0.range,true,L0.flt||{})}},200);
