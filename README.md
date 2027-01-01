@@ -122,3 +122,5 @@ The Street background is drawn on the device by `look/felt.js` with MapLibre GL,
 Look: text comes in six sizes (11, 13, 15, 17, 20 and 44 px) and controls share one height, corner and menu width (`--ch`, `--cr`, `--cw` near the end of the styles in `index.html`). On/off layers are switches (`.sw`), each driving a hidden menu that holds the saved setting.
 
 App icon: `look/icon-*.png` and `manifest.json` let the page be added to a Home Screen and open without the browser's bars. In the homes list each row asks Zillow for its first photo at 192 pixels (about 8 KB), and only when it is near the screen. Movement follows the Reduce Motion setting.
+
+Getting around: each open card or window is one step in the browser's history (`history.state.ah`), so Back closes it before leaving the page. Anything that rewrites the address must pass `history.state` along. Closing a card opened from a list returns to its row (`FROM`, `toList` in `index.html`).

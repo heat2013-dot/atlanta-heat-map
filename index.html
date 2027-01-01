@@ -386,6 +386,7 @@ select,.prb button,#wk-q,#wk-form .pill,#wk-pin,.presets button,#hs-key input,#h
 .lpanel,#sres,#mf,.fine[open]>.f,.legend.full .fade{animation:rise .2s cubic-bezier(.2,.8,.2,1)}dialog[open]{animation:pop .2s cubic-bezier(.2,.8,.2,1)}dialog[open]::backdrop{animation:fade .2s}
 @media (max-width:1040px){.hdr .links.open{animation:rise .2s cubic-bezier(.2,.8,.2,1)}}
 button,a,select,li[role=button],summary{-webkit-tap-highlight-color:transparent}button,.hs-go{transition:opacity .15s,background .2s}button:not(:disabled):active,.hs-go:active,summary:active{opacity:.55;transition-duration:0s}#top li[data-g]:active,#stop li:active,#favs li:active,#hs-list li[role=button]:active{background:var(--fill)}
+.hbar{display:flex;align-items:center;gap:4px;margin:-6px -8px 8px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}.hbar span{min-width:74px;text-align:center}.hbar .st{width:36px;height:36px;padding:0;border:0;border-radius:50%;background:rgba(120,120,128,.16);color:var(--ink);display:grid;place-items:center;touch-action:manipulation}.hbar .st:disabled{opacity:.35}.card .hbar .cx{float:none;margin:0 0 0 auto;width:36px;height:36px;line-height:36px}
 /* while loading: the 15 counties, and a list still to come */
 .ld{text-align:center}.ld svg{width:min(46vmin,300px);display:block;margin:0 auto}.ld path{fill:#e3ddcd;stroke:#f4f1e8;stroke-width:1.5;stroke-linejoin:round;animation:soft 1.7s ease-in-out infinite}.dark .ld path{fill:#35373c;stroke:#232427}.ld p{margin:14px 0 0;font-size:13px}.msgx{pointer-events:none;animation:gone .45s ease forwards}
 #top:empty{height:350px;background:repeating-linear-gradient(var(--panel) 0 16px,var(--fill) 16px 28px,var(--panel) 28px 38px,var(--fill) 38px 47px,var(--panel) 47px 70px);border-left:14px solid var(--panel);border-right:70px solid var(--panel);animation:soft 1.7s ease-in-out infinite}
@@ -820,12 +821,20 @@ function card(t){sel=t;const c=$('card');c.hidden=false;cardIn('a'+t.g);
   const schools=`<div class="c">${t.zv||'2015–16'} zones · 2025 CCRPI score</div>${zs('e','Elementary')}${zs('m','Middle')}${zs('h','High')}`;
   const vert=t.sa?`<div class="vert">${[['e','Elementary'],['m','Middle'],['h','High']].filter(([k])=>t.z[k]).map(([k,n])=>`<div><span>${n}</span><b>${t.z[k].map(x=>x[1]??'—').join(' / ')}</b>${t.z[k].map((x,j)=>`<button type="button" class="zn link" data-k="${k}" data-j="${j}" title="Show this zone on the map">${esc(shortName(x[0]))}</button>`).join('')}</div>`).join('')}</div>`:'';
   c.innerHTML=`${pinBox(t)}<button type="button" class="cx" aria-label="Deselect this area" title="Deselect (Esc)">✕</button><h3>${nameOf(t)}</h3><div class="c" style="margin:0">${t.sa?t.cl.join(' and '):t.c} County · ${t.p.toLocaleString()} residents</div>${workLine(t)}${hero}${vert}${save}${mh}${whyBox(t)}${tiles}${MODE==='score'?trend(t):''}${simBox(t)}${taxLine(t)}${amLine(t)}${homes(t.zp,t.zp&&t.zp.length>1?'This area spans more than one ZIP code. Each link opens that ZIP on the site, which can reach beyond this area.':'Opens a search of this ZIP code on that site. The ZIP can reach beyond this area.')}${t.sa?'':sec('sch','Zoned schools',schools)}${sec('all','All numbers',`<table>${rows}</table>`)}${sec('cr','Where these numbers come from','<div>'+crime+`${t.sa?`<div class="hxn">Figures are averages across this area, weighted by where people live. Commute times are from the middle of where people live. ${t.n?'Newton County publishes no current elementary or middle school zones, so this area is one high school zone from 2015–16.':'School zones are 2026–27.'}${t.pls.length>1?' Residents live in '+t.pls.map(x=>x[0]+' ('+x[1]+'%)').join(', ')+'.':''}</div>`:''}${t.hex?`<div class="hxn">${((t.bgu?['Income and other Census figures are this block group\'s own.','Census figures are this block group\'s own, except where its estimate is too uncertain and the tract\'s figure is used.','Census figures are the tract\'s; this block group\'s estimates are too uncertain.']:0)||['Income and other Census figures are for this area\'s block group.','Census figures blend this area\'s block groups, using tract figures where a block group\'s estimate is too uncertain.','Census figures are for the whole tract; the block-group estimates here are too uncertain.'])[t.src]} Schools, crime agency, taxes and drive times are for this spot.${t.part?` This is part of a ${t.bgu?'block group':'hexagon'} cut along a school zone or city line.`:''}</div>`:''}`+'</div>')}${t.sa?'':sec('res',t.hex?'Who lives here (whole tract)':'Who lives here',res)}<a class="aerial" href="https://www.google.com/maps/@${t.la},${t.lo},16z/data=!3m1!1e3" target="_blank" rel="noopener">View aerial imagery ↗</a>`}
+// Where the open card was tapped: in a list, closing it returns to that row (or, after stepping through homes, to the last one
+// seen); on the map, closing it shows the map again.
+let FROM=null;const rowNow=id=>id?document.querySelector(`#hs-list li[data-h="${CSS.escape(id)}"]`):FROM&&document.querySelectorAll('#'+FROM.list+' li')[FROM.i];
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const li=t.closest('#hs-list li[data-h],#top li[data-g],#stop li,#favs li');
+  if(li&&!t.closest('button'))FROM={list:li.parentNode.id,i:[...li.parentNode.children].indexOf(li),st:SHEET,y:li.getBoundingClientRect().top-SIDE.getBoundingClientRect().top};else if(t.closest('#map,#sres,#sform'))FROM=null},true);
+function toList(id){userAct=0;const f=FROM;if(PHONE.matches)setSheet(f?f.st==='peek'?'half':f.st:'peek');if(!f)return;
+  const go=()=>{const li=rowNow(f.list==='hs-list'?id:'');if(!li)return null;if(PHONE.matches)SIDE.scrollTop+=li.getBoundingClientRect().top-SIDE.getBoundingClientRect().top-Math.min(Math.max(f.y,120),visFor(SHEET)-100);return li};
+  const li=go();FROM=null;if(li&&!STILL.matches&&li.animate)li.animate([{backgroundColor:'color-mix(in srgb,var(--acc) 22%,transparent)'},{backgroundColor:'transparent'}],{duration:1300,easing:'ease-out'})}
 function deselect(){cardIn('');
   if(MODE==='schools'){if(!sSel)return;if(sSel._pg)sSel._pg.setStyle(sSel.parts?cBase(sSel):{color:EC(),weight:1});if(sSel.el)sSel.el.classList.remove('on');sSel=null;selMark();
     document.querySelectorAll('#stop li.sel').forEach(li=>li.classList.remove('sel'));
     $('card').innerHTML=pinBox(null)+'<h3>'+TAP+' any school zone</h3><div class="c">Select a zone or a school\'s name to see its score.</div>'}
-  else{if(!sel){if(window.HOMES&&HOMES.close()&&PHONE.matches)setSheet('peek');return}const t=sel;sel=null;if(typeof zClear==='function')zClear();draw();draw1(t);$('card').innerHTML=pinBox(null)+CARD0}
-  userAct=0;saveSoon();if(PHONE.matches)setSheet('peek')}
+  else{if(!sel){const id=window.HOMES&&HOMES.opened()&&String(HOMES.opened().id);if(window.HOMES&&HOMES.close())toList(id);return}const t=sel;sel=null;if(typeof zClear==='function')zClear();draw();draw1(t);$('card').innerHTML=pinBox(null)+CARD0}
+  saveSoon();toList()}
 $('card').addEventListener('click',e=>{if(e.target.closest('.cx'))deselect()});
 $('card').addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.k)d.open?OPEN.add(d.dataset.k):OPEN.delete(d.dataset.k)},true);
 // Colors step back on the Homes tab, so the homes stand out. They also fade as you zoom in, so streets and buildings show through at street level.
@@ -1257,7 +1266,17 @@ function save(){saveT=null;const q=new URLSearchParams();if(HTAB||MODE!=='score'
   if(FAV.length)q.set('fav',favStr());
   const c=map.getCenter();q.set('m',c.lat.toFixed(4)+','+c.lng.toFixed(4)+','+map.getZoom());
   try{sessionStorage.setItem('ahm-last',q)}catch(e){}
-  try{history.replaceState(null,'','#'+q.toString())}catch(e){}} // Safari limits how often
+  try{history.replaceState(history.state,'','#'+q.toString())}catch(e){}} // Safari limits how often
+// --- Back closes what is open first: a window or the full-screen photos, then the card. Each open thing is one step in the browser's
+// history, numbered in history.state.ah, and the steps are brought in line after a tap.
+const openN=()=>(document.querySelector('dialog[open]')?1:0)+((MODE==='schools'?sSel:sel||HTAB&&window.HOMES&&HOMES.opened())?1:0);
+{let going=0,acted=false,t=0;const at=()=>(history.state&&history.state.ah)||0;
+  const line=()=>{if(!acted||going||!T.length)return;const n=openN(),a=at();try{if(n>a)for(let i=a+1;i<=n;i++)history.pushState({ah:i},'',location.href);else if(n<a){going=setTimeout(()=>{going=0},800);history.go(n-a)}}catch(e){}}; // Safari limits how often
+  const soon=()=>{clearTimeout(t);t=setTimeout(line,80)};
+  ['pointerdown','keydown'].forEach(e=>addEventListener(e,()=>{acted=true},true));['click','keyup','close'].forEach(e=>document.addEventListener(e,soon,true));new MutationObserver(soon).observe($('card'),{childList:true});
+  addEventListener('popstate',()=>{if(going){clearTimeout(going);going=0;save();soon();return}
+    clearTimeout(t);const to=at();let n=openN();if(n>to){const d=document.querySelector('dialog[open]');if(d){d.close();n--}if(n>to)deselect()}save()});
+  try{history.scrollRestoration='manual'}catch(e){}}
 // the on/off layers: each switch drives a hidden menu, which holds the saved setting
 const swUI=()=>document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-checked',!!$(b.dataset.for).value));swUI();
 document.querySelectorAll('.sw').forEach(b=>b.addEventListener('click',()=>{const e=$(b.dataset.for);e.value=e.value?'':'on';e.dispatchEvent(new Event('change',{bubbles:true}))}));document.addEventListener('change',swUI);

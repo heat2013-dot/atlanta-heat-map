@@ -69,7 +69,7 @@ function adopt(M,H,L,list,turnOn){flush();clearTimeout(saveT);READY=false;const 
   for(const k in parts)put(k,parts[k]);let la=L.la||0;
   if(list)try{put('ahm-fs-load',list);la=M.la}catch(e){sessionStorage.setItem('ahm-sync-skip',M.la)}
   S.b=brief({set:H.set,fav:H.fav,...(L.la!==undefined||turnOn?{key:M.key||'',f:(turnOn?M:H).f||{},star:(turnOn?M:H).star||{},seen:(turnOn?M:H).seen||{},la}:{})});S.at=Date.now();keep();
-  sessionStorage.setItem('ahm-sync-r',turnOn?0:Date.now());history.replaceState(null,'',location.pathname+location.hash.replace(/([#&])homes=1&?/,'$1'));location.reload();return new Promise(()=>{})}
+  sessionStorage.setItem('ahm-sync-r',turnOn?0:Date.now());history.replaceState(history.state,'',location.pathname+location.hash.replace(/([#&])homes=1&?/,'$1'));location.reload();return new Promise(()=>{})}
 
 setInterval(()=>{if(!S||document.hidden||going)return;if(late&&!engaged()||!err&&dirty()||err&&Date.now()-lastPull>30000)run()},4000);
 document.addEventListener('visibilitychange',()=>{if(!S)return;if(document.hidden){if(dirty())run({last:true})}else if(late||Date.now()-lastPull>20000)run()});
