@@ -1272,7 +1272,9 @@ function save(){saveT=null;const q=new URLSearchParams();if(HTAB||MODE!=='score'
   if(FAV.length)q.set('fav',favStr());
   const c=map.getCenter();q.set('m',c.lat.toFixed(4)+','+c.lng.toFixed(4)+','+map.getZoom());
   try{sessionStorage.setItem('ahm-last',q)}catch(e){}
-  try{history.replaceState(history.state,'','#'+q.toString())}catch(e){}} // Safari limits how often
+  // An iPhone takes a changed address as a finished sign-in and offers to save the password, so leave it alone while that box is open
+  const h='#'+q.toString();if(h===location.hash||$('acct')&&$('acct').open)return;
+  try{history.replaceState(history.state,'',h)}catch(e){}} // Safari limits how often
 // --- Back closes what is open first: a window or the full-screen photos, then the card. Each open thing is one step in the browser's
 // history, numbered in history.state.ah, and the steps are brought in line after a tap.
 const openN=()=>(document.querySelector('dialog[open]')?1:0)+((MODE==='schools'?sSel:sel||HTAB&&window.HOMES&&HOMES.opened())?1:0);
