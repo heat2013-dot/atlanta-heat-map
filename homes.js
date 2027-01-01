@@ -35,7 +35,7 @@ body.hs-tab #card.idle{display:none}#hs .two select{max-width:92px}#hs-ctl>.grou
 .hs-row{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:5px 0;border-top:.5px solid var(--line)}.hs-row span{color:var(--mute)}.hs-row b{font-weight:600;text-align:right}
 .dark .hs-tag{color:#6fdc93}@media (max-width:820px){#hs-key input{font-size:16px}}
 #hs-fg .sel select{width:176px}#hs-fg .two{width:176px}#hs-fg .two select{width:85px;max-width:none;padding:0 21px 0 9px;background-position:right 7px center}.hrow #hs-sort{width:150px}
-#hs-list .th{position:relative;flex:none;width:76px;height:62px;border-radius:10px;overflow:hidden;background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M4 11l8-7 8 7v9H4z'/%3E%3C/svg%3E") 50%/24px no-repeat}#hs-list .th img{width:100%;height:100%;object-fit:cover;display:block}#hs-list .th i{position:absolute;left:0;right:0;bottom:0;padding:2px 0 3px;text-align:center;font-style:normal;font-size:11px;line-height:1.2;font-weight:600;background:rgba(0,0,0,.58);color:#fff}#hs-list li.seen .th img{opacity:.72}
+#hs-list .th{position:relative;flex:none;width:76px;height:76px;border-radius:10px;overflow:hidden;background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M4 11l8-7 8 7v9H4z'/%3E%3C/svg%3E") 50%/24px no-repeat}#hs-list .th img{width:100%;height:100%;object-fit:cover;display:block}#hs-list .th i{position:absolute;left:0;right:0;bottom:0;padding:2px 0 3px;text-align:center;font-style:normal;font-size:11px;line-height:1.2;font-weight:600;background:rgba(0,0,0,.58);color:#fff}#hs-list li.seen .th img{opacity:.72}
 .hs-row{flex-wrap:wrap;gap:0 12px;padding:7px 0}.hs-row span{white-space:nowrap}.hs-row b{flex:1}.hs-row b span{white-space:normal;color:inherit}.hs-row small{flex:0 0 100%;text-align:right;font-size:11px;color:var(--mute)}
 @media (max-width:820px){#hs-fg .sel select,#hs-fg .two{width:200px}#hs-fg .two select{width:97px}}@media (max-width:820px){.hrow #hs-sort{width:178px;max-width:none}}@media (max-width:389px){#hs-fg .sel select,#hs-fg .two{width:174px}#hs-fg .two select{width:84px;font-size:13px}}`;document.head.appendChild(css);
 // The card stays out of the way until it holds something to act on. A class does this, not :has(): Safari can miss that :has()
@@ -194,7 +194,12 @@ function scoreAll(){RK={};const ws=weights(),all=ws.reduce((a,x)=>a+x.w,0);H.for
 const k$=v=>v>=1e6?'$'+(v/1e6).toFixed(2).replace(/0$/,'')+'M':'$'+Math.round(v/1000)+'k',full$=v=>'$'+Math.round(v).toLocaleString();
 const facts=h=>[h.b!=null&&h.b+' bd',h.ba!=null&&h.ba+' ba',h.sf&&h.sf.toLocaleString()+' sq ft'].filter(Boolean).join(' · ');
 // days listed keep counting between loads
-const age=h=>h.on?Math.max(0,Math.floor((Date.now()-h.on)/864e5)):h.d;
+// Most listing dates arrive as midnight UTC, meaning that calendar day; read in Atlanta's time they would fall a day early. The few
+// with a time of day are real moments. dayOf gives the day either way, as midnight UTC.
+const ET=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'numeric',day:'numeric'}),dayET=t=>{const [m,d,y]=ET.format(t).split('/');return Date.UTC(y,m-1,d)},
+  dayOf=t=>t%864e5?dayET(t):t,listed=h=>h.on?new Date(dayOf(h.on)).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric',year:'numeric'}):'';
+let today=0,todayAt=0;const now=()=>{if(Date.now()-todayAt>6e4){todayAt=Date.now();today=dayET(todayAt)}return today};
+const age=h=>h.on?Math.max(0,Math.round((now()-dayOf(h.on))/864e5)):h.d;
 const tags=h=>(age(h)<=3?'<i class="hs-tag">New</i>':'')+(h.ch<0?`<i class="hs-tag">−${k$(-h.ch)}</i>`:'')+(h.gone?'<i class="hs-tag gone">Not in latest load</i>':'');
 const inB=(h,b)=>h.la>=b[0]&&h.la<=b[2]&&h.lo>=b[1]&&h.lo<=b[3];
 function pick(){const so=$('hs-sort').value;
@@ -221,7 +226,7 @@ function ui(){low();if(msg===NONE&&T.some(t=>!t.hidden))msg='';document.body.cla
 // Zillow also has each photo 192 pixels wide (about 8 KB); only rows near the screen ask for theirs.
 const thumb=h=>{const u=photos(h)[0];return u?u.replace('p_f.jpg','cc_ft_192.webp'):''},ROW=new Map(),BADPH=new Set();
 function rows(A,end){const L=$('hs-list'),pics=H.some(h=>h.ph||FULL[h.id]),keep=new Set(),E=A.map(h=>{const id=String(h.id),seen=!!SEEN[id],u=pics?thumb(h):'';keep.add(id);
-    const html=(pics?`<div class="th">${u&&!BADPH.has(u)?`<img src="${u}" alt="" width="76" height="62" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">`:''}${seen?'<i>✓ Viewed</i>':''}</div>`:'')+`<div class="nm"><b>${full$(h.$)}${seen&&!pics?'<i class="hs-tag vw">✓ Viewed</i>':''}${tags(h)}</b><span>${esc(facts(h))}</span><span>${esc(h.a||'Address not shown')}, ${esc(h.city||h.c||'')}</span></div><div class="sc">${h.s==null?'—':Math.round(h.s)}</div>`;
+    const html=(pics?`<div class="th">${u&&!BADPH.has(u)?`<img src="${u}" alt="" width="76" height="76" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">`:''}${seen?'<i>✓ Viewed</i>':''}</div>`:'')+`<div class="nm"><b>${full$(h.$)}${seen&&!pics?'<i class="hs-tag vw">✓ Viewed</i>':''}${tags(h)}</b><span>${esc(facts(h))}</span><span>${esc(h.a||'Address not shown')}, ${esc(h.city||h.c||'')}</span>${listed(h)?`<span>Listed ${listed(h)}</span>`:''}</div><div class="sc">${h.s==null?'—':Math.round(h.s)}</div>`;
     let r=ROW.get(id);if(!r){r={el:document.createElement('li')};r.el.dataset.h=id;r.el.tabIndex=0;r.el.setAttribute('role','button');ROW.set(id,r)}
     if(r.html!==html){const was=r.el.querySelector('img');r.el.innerHTML=r.html=html;const now=r.el.querySelector('img');if(was&&now&&was.src===now.src)now.replaceWith(was)}
     r.el.className=(SEL===id?'sel':'')+(seen?' seen':'');return r.el});
@@ -278,6 +283,7 @@ function step(d){const i=SHOWN.findIndex(h=>String(h.id)===SEL),h=i<0?null:SHOWN
   if(!PHONE.matches){const li=rowNow(id),r=li&&li.getBoundingClientRect(),q=SIDE.getBoundingClientRect();if(r&&(r.top<q.top||r.bottom>q.bottom))SIDE.scrollTop+=r.top-q.top-q.height/3}
   const b=$('card').querySelector(`.st[data-d="${d}"]:not(:disabled)`);if(b)b.focus({preventScroll:true})}
 $('card').addEventListener('click',e=>{const b=e.target.closest('.st');if(b)step(+b.dataset.d)});
+const ago1=h=>age(h)==null?null:age(h)===0?'today':age(h)+' day'+(age(h)===1?'':'s')+' ago';
 function homeCard(h){const at=SHOWN.indexOf(h),nav=at<0||SHOWN.length<2?'':arr(-1,!at)+`<span>${num(at+1)} of ${num(SHOWN.length)}</span>`+arr(1,at===SHOWN.length-1);const star=!!STAR[h.id],row=(a,b,c)=>b==null||b===''?'':`<div class="hs-row"><span>${a}</span><b>${b}</b>${c?`<small>${c}</small>`:''}</div>`,miss=musts().filter(m=>!m.ok(h));
   const ask=h.ze?h.$/h.ze-1:null,cw=h.cmp&&h.cmp.map(m=>m==null?'2+ hours':m+' min').join(' + ');
   $('card').hidden=false;$('card').innerHTML=`<div class="hbar">${nav}<button type="button" class="cx" aria-label="Close this home" title="Close (Esc)">✕</button></div>${strip(h)}<h3>${full$(h.$)}${tags(h)}</h3><div class="hs-facts">${esc(facts(h))}</div><div class="c">${esc(h.a||'Address not shown')}, ${esc(h.city||'')} ${esc(h.zipc||'')}</div>
@@ -285,10 +291,10 @@ function homeCard(h){const at=SHOWN.indexOf(h),nav=at<0||SHOWN.length<2?'':arr(-
   <div class="vert hs-sch">${[['e','Elementary'],['m','Middle'],['h','High']].map(([k,n])=>{const z=h.z&&h.z[k]||[];return `<div><span>${n}</span><b>${z.length?z.map(x=>x[1]??'—').join(' / '):'—'}</b><small>${z.map(x=>esc(shortName(x[0]))).join('<br>')||'no zone data'}</small></div>`}).join('')}</div>
   <div class="hs-act"><a class="hs-go" href="https://www.zillow.com/homedetails/${encodeURIComponent(h.id)}_zpid/" target="_blank" rel="noopener">${h.ph?'Open':'Photos'} on Zillow ↗</a><button type="button" class="save${star?' on':''}" id="hs-star" aria-pressed="${star}" aria-label="Save this home">${star?'★ Saved':'☆ Save'}</button></div>
   ${miss.length?`<div class="miss"><b>Misses ${miss.length===1?'a must-have':miss.length+' must-haves'}</b>${miss.map(m=>`<div>${m.n==='price'?'price is '+full$(h.$):m.why(h)}</div>`).join('')}</div>`:''}${sec('hwhy',h.s==null?'':'What makes up the '+Math.round(h.s),whyBox(h))}
-  ${row('Price per sq ft',h.sf?full$(h.$/h.sf):null,h.vs==null?'':`${Math.abs(h.vs)<.02?'about the same as':Math.round(Math.abs(h.vs)*100)+'% '+(h.vs<0?'below':'above')} ${h.vn} similar listings nearby`)}
+  ${row('First listed',listed(h)||ago1(h),listed(h)&&ago1(h))}${row('Price per sq ft',h.sf?full$(h.$/h.sf):null,h.vs==null?'':`${Math.abs(h.vs)<.02?'about the same as':Math.round(Math.abs(h.vs)*100)+'% '+(h.vs<0?'below':'above')} ${h.vn} similar listings nearby`)}
   ${row('Zestimate',h.ze?full$(h.ze):null,ask==null||Math.abs(ask)<.005?'':`asking ${Math.abs(ask*100).toFixed(1)}% ${ask<0?'below':'above'}`)}${row('Property tax (est.)',h.txr?full$(Math.round(taxOn(h,h.$)/50)*50)+' a year':null)}
   ${row('Crime per 1,000',h.cr==null?null:h.cr.toFixed(1))}${row('FEMA flood zone','<span id="hs-fl">checking…</span>')}
-  ${row('Listed',age(h)==null?null:age(h)===0?'today':age(h)+' day'+(age(h)===1?'':'s')+' ago')}${row('Last price change',h.ch?(h.ch<0?'−':'+')+full$(Math.abs(h.ch)):null)}${row('Built',h.y?h.y+(h.nc?' (new construction)':''):null)}${row('Lot',h.ac?h.ac<.995?h.ac.toFixed(2)+' acres':h.ac.toFixed(1)+' acres':null)}${row('Type',TYPES[h.k]||null)}
+  ${row('Last price change',h.ch?(h.ch<0?'−':'+')+full$(Math.abs(h.ch)):null)}${row('Built',h.y?h.y+(h.nc?' (new construction)':''):null)}${row('Lot',h.ac?h.ac<.995?h.ac.toFixed(2)+' acres':h.ac.toFixed(1)+' acres':null)}${row('Type',TYPES[h.k]||null)}
   <p class="hint" style="margin:8px 0 0">The score uses this home's own price. Tax is before local exemptions. Confirm schools with the district and the flood zone with your lender.</p>`;idle();cardIn('h'+h.id);stripAt($('card').querySelector('.hs-ph'),PHI.id===String(h.id)?PHI.i:0);flood(h)}
 const FL=new Map();
 async function flood(h){const id=String(h.id);if(!FL.has(id))FL.set(id,fetch('https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query?'+new URLSearchParams({geometry:h.lo+','+h.la,geometryType:'esriGeometryPoint',inSR:4326,spatialRel:'esriSpatialRelIntersects',outFields:'FLD_ZONE,ZONE_SUBTY',returnGeometry:false,f:'json'})).then(r=>r.json()).then(d=>{
