@@ -250,7 +250,7 @@ body.dt-picking .leaflet-container{cursor:crosshair}
 .card .cx{float:right;margin:-4px -6px 4px 8px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(120,120,128,.16);color:var(--mute);font-size:13px;line-height:30px;padding:0;cursor:pointer}.card .cx:hover{background:rgba(120,120,128,.26);color:var(--ink,#1c1c1e)}
 [hidden]{display:none!important}
 body.m-score .not-score{display:none}
-.hrow{display:flex;justify-content:space-between;align-items:baseline}.hrow .link{font-size:13px;font-weight:500}
+.hrow{display:flex;gap:10px;justify-content:space-between;align-items:baseline}.hrow .link{font-size:13px;font-weight:500}
 .side .group>.sel{padding:9px 0}.two{display:flex;gap:6px}.side select:not([id=view]){max-width:170px}.two select{max-width:104px}
 select:not([value=""]):disabled{opacity:.5;cursor:default}
 .cmf .sel{margin:0 0 8px}.cmf .sel label{font-weight:400}.wk{gap:6px}#dt-seat .wk2{display:none}.cmf .seg{margin:0}
@@ -373,7 +373,7 @@ select,.prb button,#wk-q,#wk-form .pill,#wk-pin,.presets button,#hs-key input,#h
 @media (max-width:389px){.side{--cw:150px}.presets{gap:4px}.presets button{font-size:13px!important;padding:0 2px!important}}
 /* layers: a solid panel of rows, with switches */
 .layers.open{background:var(--panel);-webkit-backdrop-filter:none;backdrop-filter:none}.layers .lbtn{font-size:15px;height:36px;padding:0 12px}
-.lay .loc{display:none}.lpanel{width:300px;padding:0 14px 6px}.lpanel .f label{font-weight:400}.lpanel .sel,.lpanel>.f{margin:0;min-height:46px;border-bottom:.5px solid var(--line)}.lpanel>.f{padding:10px 0 4px}.lpanel>.sel:last-of-type{border:0}
+.lay .loc{display:none}.lpanel{width:300px;padding:0 14px 6px;max-height:max(150px,calc(100dvh - 225px));overflow-y:auto;overscroll-behavior:contain}.lpanel .f label{font-weight:400}.lpanel .sel,.lpanel>.f{margin:0;min-height:46px;border-bottom:.5px solid var(--line)}.lpanel>.f{padding:10px 0 4px}.lpanel>.sel:last-of-type{border:0}
 .lpanel .sel label{max-width:none;flex:1;font-size:15px}.lpanel .sel select{width:var(--cw);flex:none}.lpanel .hint{padding:6px 0 8px;font-size:13px;line-height:1.35}.lpanel .not-schools .sel{border:0}.lpanel .not-schools{border-bottom:.5px solid var(--line)}.lpanel .not-schools .hint{padding-top:0}
 .sw{flex:none;width:48px;height:28px;border:0;border-radius:14px;background:var(--track);padding:0;position:relative;transition:background .2s}.sw::after{content:"";position:absolute;left:2px;top:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:transform .2s}
 .sw[aria-checked=true]{background:var(--acc)}.sw[aria-checked=true]::after{transform:translateX(20px)}@media (pointer:coarse){.sw::before{content:"";position:absolute;inset:-9px -6px}}
@@ -388,7 +388,7 @@ select,.prb button,#wk-q,#wk-form .pill,#wk-pin,.presets button,#hs-key input,#h
 button,a,select,li[role=button],summary{-webkit-tap-highlight-color:transparent}button,.hs-go{transition:opacity .15s,background .2s}button:not(:disabled):active,.hs-go:active,summary:active{opacity:.55;transition-duration:0s}#top li[data-g]:active,#stop li:active,#favs li:active,#hs-list li[role=button]:active{background:var(--fill)}
 .hbar{display:flex;align-items:center;gap:4px;margin:-6px -8px 8px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}.hbar span{min-width:74px;text-align:center}.hbar .st{width:36px;height:36px;padding:0;border:0;border-radius:50%;background:rgba(120,120,128,.16);color:var(--ink);display:grid;place-items:center;touch-action:manipulation}.hbar .st:disabled{opacity:.35}.card .hbar .cx{float:none;margin:0 0 0 auto;width:36px;height:36px;line-height:36px}
 /* while loading: the 15 counties, and a list still to come */
-.ld{text-align:center}.ld svg{width:min(46vmin,300px);display:block;margin:0 auto}.ld path{fill:#e3ddcd;stroke:#f4f1e8;stroke-width:1.5;stroke-linejoin:round;animation:soft 1.7s ease-in-out infinite}.dark .ld path{fill:#35373c;stroke:#232427}.ld p{margin:14px 0 0;font-size:13px}.msgx{pointer-events:none;animation:gone .45s ease forwards}
+.ld{text-align:center}.ld svg{width:min(46vmin,300px);display:block;margin:0 auto}.ld path{fill:#e3ddcd;stroke:#f4f1e8;stroke-width:1.5;stroke-linejoin:round;animation:soft 1.7s ease-in-out infinite}.dark .ld path{fill:#35373c;stroke:#232427}.ld p{margin:14px 0 0;font-size:13px}.again{margin-top:14px;height:36px;padding:0 18px;border:0;border-radius:var(--cr);background:var(--acc);color:#fff;font-weight:600}.msgx{pointer-events:none;animation:gone .45s ease forwards}
 #top:empty{height:350px;background:repeating-linear-gradient(var(--panel) 0 16px,var(--fill) 16px 28px,var(--panel) 28px 38px,var(--fill) 38px 47px,var(--panel) 47px 70px);border-left:14px solid var(--panel);border-right:70px solid var(--panel);animation:soft 1.7s ease-in-out infinite}
 </style>
 </head>
@@ -736,7 +736,7 @@ const areaLi=(t,x='')=>`<li data-g="${t.g}" tabindex="0" role="button" class="${
 // How much is left after the must-haves; if nothing is, say which one to loosen.
 function matchLine(){const el=$('match'),tot=T.reduce((a,t)=>a+(t.p||0),0),L=T.filter(t=>!t.hidden),cut=L.filter(t=>cmPart(t)!=null).length,p=L.reduce((a,t)=>a+(t.p||0)*(cmPart(t)??1),0);
   const n=L.length.toLocaleString(),sh=100*p/tot;$('mh-clear').hidden=!ML.length;
-  $('peekhint').textContent=ML.length?`${n} area${L.length===1?'':'s'} match · swipe up for options`:'Tap an area for details · swipe up for options';
+  $('peekhint').textContent=MODE==='score'&&!HTAB&&ML.length?`${n} area${L.length===1?'':'s'} match · swipe up for options`:hintFor();
   if(!ML.length){el.innerHTML='';return}
   if(L.length){el.innerHTML=`<b>${n} area${L.length===1?'':'s'} match</b>${cut?`, ${cut===L.length?'all':cut.toLocaleString()} only in part because of the commute limit. The parts in reach are`:','} home to ${cut&&sh>=1?'about ':''}${sh<1?'under 1':Math.round(sh)}% of metro residents.`;return}
   const best=ML.map(m=>({m,c:T.filter(t=>ML.every(o=>o===m||o.ok(t))).length})).sort((a,b)=>b.c-a.c)[0];
@@ -827,13 +827,13 @@ let FROM=null;const rowNow=(id,f=FROM)=>id?document.querySelector(`#hs-list li[d
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const li=t.closest('#hs-list li[data-h],#top li[data-g],#stop li,#favs li');
   if(li&&!t.closest('button'))FROM={list:li.parentNode.id,i:[...li.parentNode.children].indexOf(li),st:SHEET,y:li.getBoundingClientRect().top-SIDE.getBoundingClientRect().top};else if(t.closest('#map,#sres,#sform'))FROM=null},true);
 function toList(id){userAct=0;const f=FROM;if(PHONE.matches)setSheet(f?f.st==='peek'?'half':f.st:'peek');if(!f)return;
-  const go=()=>{const li=rowNow(f.list==='hs-list'?id:'',f);if(!li)return null;if(PHONE.matches)SIDE.scrollTop+=li.getBoundingClientRect().top-SIDE.getBoundingClientRect().top-Math.min(Math.max(f.y,120),visFor(SHEET)-100);return li};
+  const go=()=>{const li=rowNow(f.list==='hs-list'?id:'',f);if(!li||!li.offsetParent)return null;if(PHONE.matches)SIDE.scrollTop+=li.getBoundingClientRect().top-SIDE.getBoundingClientRect().top-Math.min(Math.max(f.y,120),visFor(SHEET)-100);return li};
   const li=go();requestAnimationFrame(go); // again once the empty card is gone: Safari doesn't hold the list in place by itself
   FROM=null;if(li&&!STILL.matches&&li.animate)li.animate([{backgroundColor:'color-mix(in srgb,var(--acc) 22%,transparent)'},{backgroundColor:'transparent'}],{duration:1300,easing:'ease-out'})}
 function deselect(){cardIn('');
   if(MODE==='schools'){if(!sSel)return;if(sSel._pg)sSel._pg.setStyle(sSel.parts?cBase(sSel):{color:EC(),weight:1});if(sSel.el)sSel.el.classList.remove('on');sSel=null;selMark();
     document.querySelectorAll('#stop li.sel').forEach(li=>li.classList.remove('sel'));
-    $('card').innerHTML=pinBox(null)+'<h3>'+TAP+' any school zone</h3><div class="c">Select a zone or a school\'s name to see its score.</div>'}
+    $('card').innerHTML=sAsk()}
   else{if(!sel){const id=window.HOMES&&HOMES.opened()&&String(HOMES.opened().id);if(window.HOMES&&HOMES.close())toList(id);return}const t=sel;sel=null;if(typeof zClear==='function')zClear();draw();draw1(t);$('card').innerHTML=pinBox(null)+CARD0}
   saveSoon();toList()}
 $('card').addEventListener('click',e=>{if(e.target.closest('.cx'))deselect()});
@@ -977,7 +977,7 @@ function init(data){T=TR=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,mi
   map.on('zoomend',()=>{if(!T.length||!T[0].layer)return;draw();keyTone();if(sLayer)sLayer.eachLayer(l=>l.setStyle({fillOpacity:OP()}))});
   const LC=L.Control.extend({onAdd(){const el=$('layers');el.hidden=false;L.DomEvent.disableClickPropagation(el);L.DomEvent.disableScrollPropagation(el);return el}});
   new LC({position:'topleft'}).addTo(map);locCtl();
-  const lb=document.querySelector('#layers .lbtn'),lp=$('lpanel'),lset=o=>{lp.hidden=!o;lb.setAttribute('aria-expanded',o);$('layers').classList.toggle('open',o);document.body.classList.toggle('lay',o)};
+  const lb=document.querySelector('#layers .lbtn'),lp=$('lpanel'),lset=o=>{lp.hidden=!o;lb.setAttribute('aria-expanded',o);$('layers').classList.toggle('open',o);document.documentElement.classList.toggle('lay',o);if(o&&PHONE.matches&&SHEET!=='peek')setSheet('peek')};
   lb.addEventListener('click',()=>lset(lp.hidden));map.on('click',e=>{lset(false);lastTap=e.latlng;dtTake(e)});document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!lp.hidden){lset(false);return}if(!e.target.closest('input,select,textarea')&&!$('about').open)deselect()});
   const lg=$('legend'),lk=()=>{lg.setAttribute('aria-expanded',lg.classList.toggle('full'))};lg.tabIndex=0;lg.setAttribute('role','button');lg.setAttribute('aria-label','Color key');lg.addEventListener('click',lk);lg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();lk()}});map.getContainer().appendChild(lg);L.DomEvent.disableClickPropagation(lg);L.DomEvent.disableScrollPropagation(lg);
   const bz=document.createElement('div');bz.id='busy';bz.className='busy';bz.hidden=true;bz.setAttribute('role','status');map.getContainer().appendChild(bz);busy();
@@ -988,7 +988,7 @@ function init(data){T=TR=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,mi
   restore();presetMark();favInit();pctRanks();{const m=$('msg');m.removeAttribute('id');m.className='msgx';setTimeout(()=>m.remove(),450)}map.on('zoomend',()=>{zLabShow();sLabShow()});map.on('moveend',()=>{saveSoon();sbShow();if(trimL||WORK.ready)trimSoon()});
   const done=setMode(MODE);
   // an optional private layer (homes.js), only in a browser where #homes=1 has been opened
-  let hs=ST.homes==='1';try{hs=hs||localStorage.getItem('ahm-fs-on')}catch(e){}if(hs){const j=document.createElement('script');j.src='homes.js';document.head.appendChild(j)}
+  let hs=ST.homes==='1';try{hs=hs||localStorage.getItem('ahm-fs-on')}catch(e){}if(hs){const j=document.createElement('script');j.src='homes.js';j.onerror=()=>{const k=document.createElement('script');k.src='homes.js?again';k.onerror=()=>{const w=document.querySelector('.tabs .hold');if(w)w.remove()};setTimeout(()=>document.head.appendChild(k),2500)};document.head.appendChild(j)}
   if(ST.t){const t=T.find(x=>x.g===ST.t);if(t){sel=t;draw()}}
   if(ST.p){const [la,lo]=ST.p.split(',').map(Number);placePin(la,lo,ST.a||'Searched location',false)}
   if(ST.s)done.then(()=>{const z=sList().find(z=>z.n===ST.s&&z._pg);if(z)sPick(z)});
@@ -1018,7 +1018,7 @@ FACT.forEach(F=>$(F.w).addEventListener('input',()=>{$('o-'+F.k).textContent=$(F
 $('d-hv').addEventListener('change',draw);
 $('cty-s').addEventListener('change',e=>{const v=e.target.value,L=ctyL();if(!v)return;$('cty').value=v==='*'?'':(L.includes(v)?L.filter(c=>c!==v):[...L,v]).sort().join(',');e.target._k=null;draw()});
 $('view').addEventListener('change',()=>{if(!T.length)return;setView();draw()});
-const CARD0=$('card').innerHTML;
+const CARD0=$('card').innerHTML,hintFor=()=>'Tap '+(HTAB?'a home':MODE==='schools'?'a school zone':'an area')+' for details · swipe up for options';
 // "Tap any area" is one line, and gone for good once something has been opened
 let TIPPED=false;try{TIPPED=!!localStorage.getItem('ahm-tip')}catch(e){}
 const tipUI=()=>{const c=$('card'),open=!!c.querySelector('.cx'),tip=!c.querySelector('button')&&!!c.querySelector('h3');if(open&&!TIPPED){TIPPED=true;try{localStorage.setItem('ahm-tip','1')}catch(e){}}c.classList.toggle('tip',tip);c.classList.toggle('done',tip&&TIPPED)};
@@ -1028,9 +1028,9 @@ let HTAB=false;
 const WKB=$('wk-list').parentNode,WKH=WKB.parentNode;
 function setMode(m){{const at=m==='drive'?$('dt-seat'):WKH;if(WKB.parentNode!==at)at.append(WKB)}HTAB=m==='homes'&&!!window.HOMES;if(m==='homes')m='score';MODE=m;document.body.className='m-'+m+(HTAB?' hs-tab':'');if(T.length)useSet();document.querySelectorAll('.tabs button').forEach(b=>{const on=b.dataset.mode===(HTAB?'homes':m);b.classList.toggle('on',on);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
   if(!T.length)return;
-  if(m==='schools'){map.removeLayer(group);zDraw();SP=sDraw();$('card').innerHTML=pinBox(null)+'<h3>'+TAP+' any school zone</h3><div class="c">Select a zone or a school\'s name to see its score.</div>'}
+  if(m==='schools'){map.removeLayer(group);zDraw();SP=sDraw();$('card').innerHTML=sAsk()}
   else{if(!map.hasLayer(group))group.addTo(map);sClear();zDraw();if(sel)card(sel);else $('card').innerHTML=pinBox(null)+CARD0}
-  setView();draw();refShow();dtPaint();saveSoon();return m==='schools'?SP:Promise.resolve()}
+  $('peekhint').textContent=hintFor();setView();draw();refShow();dtPaint();saveSoon();return m==='schools'?SP:Promise.resolve()}
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
 document.querySelector('.tabs').addEventListener('keydown',e=>{const B=[...document.querySelectorAll('.tabs button')],i=B.indexOf(document.activeElement);if(i<0)return;
   const j=e.key==='ArrowRight'?(i+1)%B.length:e.key==='ArrowLeft'?(i+B.length-1)%B.length:e.key==='Home'?0:e.key==='End'?B.length-1:-1;if(j<0)return;e.preventDefault();B[j].focus();B[j].click()});
@@ -1039,7 +1039,8 @@ let sLevel='h',sLayer=null,sLab=null,sSel=null;
 const LVN={e:'Elementary',m:'Middle',h:'High',c:'All three'};
 const sColor=v=>v==null?'#b9bec6':stepC(v,ZBR);
 function lvClass(){$('slv').closest('.only-schools').classList.toggle('lv-c',sLevel==='c')}
-function sClear(){sbSoon();if(sLayer){map.removeLayer(sLayer);map.removeLayer(sLab)}sLayer=sLab=null;sSel=null;selMark()}
+function sClear(){sbSoon();if(sLayer){map.removeLayer(sLayer);map.removeLayer(sLab)}sLayer=sLab=null;const had=sSel;sSel=null;selMark();if(had&&MODE==='schools')$('card').innerHTML=sAsk()}
+const sAsk=()=>pinBox(null)+'<h3>'+TAP+' any school zone</h3><div class="c">Select a zone or a school\'s name to see its score.</div>';
 function sLabShow(){if(!sLab)return;if(map.getZoom()>=ZMIN[sLevel])sLab.addTo(map);else map.removeLayer(sLab)}
 // --- download a school zone or feeder area outline as KML (Google Earth, Google My Maps) or GeoJSON
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1286,6 +1287,8 @@ function restore(){CTRL.forEach(i=>{if(ST[i]!=null&&[...($(i).options||[{value:S
   zLevel=$('zl').value;setBG();setFlood();swUI();
   if(ST.sl in LVN){sLevel=ST.sl;document.querySelectorAll('#slv button').forEach(x=>{x.classList.toggle('on',x.dataset.k===sLevel);x.setAttribute('aria-pressed',x.dataset.k===sLevel)});lvClass()}
   if(['score','schools','demo','drive'].includes(ST.tab))MODE=ST.tab}
+// map credits open beside the site, not in place of it: the Home Screen app has no Back button
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.leaflet-control-attribution a');if(a){a.target='_blank';a.rel='noopener'}},true);
 document.addEventListener('touchstart',()=>{},{passive:true}); // lets Safari show a pressed button
 document.addEventListener('input',saveSoon);document.addEventListener('change',saveSoon);
 ['input','change','click','submit'].forEach(e=>document.addEventListener(e,touched,true));
@@ -1547,7 +1550,7 @@ $('cmp').addEventListener('click',e=>{if(e.target===$('cmp')){$('cmp').close();r
 ['about-open','about-open2'].forEach(i=>$(i).addEventListener('click',()=>$('about').showModal()));
 $('about').addEventListener('click',e=>{if(e.target===$('about'))$('about').close()});
 let SAF=grab('school.json');SAF.catch(()=>{});
-Promise.all([grab('tracts.json'),grab('prices.json').catch(()=>null)]).then(([d,p])=>{PR=p;priceText();reprice(d);d.forEach(t=>{if(t.tx){t.txr=t.tx;t.tx=t.tx[0]+t.tx[1]}});init(d)}).catch(e=>{$('msg').textContent='Could not load data: '+e.message});
+Promise.all([grab('tracts.json'),grab('prices.json').catch(()=>null)]).then(([d,p])=>{PR=p;priceText();reprice(d);d.forEach(t=>{if(t.tx){t.txr=t.tx;t.tx=t.tx[0]+t.tx[1]}});init(d)}).catch(e=>{if(!$('msg'))throw e;console.error(e);$('top').innerHTML='<li class="none">Not loaded yet.</li>';$('msg').innerHTML='<div class="ld"><p>The map didn\'t load. Check your connection, then try again.</p><button type="button" class="again">Try again</button></div>';$('msg').querySelector('button').onclick=()=>location.reload()});
 </script>
 <script src="sync.js"></script>
 </body>
