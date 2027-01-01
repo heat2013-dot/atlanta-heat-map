@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atlanta Neighborhood Heat Map</title>
+<link rel="icon" type="image/png" sizes="48x48" href="look/icon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="look/icon-192.png"><link rel="apple-touch-icon" href="look/icon-180.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Atlanta Map"><meta name="theme-color" id="tc" content="#fdfdfd">
 <script>
 // Light or dark: the device's own setting, unless the button chose the other one (kept in this browser). Runs before the page is drawn
 const THEME={sys:matchMedia('(prefers-color-scheme:dark)'),get dark(){return document.documentElement.classList.contains('dark')},
-  set(){let own=null;try{own=localStorage.getItem('ahm-theme')}catch(e){own=THEME.own}const d=own?own==='dark':THEME.sys.matches,e=document.documentElement;e.classList.toggle('dark',d);e.style.colorScheme=d?'dark':'light'},
+  set(){let own=null;try{own=localStorage.getItem('ahm-theme')}catch(e){own=THEME.own}const d=own?own==='dark':THEME.sys.matches,e=document.documentElement;e.classList.toggle('dark',d);e.style.colorScheme=d?'dark':'light';document.getElementById('tc').content=d?'#161618':'#fdfdfd'},
   flip(){const to=THEME.dark?'light':'dark',same=(to==='dark')===THEME.sys.matches;try{same?localStorage.removeItem('ahm-theme'):localStorage.setItem('ahm-theme',to)}catch(e){THEME.own=same?null:to}THEME.set()}};THEME.set();
 </script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous">
@@ -134,7 +136,7 @@ button.link{border:0;background:none;padding:0;color:var(--acc);font-size:inheri
 .homes{margin:0 0 10px}.homes>b{display:block;font-size:13px;font-weight:600;margin-bottom:2px}.homes .c{margin:4px 0 0}
 .hz{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:5px 0}.hz span{font-size:13px;color:var(--mute);min-width:64px}
 .hz a{font-size:13px;font-weight:500;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--acc) 11%,transparent);color:var(--acc);text-decoration:none;white-space:nowrap}.hz a:hover{background:var(--acc);color:#fff}
-#msg{position:absolute;inset:0;display:grid;place-items:center;z-index:600;background:var(--bg);color:var(--mute)}
+#msg,.msgx{position:absolute;inset:0;display:grid;place-items:center;z-index:600;background:#f4f1e8;color:var(--mute)}.dark #msg,.dark .msgx{background:#232427}
 </style>
 
 <style id="apple">
@@ -379,6 +381,14 @@ select,.prb button,#wk-q,#wk-form .pill,#wk-pin,.presets button,#hs-key input,#h
 @media (min-width:1041px){.hdr .links{gap:4px;align-items:center}#share,#about-open,#theme{display:grid;place-items:center;min-width:36px;height:36px;border-radius:var(--cr);color:var(--ink);white-space:nowrap}#share:hover,#about-open:hover,#theme:hover{background:var(--fill);text-decoration:none}#share .tx-l,#about-open .tx-l{display:none}#acct-open{margin-left:10px}}
 @media (max-width:1040px){.hdr #share,.hdr #about-open{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse}}
 @media (max-width:820px){:root{--ch:40px;--cw:170px}.side select,.lpanel select{font-size:15px}.presets button{font-size:15px}.lpanel{width:min(320px,calc(100vw - 16px));max-height:calc(100dvh - var(--peek) - 120px)}.lpanel .sel{min-height:44px}.lpanel .sel select{height:34px}.lay .legend,.lpanel .not-schools .hint{display:none}}
+/* motion: things that open ease in; buttons dim while pressed. Turned off by Reduce Motion at the top of the styles */
+@keyframes rise{from{opacity:0;transform:translateY(-6px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.97)}}@keyframes soft{50%{opacity:.45}}@keyframes gone{to{opacity:0}}
+.lpanel,#sres,#mf,.fine[open]>.f,.legend.full .fade{animation:rise .2s cubic-bezier(.2,.8,.2,1)}dialog[open]{animation:pop .2s cubic-bezier(.2,.8,.2,1)}dialog[open]::backdrop{animation:fade .2s}
+@media (max-width:1040px){.hdr .links.open{animation:rise .2s cubic-bezier(.2,.8,.2,1)}}
+button,a,select,li[role=button],summary{-webkit-tap-highlight-color:transparent}button,.hs-go{transition:opacity .15s,background .2s}button:not(:disabled):active,.hs-go:active,summary:active{opacity:.55;transition-duration:0s}#top li[data-g]:active,#stop li:active,#favs li:active,#hs-list li[role=button]:active{background:var(--fill)}
+/* while loading: the 15 counties, and a list still to come */
+.ld{text-align:center}.ld svg{width:min(46vmin,300px);display:block;margin:0 auto}.ld path{fill:#e3ddcd;stroke:#f4f1e8;stroke-width:1.5;stroke-linejoin:round;animation:soft 1.7s ease-in-out infinite}.dark .ld path{fill:#35373c;stroke:#232427}.ld p{margin:14px 0 0;font-size:13px}.msgx{pointer-events:none;animation:gone .45s ease forwards}
+#top:empty{height:350px;background:repeating-linear-gradient(var(--panel) 0 16px,var(--fill) 16px 28px,var(--panel) 28px 38px,var(--fill) 38px 47px,var(--panel) 47px 70px);border-left:14px solid var(--panel);border-right:70px solid var(--panel);animation:soft 1.7s ease-in-out infinite}
 </style>
 </head>
 <body class="m-score">
@@ -397,6 +407,7 @@ select,.prb button,#wk-q,#wk-form .pill,#wk-pin,.presets button,#hs-key input,#h
     <div class="tabs" role="tablist" aria-label="Map type">
       <button data-mode="score" class="on" role="tab" aria-selected="true">Neighborhoods</button><button data-mode="schools" role="tab" aria-selected="false" tabindex="-1">Schools</button><button data-mode="demo" role="tab" aria-selected="false" tabindex="-1">Demographics</button><button data-mode="drive" role="tab" aria-selected="false" tabindex="-1">Drive</button>
     </div>
+    <script>try{if(localStorage.getItem('ahm-fs-on')){const n=document.querySelector('.tabs [data-mode=score]');n.textContent='Areas';n.insertAdjacentHTML('afterend','<button class="hold" disabled tabindex="-1">Homes</button>')}}catch(e){} // homes.js puts the real tab here</script>
     <div class="peekhint" id="peekhint">Tap an area for details · swipe up for options</div>
     </div>
 
@@ -442,8 +453,8 @@ select,.prb button,#wk-q,#wk-form .pill,#wk-pin,.presets button,#hs-key input,#h
     <div class="f only-score cmf"><div class="sel"><label for="mh-cm">Commute</label><select id="mh-cm"><option value="" selected>Any</option><option value="15">15 min or less</option><option value="20">20 min or less</option><option value="25">25 min or less</option><option value="30">30 min or less</option><option value="35">35 min or less</option><option value="40">40 min or less</option><option value="45">45 min or less</option><option value="60">60 min or less</option><option value="75">75 min or less</option></select></div>
       <div class="dtg wk"><div id="wk-list" class="wkl"></div>
         <form id="wk-form"><input id="wk-q" type="text" placeholder="Add a work address" aria-label="Add a work address" autocomplete="off"><button type="button" class="pill" id="wk-pick" aria-pressed="false">Pick on map</button></form>
-        <button type="button" class="pill" id="wk-pin">Use searched address</button>
-        <div class="seg" id="wk-when" role="group" aria-label="Commute time of day"><button data-p="1" class="on" aria-pressed="true">Rush hour</button><button data-p="0" aria-pressed="false">Off-peak</button></div></div>
+        <button type="button" class="pill" id="wk-pin" hidden>Use searched address</button>
+        <div class="seg" id="wk-when" hidden role="group" aria-label="Commute time of day"><button data-p="1" class="on" aria-pressed="true">Rush hour</button><button data-p="0" aria-pressed="false">Off-peak</button></div></div>
     </div>
     <button type="button" class="mfb only-score" id="mf-b" aria-expanded="false" aria-controls="mf"><span>More filters</span><span id="mf-x"></span></button>
     <div id="mf">
@@ -491,7 +502,7 @@ select,.prb button,#wk-q,#wk-form .pill,#wk-pin,.presets button,#hs-key input,#h
 
     <p class="note">Sources: Census, Georgia GOSA, FBI via Georgia Civic Data, NCES (zones and school locations), CMS, FHWA, Georgia Dept. of Revenue, Atlanta Regional Commission, OpenStreetMap, Overture Maps, USGS (elevation), Esri. <button type="button" class="link" id="about-open2">How the numbers work and their limits</button>.</p>
   </aside>
-  <div class="mapwrap"><div id="map"></div><div id="msg">Loading tracts…</div>
+  <div class="mapwrap"><div id="map"></div><div id="msg" role="status"><div class="ld"><svg viewBox="-3 -3 193 206" aria-hidden="true"><path d="M0 54 53 55 54 0 6 3Z" style="animation-delay:0.00s"/><path d="M53 55 86 56 95 39 108 37 108 5 64 5 64 0 54 0Z" style="animation-delay:0.77s"/><path d="M80 141 91 155 89 172 95 174 95 160 103 160 103 141 110 133 105 125 81 125Z" style="animation-delay:1.54s"/><path d="M42 55 44 99 58 100 64 110 81 96 82 82 92 70 86 56Z" style="animation-delay:0.66s"/><path d="M5 161 15 195 26 195 25 200 27 195 74 195 72 179 59 164 58 148 27 148 15 160 9 156Z" style="animation-delay:1.43s"/><path d="M95 125 122 126 127 131 140 108 108 82 106 75 97 72Z" style="animation-delay:0.55s"/><path d="M20 103 20 137 33 137 40 128 54 123 64 109 58 100 44 99Z" style="animation-delay:1.32s"/><path d="M58 155 75 189 84 189 91 179 91 155 83 141 62 146Z" style="animation-delay:0.44s"/><path d="M108 50 130 59 133 41 144 36 153 22 150 14 108 13Z" style="animation-delay:1.21s"/><path d="M27 147 60 149 80 141 81 125 95 125 96 73 105 75 109 68 117 69 130 59 108 50 108 37 95 39 94 47 86 50 92 71 82 82 81 96 54 123 34 134 32 146Z" style="animation-delay:0.33s"/><path d="M105 75 140 108 170 79 161 67 168 47 161 51 134 40 128 52 129 59 117 69 109 68Z" style="animation-delay:1.10s"/><path d="M95 174 122 176 131 183 138 172 148 170 153 157 125 139 118 125 105 125 110 135 103 141 103 160 95 160Z" style="animation-delay:0.22s"/><path d="M135 146 150 152 163 171 167 160 183 149 187 152 186 134 154 109 152 125Z" style="animation-delay:0.99s"/><path d="M0 75 2 98 23 104 44 102 42 54 17 54 10 76Z" style="animation-delay:0.11s"/><path d="M118 125 125 139 137 145 152 125 154 109 145 103 127 131Z" style="animation-delay:0.88s"/></svg><p>Loading the map…</p></div></div>
     <div id="layers" class="layers" hidden><button type="button" class="lbtn" aria-expanded="false" aria-controls="lpanel">Layers</button>
       <div id="lpanel" class="lpanel" hidden>
         <div class="sel"><label for="bg">Background</label>
@@ -791,7 +802,9 @@ $('card').addEventListener('click',e=>{const li=e.target.closest('.sim li');if(l
 $('card').addEventListener('keydown',e=>{const li=(e.key==='Enter'||e.key===' ')&&e.target.closest('.sim li');if(li){e.preventDefault();simGo(li.dataset.g)}});
 function simGo(g){const t=T.find(x=>x.g===g);if(!t)return;act();sel=t;map.fitBounds(t.layer.getBounds(),FP(60,12.5));draw();$('card').scrollTop=0}
 const tile=(lab,val,sub)=>`<div class="tile"><span>${lab}</span><b>${val}</b>${sub?`<em>${sub}</em>`:''}</div>`;
-function card(t){sel=t;const c=$('card');c.hidden=false;
+// a card eases in when it shows something new, not each time it is redrawn
+let cardK='';const STILL=matchMedia('(prefers-reduced-motion:reduce)'),cardIn=k=>{if(k&&k!==cardK&&!STILL.matches&&$('card').animate)$('card').animate([{opacity:cardK?.4:0,transform:cardK?'none':'translateY(10px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'});cardK=k};
+function card(t){sel=t;const c=$('card');c.hidden=false;cardIn('a'+t.g);
   const zlink=k=>t.zv!=='2015–16'||k==='h';
   const zs=(k,lab)=>t.z&&t.z[k]&&t.z[k].length?`<div class="zl"><b>${lab}</b>${t.z[k].map((x,j)=>`<div>${zlink(k)?`<button type="button" class="zn link" data-k="${k}" data-j="${j}" title="Show this zone on the map">${x[0]}</button>`:x[0]} <span>${x[1]==null?'no score':x[1]+' / 100'}${t.z[k].length>1?' · '+x[2]+'% of area':''}</span></div>`).join('')}</div>`:'';
   const rows=[...PARTS,...FACT.filter(F=>F.k!=='ec')].map(F=>`<tr><td>${F.label}</td><td>${t[F.k]==null?'n/a':F.fmt(t[F.k])}</td></tr>`).join('');
@@ -807,7 +820,7 @@ function card(t){sel=t;const c=$('card');c.hidden=false;
   const schools=`<div class="c">${t.zv||'2015–16'} zones · 2025 CCRPI score</div>${zs('e','Elementary')}${zs('m','Middle')}${zs('h','High')}`;
   const vert=t.sa?`<div class="vert">${[['e','Elementary'],['m','Middle'],['h','High']].filter(([k])=>t.z[k]).map(([k,n])=>`<div><span>${n}</span><b>${t.z[k].map(x=>x[1]??'—').join(' / ')}</b>${t.z[k].map((x,j)=>`<button type="button" class="zn link" data-k="${k}" data-j="${j}" title="Show this zone on the map">${esc(shortName(x[0]))}</button>`).join('')}</div>`).join('')}</div>`:'';
   c.innerHTML=`${pinBox(t)}<button type="button" class="cx" aria-label="Deselect this area" title="Deselect (Esc)">✕</button><h3>${nameOf(t)}</h3><div class="c" style="margin:0">${t.sa?t.cl.join(' and '):t.c} County · ${t.p.toLocaleString()} residents</div>${workLine(t)}${hero}${vert}${save}${mh}${whyBox(t)}${tiles}${MODE==='score'?trend(t):''}${simBox(t)}${taxLine(t)}${amLine(t)}${homes(t.zp,t.zp&&t.zp.length>1?'This area spans more than one ZIP code. Each link opens that ZIP on the site, which can reach beyond this area.':'Opens a search of this ZIP code on that site. The ZIP can reach beyond this area.')}${t.sa?'':sec('sch','Zoned schools',schools)}${sec('all','All numbers',`<table>${rows}</table>`)}${sec('cr','Where these numbers come from','<div>'+crime+`${t.sa?`<div class="hxn">Figures are averages across this area, weighted by where people live. Commute times are from the middle of where people live. ${t.n?'Newton County publishes no current elementary or middle school zones, so this area is one high school zone from 2015–16.':'School zones are 2026–27.'}${t.pls.length>1?' Residents live in '+t.pls.map(x=>x[0]+' ('+x[1]+'%)').join(', ')+'.':''}</div>`:''}${t.hex?`<div class="hxn">${((t.bgu?['Income and other Census figures are this block group\'s own.','Census figures are this block group\'s own, except where its estimate is too uncertain and the tract\'s figure is used.','Census figures are the tract\'s; this block group\'s estimates are too uncertain.']:0)||['Income and other Census figures are for this area\'s block group.','Census figures blend this area\'s block groups, using tract figures where a block group\'s estimate is too uncertain.','Census figures are for the whole tract; the block-group estimates here are too uncertain.'])[t.src]} Schools, crime agency, taxes and drive times are for this spot.${t.part?` This is part of a ${t.bgu?'block group':'hexagon'} cut along a school zone or city line.`:''}</div>`:''}`+'</div>')}${t.sa?'':sec('res',t.hex?'Who lives here (whole tract)':'Who lives here',res)}<a class="aerial" href="https://www.google.com/maps/@${t.la},${t.lo},16z/data=!3m1!1e3" target="_blank" rel="noopener">View aerial imagery ↗</a>`}
-function deselect(){
+function deselect(){cardIn('');
   if(MODE==='schools'){if(!sSel)return;if(sSel._pg)sSel._pg.setStyle(sSel.parts?cBase(sSel):{color:EC(),weight:1});if(sSel.el)sSel.el.classList.remove('on');sSel=null;selMark();
     document.querySelectorAll('#stop li.sel').forEach(li=>li.classList.remove('sel'));
     $('card').innerHTML=pinBox(null)+'<h3>'+TAP+' any school zone</h3><div class="c">Select a zone or a school\'s name to see its score.</div>'}
@@ -865,6 +878,7 @@ let REFD=[],STS=null;function streetSigns(){if(STS){map.removeLayer(STS);STS=nul
 function refCull(){if(!REF)return;const on={},taken=[],hit=r=>taken.some(t=>r.x0<t.x1&&r.x1>t.x0&&r.y0<t.y1&&r.y1>t.y0);
   const box=(m,w,h)=>{const p=map.latLngToContainerPoint(m.getLatLng());return{x0:p.x-w/2,x1:p.x+w/2,y0:p.y-h/2,y1:p.y+h/2}};
   if(map.hasLayer(REF.lab))REF.lab.eachLayer(m=>taken.push(box(m,90,14)));
+  if(HTAB&&window.HOMES)HOMES.spots().forEach(([m,w,h])=>taken.push(box(m,w,h)));
   for(const k of ['sh','as']){if(!map.hasLayer(REF[k]))continue;REF[k].eachLayer(m=>{const el=m.getElement();if(!el)return;const r=box(m,k==='sh'?34:30,k==='sh'?28:25);
     const far=HTAB&&map.getZoom()<11,ll=m.getLatLng(),mine=far&&(on[el.textContent]=on[el.textContent]||[]),p=far&&map.latLngToContainerPoint(ll);
     // among homes for sale, zoomed out: freeways only, each signed once in a while
@@ -961,7 +975,7 @@ function init(data){T=TR=data;map=L.map('map',{preferCanvas:true,zoomSnap:.25,mi
   T.forEach(t=>group.addLayer(mkLayer(t)));
   if(ST.m){const m=ST.m.split(',').map(Number);map.setView([m[0],m[1]],m[2])}else map.fitBounds(group.getBounds());
   CTYS=[...new Set(T.map(t=>t.c))].sort();ctyUI();
-  restore();presetMark();favInit();pctRanks();$('msg').remove();map.on('zoomend',()=>{zLabShow();sLabShow()});map.on('moveend',()=>{saveSoon();sbShow();if(trimL||WORK.ready)trimSoon()});
+  restore();presetMark();favInit();pctRanks();{const m=$('msg');m.removeAttribute('id');m.className='msgx';setTimeout(()=>m.remove(),450)}map.on('zoomend',()=>{zLabShow();sLabShow()});map.on('moveend',()=>{saveSoon();sbShow();if(trimL||WORK.ready)trimSoon()});
   const done=setMode(MODE);
   // an optional private layer (homes.js), only in a browser where #homes=1 has been opened
   let hs=ST.homes==='1';try{hs=hs||localStorage.getItem('ahm-fs-on')}catch(e){}if(hs){const j=document.createElement('script');j.src='homes.js';document.head.appendChild(j)}
@@ -1252,6 +1266,7 @@ function restore(){CTRL.forEach(i=>{if(ST[i]!=null&&[...($(i).options||[{value:S
   zLevel=$('zl').value;setBG();setFlood();swUI();
   if(ST.sl in LVN){sLevel=ST.sl;document.querySelectorAll('#slv button').forEach(x=>{x.classList.toggle('on',x.dataset.k===sLevel);x.setAttribute('aria-pressed',x.dataset.k===sLevel)});lvClass()}
   if(['score','schools','demo','drive'].includes(ST.tab))MODE=ST.tab}
+document.addEventListener('touchstart',()=>{},{passive:true}); // lets Safari show a pressed button
 document.addEventListener('input',saveSoon);document.addEventListener('change',saveSoon);
 ['input','change','click','submit'].forEach(e=>document.addEventListener(e,touched,true));
 // don't lose the last change when the page closes right after it

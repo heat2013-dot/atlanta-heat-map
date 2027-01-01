@@ -35,6 +35,7 @@ body.hs-tab #card.idle{display:none}#hs .two select{max-width:92px}#hs-ctl>.grou
 .hs-row{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:5px 0;border-top:.5px solid var(--line)}.hs-row span{color:var(--mute)}.hs-row b{font-weight:600;text-align:right}
 .dark .hs-tag{color:#6fdc93}@media (max-width:820px){#hs-key input{font-size:16px}}
 #hs-fg .sel select{width:176px}#hs-fg .two{width:176px}#hs-fg .two select{width:85px;max-width:none;padding:0 21px 0 9px;background-position:right 7px center}.hrow #hs-sort{width:150px}
+#hs-list .th{position:relative;flex:none;width:76px;height:62px;border-radius:10px;overflow:hidden;background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M4 11l8-7 8 7v9H4z'/%3E%3C/svg%3E") 50%/24px no-repeat}#hs-list .th img{width:100%;height:100%;object-fit:cover;display:block}#hs-list .th i{position:absolute;left:0;right:0;bottom:0;padding:2px 0 3px;text-align:center;font-style:normal;font-size:11px;line-height:1.2;font-weight:600;background:rgba(0,0,0,.58);color:#fff}#hs-list li.seen .th img{opacity:.72}
 .hs-row{flex-wrap:wrap;gap:0 12px;padding:7px 0}.hs-row span{white-space:nowrap}.hs-row b{flex:1}.hs-row b span{white-space:normal;color:inherit}.hs-row small{flex:0 0 100%;text-align:right;font-size:11px;color:var(--mute)}
 @media (max-width:820px){#hs-fg .sel select,#hs-fg .two{width:200px}#hs-fg .two select{width:97px}}@media (max-width:820px){.hrow #hs-sort{width:178px;max-width:none}}@media (max-width:389px){#hs-fg .sel select,#hs-fg .two{width:174px}#hs-fg .two select{width:84px;font-size:13px}}`;document.head.appendChild(css);
 // The card stays out of the way until it holds something to act on. A class does this, not :has(): Safari can miss that :has()
@@ -55,7 +56,7 @@ ${FD.map(([k,n,lo,hi,,f])=>`<div class="sel"><label for="hs-${k}">${n}</label>${
 <p class="hint" style="margin:14px 14px 0"><button type="button" class="link" id="hs-off">Turn off homes for sale</button></p></div>`;
 $('mhbox').before(box.firstChild);$('mhbox').after(box);let FOPEN=false;$('hs-fo').addEventListener('click',()=>{FOPEN=!FOPEN;ui()});
 const tab=document.createElement('button');tab.dataset.mode='homes';tab.setAttribute('role','tab');tab.setAttribute('aria-selected','false');tab.tabIndex=-1;tab.textContent='Homes';
-{const n=document.querySelector('.tabs [data-mode=score]');n.textContent='Areas';n.after(tab)}
+{const n=document.querySelector('.tabs [data-mode=score]');n.textContent='Areas';const w=document.querySelector('.tabs .hold');if(w)w.remove();n.after(tab)}
 tab.addEventListener('click',()=>{setMode('homes');if(PHONE.matches&&SHEET==='peek')setSheet('half')});
 // the price limit is one setting shown in both tabs: with the home's own filters here, with the must-haves in Areas
 const priceRow=$('pr'),mhG=priceRow.parentNode,seat=()=>{const g=on()?$('hs-fg'):mhG;if(priceRow.parentNode!==g)g.prepend(priceRow)};
@@ -216,9 +217,20 @@ function ui(){low();if(msg===NONE&&T.some(t=>!t.hidden))msg='';document.body.cla
   const bits=[msg];if(!KEY)bits.push('Your key stays in this browser. It is sent only to RealtyAPI.');
   else if(L0){const h=(Date.now()-L0.at)/36e5;bits.push(`Loaded ${h<1?'just now':h<24?ago(h,'hour'):ago(h/24,'day')}.`);if(!BUSY&&!PEND&&!(WORK.places.length&&!WORK.ready)&&!covered())bits.push('Your limits are wider now, so load again to catch every match.');if(L0.ids)bits.push(`Homes cover ${L0.ids.length===1?'the area':'the '+L0.ids.length.toLocaleString()+' areas'} that matched.${every()>1.5?` Refreshes itself about every ${Math.round(every())} days when you open the map.`:''}`)}
   if(KEY&&left!=null)bits.push(`${left} free requests left this month.`);$('hs-msg').textContent=bits.filter(Boolean).join(' ')}
+// The list: a row stays the same element while its contents do, so photos don't blink and Safari doesn't drop a tap.
+// Zillow also has each photo 192 pixels wide (about 8 KB); only rows near the screen ask for theirs.
+const thumb=h=>{const u=photos(h)[0];return u?u.replace('p_f.jpg','cc_ft_192.webp'):''},ROW=new Map(),BADPH=new Set();
+function rows(A,end){const L=$('hs-list'),pics=H.some(h=>h.ph||FULL[h.id]),keep=new Set(),E=A.map(h=>{const id=String(h.id),seen=!!SEEN[id],u=pics?thumb(h):'';keep.add(id);
+    const html=(pics?`<div class="th">${u&&!BADPH.has(u)?`<img src="${u}" alt="" width="76" height="62" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">`:''}${seen?'<i>✓ Viewed</i>':''}</div>`:'')+`<div class="nm"><b>${full$(h.$)}${seen&&!pics?'<i class="hs-tag vw">✓ Viewed</i>':''}${tags(h)}</b><span>${esc(facts(h))}</span><span>${esc(h.a||'Address not shown')}, ${esc(h.city||h.c||'')}</span></div><div class="sc">${h.s==null?'—':Math.round(h.s)}</div>`;
+    let r=ROW.get(id);if(!r){r={el:document.createElement('li')};r.el.dataset.h=id;r.el.tabIndex=0;r.el.setAttribute('role','button');ROW.set(id,r)}
+    if(r.html!==html){const was=r.el.querySelector('img');r.el.innerHTML=r.html=html;const now=r.el.querySelector('img');if(was&&now&&was.src===now.src)now.replaceWith(was)}
+    r.el.className=(SEL===id?'sel':'')+(seen?' seen':'');return r.el});
+  ROW.forEach((r,id)=>{if(!keep.has(id))ROW.delete(id)});const t=document.createElement('ol');t.innerHTML=end;E.push(...t.children);
+  const C=[...L.children];if(C.length!==E.length||E.some((e,i)=>e!==C[i]&&!(e.isEqualNode(C[i])&&!e.dataset.h)))L.replaceChildren(...E)}
+$('hs-list').addEventListener('error',e=>{if(e.target.matches('.th img')){BADPH.add(e.target.src);e.target.remove()}},true);
 function render(){if(!on()){SEL=null;if(map.hasLayer(layer))map.removeLayer(layer);return}if(!map.hasLayer(layer))layer.addTo(map);
   if(H.length&&SA)scoreAll();SHOWN=pick();$('hs-n').textContent=H.length||SHOWN.length?'('+SHOWN.length+($('hs-sort').value==='star'?' saved':H.length!==SHOWN.length?' of '+H.length:'')+')':'';
-  $('hs-list').innerHTML=SHOWN.slice(0,MORE).map(h=>`<li data-h="${esc(String(h.id))}" tabindex="0" role="button" class="${SEL===String(h.id)?'sel':''}${SEEN[h.id]?' seen':''}"><div class="nm"><b>${full$(h.$)}${SEEN[h.id]?'<i class="hs-tag vw">✓ Viewed</i>':''}${tags(h)}</b><span>${esc(facts(h))}</span><span>${esc(h.a||'Address not shown')}, ${esc(h.city||h.c||'')}</span></div><div class="sc">${h.s==null?'—':Math.round(h.s)}</div></li>`).join('')+(SHOWN.length>MORE?`<li data-more="1" role="button" tabindex="0"><div class="nm"><span>Show more</span></div></li>`:!SHOWN.length&&(L0||$('hs-sort').value==='star')?`<li><div class="nm"><span>${SAX?'Your homes are saved, but the map data did not finish loading. Check your connection, then reload the page.':PEND?'Loading your homes…':$('hs-sort').value==='star'?'No saved homes yet. Open a home and tap ☆ to save it.':H.length?'No homes pass your limits.':'No homes for sale found there with these limits.'}</span></div></li>`:'');
+  rows(SHOWN.slice(0,MORE),(SHOWN.length>MORE?`<li data-more="1" role="button" tabindex="0"><div class="nm"><span>Show more</span></div></li>`:!SHOWN.length&&(L0||$('hs-sort').value==='star')?`<li><div class="nm"><span>${SAX?'Your homes are saved, but the map data did not finish loading. Check your connection, then reload the page.':PEND?'Loading your homes…':$('hs-sort').value==='star'?'No saved homes yet. Open a home and tap ☆ to save it.':H.length?'No homes pass your limits.':'No homes for sale found there with these limits.'}</span></div></li>`:''));
   $('hs-k10').hidden=SHOWN.length<11;pins();if(SEL&&!sel){const h=find(SEL);if(h)homeCard(h);else SEL=null}}
 const find=id=>SHOWN.find(h=>String(h.id)===id)||H.find(h=>String(h.id)===id);
 // Homes close together on screen share a bubble with a count. The first ten in the list are green, and so is any bubble holding one.
@@ -232,7 +244,9 @@ function clusters(){const z=map.getZoom();if(clFor===SHOWN&&clZ===z)return CL;cl
 const MK=new Map();let NOW=null;
 const put=(key,at,opt,html,cls,click)=>{const sig=[cls,html,opt.title,opt.zIndexOffset,at].join('|');NOW.add(key);const o=MK.get(key);if(o&&o.sig===sig){o.click=click;return}if(o)layer.removeLayer(o.m);
   const r={sig,click,m:L.marker(at,{pane:'homes',icon:L.divIcon({className:cls,html,iconSize:[0,0]}),...opt})};r.m.on('click',e=>{L.DomEvent.stop(e);if(!dtTake(e))r.click()}).addTo(layer);MK.set(key,r)};
-function pins(){NOW=new Set();if(on())putAll();MK.forEach((o,k)=>{if(!NOW.has(k)){layer.removeLayer(o.m);MK.delete(k)}})}
+function pins(){NOW=new Set();if(on())putAll();MK.forEach((o,k)=>{if(!NOW.has(k)){layer.removeLayer(o.m);MK.delete(k)}});refCull()}
+// where the homes are on screen, so that highway signs keep clear of them
+const spots=()=>on()?[...MK.values()].map(o=>{const c=/width:(\d+)px/.exec(o.sig);return [o.m,c?+c[1]+4:62,c?+c[1]+4:26]}):[];
 function putAll(){const b=map.getBounds().pad(.05);
   const pill=(h,top)=>{const sel=SEL===String(h.id),col=stepC(h.s==null?null:Math.round(h.s),SBR)||'#8e8e93';const seen=!!SEEN[h.id];
     put('h'+h.id,[h.la,h.lo],{title:(h.a||'')+(seen?' (viewed)':''),riseOnHover:HOVER,zIndexOffset:sel?1000:top?500:0},`<span style="--c:${col}">${seen?'✓ ':''}${k$(h.$)}</span>`,'hs-pin'+(top?' top':'')+(seen?' seen':'')+(sel?' on':''),()=>open(String(h.id)))};
@@ -252,7 +266,7 @@ const mark=b=>{const i=spot(b),S=slides(b);PHI={id:SEL,i};b.dataset.n=S[i]&&S[i]
 const stripAt=(b,i)=>{if(!b)return;const t=b.querySelector('.tr');t.scrollTo({left:i*t.clientWidth,behavior:'instant'});mark(b);if(b.dataset.w)return;b.dataset.w=1;t.addEventListener('scroll',()=>mark(b),{passive:true});
   t.querySelectorAll('img').forEach(m=>m.addEventListener('error',()=>{m.parentNode.hidden=true;if(!b.querySelector('.sl:not([hidden]) img'))b.hidden=true;else mark(b)}));
   b.addEventListener('click',e=>{const c=e.target.closest('.pv,.nx');if(c)t.scrollBy({left:(c.className==='pv'?-1:1)*t.clientWidth,behavior:'smooth'});else if(e.target.matches('img')&&!b.matches('.big'))bigPh()})};
-stash.get('homes-ph',90).then(r=>r&&r.json()).then(F=>{if(!F)return;FULL={...F,...FULL};if(SEL&&on())render()}).catch(()=>{});
+stash.get('homes-ph',90).then(r=>r&&r.json()).then(F=>{if(!F)return;FULL={...F,...FULL};if(on()&&H.length)render()}).catch(()=>{});
 const PD=document.createElement('dialog');PD.id='hs-pd';PD.setAttribute('aria-label','Photos');document.body.append(PD);
 function bigPh(){const h=SEL&&find(SEL);if(!h)return;const i=PHI.i;PD.innerHTML='<button type="button" class="x" aria-label="Close photos">✕</button>'+strip(h,1);PD.showModal();stripAt(PD.querySelector('.hs-ph'),i)}
 PD.addEventListener('click',e=>{if(e.target.closest('.x')||e.target.matches('.sl'))PD.close()});
@@ -269,7 +283,7 @@ function homeCard(h){const star=!!STAR[h.id],row=(a,b,c)=>b==null||b===''?'':`<d
   ${row('Zestimate',h.ze?full$(h.ze):null,ask==null||Math.abs(ask)<.005?'':`asking ${Math.abs(ask*100).toFixed(1)}% ${ask<0?'below':'above'}`)}${row('Property tax (est.)',h.txr?full$(Math.round(taxOn(h,h.$)/50)*50)+' a year':null)}
   ${row('Crime per 1,000',h.cr==null?null:h.cr.toFixed(1))}${row('FEMA flood zone','<span id="hs-fl">checking…</span>')}
   ${row('Listed',age(h)==null?null:age(h)===0?'today':age(h)+' day'+(age(h)===1?'':'s')+' ago')}${row('Last price change',h.ch?(h.ch<0?'−':'+')+full$(Math.abs(h.ch)):null)}${row('Built',h.y?h.y+(h.nc?' (new construction)':''):null)}${row('Lot',h.ac?h.ac<.995?h.ac.toFixed(2)+' acres':h.ac.toFixed(1)+' acres':null)}${row('Type',TYPES[h.k]||null)}
-  <p class="hint" style="margin:8px 0 0">The score uses this home's own price. Tax is before local exemptions. Confirm schools with the district and the flood zone with your lender.</p>`;idle();stripAt($('card').querySelector('.hs-ph'),PHI.id===String(h.id)?PHI.i:0);flood(h)}
+  <p class="hint" style="margin:8px 0 0">The score uses this home's own price. Tax is before local exemptions. Confirm schools with the district and the flood zone with your lender.</p>`;idle();cardIn('h'+h.id);stripAt($('card').querySelector('.hs-ph'),PHI.id===String(h.id)?PHI.i:0);flood(h)}
 const FL=new Map();
 async function flood(h){const id=String(h.id);if(!FL.has(id))FL.set(id,fetch('https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query?'+new URLSearchParams({geometry:h.lo+','+h.la,geometryType:'esriGeometryPoint',inSR:4326,spatialRel:'esriSpatialRelIntersects',outFields:'FLD_ZONE,ZONE_SUBTY',returnGeometry:false,f:'json'})).then(r=>r.json()).then(d=>{
     if(!d.features)throw 0;const a=d.features.map(f=>f.attributes),hi=a.find(x=>/^[AV]/.test(x.FLD_ZONE));if(!a.length)return 'not mapped';return hi?`<b style="color:#d8632b">High risk (${esc(hi.FLD_ZONE)})</b>`:a.some(x=>/0\.2 PCT/i.test(x.ZONE_SUBTY||''))?'Moderate risk':a.some(x=>x.FLD_ZONE==='D')?'undetermined':'Low risk'}).catch(()=>{FL.delete(id);return 'unavailable right now'}));
@@ -280,7 +294,7 @@ $('card').addEventListener('click',e=>{if(!e.target.closest('#hs-star')||!SEL)re
 // after a reload, open the home that was open before
 let OPEN=null;try{OPEN=sessionStorage.getItem('ahm-open')}catch(e){}
 {const keepOpen=()=>{try{SEL?sessionStorage.setItem('ahm-open',SEL):sessionStorage.removeItem('ahm-open')}catch(e){}};addEventListener('pagehide',keepOpen);document.addEventListener('visibilitychange',()=>{if(document.hidden)keepOpen()})}
-window.HOMES={seen(){SEEN=LS.get('seen',{});if(on()&&H.length)render()},redraw(){if(sel)SEL=null;ui();render()},close(){if(!SEL)return false;SEL=null;$('card').innerHTML=pinBox(null)+CARD0;render();sbSoon();return true},opened:()=>SEL?find(SEL):null,busy:()=>!!BUSY,_t:()=>({H,SHOWN,left,L0,areasOf})};
+window.HOMES={spots,seen(){SEEN=LS.get('seen',{});if(on()&&H.length)render()},redraw(){if(sel)SEL=null;ui();render()},close(){if(!SEL)return false;SEL=null;cardIn('');$('card').innerHTML=pinBox(null)+CARD0;render();sbSoon();return true},opened:()=>SEL?find(SEL):null,busy:()=>!!BUSY,_t:()=>({H,SHOWN,left,L0,areasOf})};
 // a set-up link can carry the home filters too: hs=beds:4,baths:2,type:singleFamily
 if(ST.hs){const S=Object.fromEntries(ST.hs.split(',').map(x=>x.split(':')));FK.forEach(k=>{const e=$('hs-'+k),v=S[k]||'';e.value=[...e.options].some(o=>o.value===v)?v:''});FK.forEach(k=>F[k]=$('hs-'+k).value);LS.set('f',F)}
 if(ST.tab==='homes'||ST.homes==='1')setMode('homes');ui();const reopen=()=>{if(OPEN&&HTAB&&!sel&&!SEL&&find(OPEN)){const id=OPEN;OPEN=null;open(id)}};const ready=setInterval(async()=>{if(!SA)return;clearInterval(ready);if(L0){const b=build();const soonOpen=setInterval(()=>{if(H.length){clearInterval(soonOpen);reopen()}},100);await b;clearInterval(soonOpen);ui();render();low();reopen();if(window.SYNC)await SYNC.first;const w=L0.ids?LA:L0.b&&viewOf(L0.b);if(w&&KEY&&Date.now()-L0.at>every()*864e5&&(left==null||left-(L0.cost||1)>50))load(w,L0.range,true,L0.flt||{})}},200);
